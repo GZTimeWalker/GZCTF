@@ -106,4 +106,24 @@ public static class Limits
     /// Maximum division name length
     /// </summary>
     public const int MaxDivisionNameLength = 64;
+
+    /// <summary>
+    /// Maximum display name length
+    /// </summary>
+    public const int MaxDisplayNameLength = 80;
+
+    /// <summary>
+    /// Maximum user metadata key length
+    /// </summary>
+    public const int MaxUserMetadataKeyLength = 40;
+
+    /// <summary>
+    /// Maximum user metadata placeholder length
+    /// </summary>
+    public const int MaxUserMetadataPlaceholderLength = 200;
+
+    /// <summary>
+    /// Maximum regex pattern length
+    /// </summary>
+    public const int MaxRegexPatternLength = 400;
 }
