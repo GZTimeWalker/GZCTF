@@ -1136,4 +1136,52 @@
   <data name="Model_PasskeyNameTooLong" xml:space="preserve">
     <value>通行密钥名称不能超过 {1} 个字符</value>
   </data>
+    <data name="Model_FieldRequired" xml:space="preserve">
+    <value>此字段为必填项</value>
+  </data>
+    <data name="Model_ValueMustBeString" xml:space="preserve">
+    <value>值必须是字符串</value>
+  </data>
+    <data name="Model_ValueExceedsMaxLength" xml:space="preserve">
+    <value>值超过最大长度 {0}</value>
+  </data>
+    <data name="Model_ValuePatternMismatch" xml:space="preserve">
+    <value>值不符合要求的格式</value>
+  </data>
+    <data name="Model_ValueMustBeNumber" xml:space="preserve">
+    <value>值必须是数字</value>
+  </data>
+    <data name="Model_ValueMustBeAtLeast" xml:space="preserve">
+    <value>值必须至少为 {0}</value>
+  </data>
+    <data name="Model_ValueMustBeAtMost" xml:space="preserve">
+    <value>值必须至多为 {0}</value>
+  </data>
+    <data name="Model_ValueMustBeBoolean" xml:space="preserve">
+    <value>值必须是布尔值</value>
+  </data>
+    <data name="Model_InvalidOptionSelected" xml:space="preserve">
+    <value>选择了无效的选项</value>
+  </data>
+    <data name="Model_ValueMustBeArray" xml:space="preserve">
+    <value>值必须是数组</value>
+  </data>
+    <data name="Model_ArrayItemsMustBeStrings" xml:space="preserve">
+    <value>数组项必须是字符串</value>
+  </data>
+    <data name="Model_InvalidOptionSelectedWithValue" xml:space="preserve">
+    <value>选择了无效的选项：{0}</value>
+  </data>
+    <data name="Model_FieldIsLocked" xml:space="preserve">
+    <value>字段 '{0}' 已锁定，无法修改</value>
+  </data>
+    <data name="Model_UnknownMetadataField" xml:space="preserve">
+    <value>未知的元数据字段：{0}</value>
+  </data>
+    <data name="Model_FieldKeyAlreadyExists" xml:space="preserve">
+    <value>字段键已存在</value>
+  </data>
+    <data name="Model_KeyMismatch" xml:space="preserve">
+    <value>键不匹配</value>
+  </data>
 </root>

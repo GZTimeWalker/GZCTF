@@ -1136,4 +1136,58 @@
   <data name="Model_PasskeyNameTooLong" xml:space="preserve">
     <value>Passkey name cannot exceed {1} characters</value>
   </data>
+    <data name="Model_FieldRequired" xml:space="preserve">
+    <value>Field is required</value>
+  </data>
+    <data name="Model_ValueMustBeString" xml:space="preserve">
+    <value>Value must be a string</value>
+  </data>
+    <data name="Model_ValueExceedsMaxLength" xml:space="preserve">
+    <value>Value exceeds maximum length of {0}</value>
+  </data>
+    <data name="Model_ValuePatternMismatch" xml:space="preserve">
+    <value>Value does not match the required pattern</value>
+  </data>
+    <data name="Model_ValueMustBeNumber" xml:space="preserve">
+    <value>Value must be a number</value>
+  </data>
+    <data name="Model_ValueMustBeAtLeast" xml:space="preserve">
+    <value>Value must be at least {0}</value>
+  </data>
+    <data name="Model_ValueMustBeAtMost" xml:space="preserve">
+    <value>Value must be at most {0}</value>
+  </data>
+    <data name="Model_ValueMustBeBoolean" xml:space="preserve">
+    <value>Value must be a boolean</value>
+  </data>
+    <data name="Model_InvalidOptionSelected" xml:space="preserve">
+    <value>Invalid option selected</value>
+  </data>
+    <data name="Model_ValueMustBeArray" xml:space="preserve">
+    <value>Value must be an array</value>
+  </data>
+    <data name="Model_ArrayItemsMustBeStrings" xml:space="preserve">
+    <value>Array items must be strings</value>
+  </data>
+    <data name="Model_InvalidOptionSelectedWithValue" xml:space="preserve">
+    <value>Invalid option selected: {0}</value>
+  </data>
+    <data name="Model_FieldIsLocked" xml:space="preserve">
+    <value>Field '{0}' is locked and cannot be modified</value>
+  </data>
+    <data name="Model_UnknownMetadataField" xml:space="preserve">
+    <value>Unknown metadata field: {0}</value>
+  </data>
+    <data name="Model_FieldKeyAlreadyExists" xml:space="preserve">
+    <value>Field key already exists</value>
+  </data>
+    <data name="Model_KeyMismatch" xml:space="preserve">
+    <value>Key mismatch</value>
+  </data>
+    <data name="Model_FieldValidationFailed" xml:space="preserve">
+    <value>Fail to validate field '{0}': {1} </value>
+  </data>
+    <data name="Model_ValueMustBeDateTime" xml:space="preserve">
+    <value>Value must be a valid datetime</value>
+  </data>
 </root>
