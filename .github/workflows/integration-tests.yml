@@ -24,16 +24,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: src/global.json
 
       - name: Install Aspire CLI
         run: |
-          dotnet tool install -g aspire.cli --version 17.0.0
+          dotnet tool install -g aspire.cli --version 17.0.1
           echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 26
 
@@ -118,16 +118,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: src/global.json
 
       - name: Install Aspire CLI
         run: |
-          dotnet tool install -g aspire.cli --version 17.0.0
+          dotnet tool install -g aspire.cli --version 17.0.1
           echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 26
 
