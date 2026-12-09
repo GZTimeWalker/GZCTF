@@ -6,7 +6,7 @@
   "packageRules": [
     {
       "matchPackageNames": ["pdfjs-dist"],
-      "allowedVersions": "<=5.4.296"
+      "allowedVersions": "<=6.5.438"
     }
   ]
 }
