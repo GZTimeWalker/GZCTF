@@ -3,6 +3,47 @@
 All notable changes to [**GZCTF**](https://github.com/GZTimeWalker/GZCTF) will be documented in this file.
 
 ---
+## [1.10.0](https://github.com/GZTimeWalker/GZCTF/compare/v1.9.1..v1.10.0) - 2026-12-09
+
+### 🐛 Bug Fixes
+
+- **(db)** pin DateTimeOffset comparers so the EF compiled model starts - ([240830](https://github.com/GZTimeWalker/GZCTF/commit/240830)) by **GZTime**
+- **(deps)** pin System.IO.Hashing for AWSSDK runtime - ([f15378](https://github.com/GZTimeWalker/GZCTF/commit/f15378)) by **GZTime**
+- **(game)** scope the game details ETag to the user (#614) - ([0384b2](https://github.com/GZTimeWalker/GZCTF/commit/0384b2)) by **Junming Wu**
+- **(game)** keep suspended participations suspended on rejoin - ([8ccf43](https://github.com/GZTimeWalker/GZCTF/commit/8ccf43)) by **GZTime**
+- **(i18n)** translate blood bonus range validation error - ([c1f893](https://github.com/GZTimeWalker/GZCTF/commit/c1f893)) by **GZTime**
+- **(scoring)** reject unpackable blood bonus values on write (#607) - ([b1abc8](https://github.com/GZTimeWalker/GZCTF/commit/b1abc8)) by **王小路**
+- **(transfer)** reject game backups with missing local files (#612) - ([e1e278](https://github.com/GZTimeWalker/GZCTF/commit/e1e278)) by **Xianghui Ma**
+
+### 🔨 Refactor
+
+- **(deps)** refresh backend, frontend and CI dependencies - ([1292f8](https://github.com/GZTimeWalker/GZCTF/commit/1292f8)) by **GZTime**
+- **(deps)** upgrade to .NET 11 and refresh dependencies (#610) - ([a6ddde](https://github.com/GZTimeWalker/GZCTF/commit/a6ddde)) by **GZTime**
+- **(exercise)** remove exercise mode feature logic (#611) - ([475541](https://github.com/GZTimeWalker/GZCTF/commit/475541)) by **GZTime**
+
+---
+## [1.9.1](https://github.com/GZTimeWalker/GZCTF/compare/v1.9.0..v1.9.1) - 2026-10-26
+
+### ⛰️ Features
+
+- **(container)** add configurable Docker image pull policy (#606) - ([6dd4db](https://github.com/GZTimeWalker/GZCTF/commit/6dd4db)) by **GZTime**
+- add support for Passkeys (#598) - ([890a6c](https://github.com/GZTimeWalker/GZCTF/commit/890a6c)) by **Steve**
+
+### 🐛 Bug Fixes
+
+- **(frontend)** add file extensions to vite config plugin imports - ([e16794](https://github.com/GZTimeWalker/GZCTF/commit/e16794)) by **GZTime**
+- **(scoring)** keep default when a stored blood bonus is out of range - ([f52b58](https://github.com/GZTimeWalker/GZCTF/commit/f52b58)) by **王小路**
+
+### 🔨 Refactor
+
+- **(deps)** upgrade frontend dependencies - ([1e6ac3](https://github.com/GZTimeWalker/GZCTF/commit/1e6ac3)) by **GZTime**
+- **(deps)** upgrade NuGet packages and .NET SDK - ([8d0b17](https://github.com/GZTimeWalker/GZCTF/commit/8d0b17)) by **GZTime**
+
+### 📦 Other Changes
+
+- update GitHub Actions to latest major versions - ([65db1a](https://github.com/GZTimeWalker/GZCTF/commit/65db1a)) by **GZTime**
+
+---
 ## [1.9.0](https://github.com/GZTimeWalker/GZCTF/compare/v1.8.7..v1.9.0) - 2026-10-03
 
 ### ⛰️ Features
