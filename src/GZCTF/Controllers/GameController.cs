@@ -741,11 +741,14 @@ public class GameController(
             return BadRequest(
                 new RequestResponse(localizer[nameof(Resources.Program.Game_Ended)], ErrorCodes.GameEnded));
 
+        // The details belong to the caller's team, but a browser shares its HTTP cache between the
+        // accounts used in it, so the ETag carries the user to keep another account's copy from validating
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         var scoreboard = await gameRepository.TryGetScoreboard(id, token);
         string eTag;
         if (scoreboard is not null)
         {
-            eTag = GameETag(id, scoreboard.UpdateTimeUtc);
+            eTag = UserGameETag(id, userId, scoreboard.UpdateTimeUtc);
             if (ContextHelper.IsNotModified(Request, Response, eTag, scoreboard.UpdateTimeUtc, true))
                 return StatusCode(StatusCodes.Status304NotModified);
         }
@@ -757,7 +760,7 @@ public class GameController(
 
         scoreboard ??= await gameRepository.GetScoreboard(context.Game!, token);
         var lastModified = scoreboard.UpdateTimeUtc;
-        eTag = GameETag(context.Game!.Id, lastModified);
+        eTag = UserGameETag(context.Game!.Id, userId, lastModified);
         ContextHelper.SetCacheHeaders(Response, eTag, lastModified, true);
 
         var challenges = scoreboard.Challenges;
@@ -1418,6 +1421,9 @@ public class GameController(
 
     private static string GameETag(int gameId, DateTimeOffset lastModified) =>
         $"\"{gameId}-{lastModified.ToUnixTimeSeconds():X}\"";
+
+    private static string UserGameETag(int gameId, string? userId, DateTimeOffset lastModified) =>
+        $"\"{gameId}-{userId}-{lastModified.ToUnixTimeSeconds():X}\"";
 
     private static Dictionary<ChallengeCategory, IEnumerable<ChallengeInfo>> FilterChallengesByPermission(
         Dictionary<ChallengeCategory, IEnumerable<ChallengeInfo>> challenges,
