@@ -86,6 +86,8 @@
     <PackageReference Include="PacketDotNet" />
     <PackageReference Include="SharpPcap" />
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" />
+    <!-- AWSSDK.Core's net11.0 assets reference System.IO.Hashing 11.x without declaring the package -->
+    <PackageReference Include="System.IO.Hashing" />
     <PackageReference Include="ZstdSharp.Port" />
   </ItemGroup>
 
