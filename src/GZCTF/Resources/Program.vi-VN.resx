@@ -813,7 +813,7 @@
     <value>Mô tả quá dài</value>
   </data>
   <data name="Model_BloodBonusOutOfRange" xml:space="preserve">
-    <value>Each blood bonus must be between 0 and 1000 permille</value>
+    <value>Mỗi mức thưởng blood phải nằm trong khoảng từ 0 đến 1000 phần nghìn</value>
   </data>
   <data name="Model_ContentRequired" xml:space="preserve">
     <value>Nội dung là bắt buộc</value>

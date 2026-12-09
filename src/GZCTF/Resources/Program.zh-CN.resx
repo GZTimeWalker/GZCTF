@@ -813,7 +813,7 @@
     <value>描述过长</value>
   </data>
   <data name="Model_BloodBonusOutOfRange" xml:space="preserve">
-    <value>Each blood bonus must be between 0 and 1000 permille</value>
+    <value>一血、二血和三血奖励都必须在 0 到 1000‰ 之间</value>
   </data>
   <data name="Model_ContentRequired" xml:space="preserve">
     <value>内容是必需的</value>

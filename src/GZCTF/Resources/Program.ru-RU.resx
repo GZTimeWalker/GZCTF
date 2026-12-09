@@ -813,7 +813,7 @@
     <value>Описание слишком длинное</value>
   </data>
   <data name="Model_BloodBonusOutOfRange" xml:space="preserve">
-    <value>Each blood bonus must be between 0 and 1000 permille</value>
+    <value>Каждый бонус крови должен быть в пределах от 0 до 1000 промилле</value>
   </data>
   <data name="Model_ContentRequired" xml:space="preserve">
     <value>Отсутствует содержимое</value>

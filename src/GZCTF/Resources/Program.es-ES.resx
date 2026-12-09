@@ -826,7 +826,7 @@
     <value>La descripción es demasiado larga</value>
   </data>
   <data name="Model_BloodBonusOutOfRange" xml:space="preserve">
-    <value>Each blood bonus must be between 0 and 1000 permille</value>
+    <value>Cada recompensa de sangre debe estar entre 0 y 1000 por mil</value>
   </data>
   <data name="Model_ContentRequired" xml:space="preserve">
     <value>El contenido es obligatorio</value>

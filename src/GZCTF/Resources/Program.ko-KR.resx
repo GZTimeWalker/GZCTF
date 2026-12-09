@@ -813,7 +813,7 @@
     <value>설명이 너무 깁니다.</value>
   </data>
   <data name="Model_BloodBonusOutOfRange" xml:space="preserve">
-    <value>Each blood bonus must be between 0 and 1000 permille</value>
+    <value>각 Blood 보너스는 0~1000퍼밀 사이여야 합니다</value>
   </data>
   <data name="Model_ContentRequired" xml:space="preserve">
     <value>내용을 적어주세요.</value>
