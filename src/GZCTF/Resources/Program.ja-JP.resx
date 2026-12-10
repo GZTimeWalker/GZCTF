@@ -812,6 +812,9 @@
   <data name="Model_BioTooLong" xml:space="preserve">
     <value>説明が長すぎます</value>
   </data>
+  <data name="Model_BloodBonusOutOfRange" xml:space="preserve">
+    <value>各ブラッドボーナスは 0～1000 パーミルの範囲で指定してください</value>
+  </data>
   <data name="Model_ContentRequired" xml:space="preserve">
     <value>内容は必須です</value>
   </data>
