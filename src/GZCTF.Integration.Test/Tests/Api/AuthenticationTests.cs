@@ -1,7 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
 using GZCTF.Integration.Test.Base;
+using GZCTF.Models.Data;
 using GZCTF.Models.Request.Account;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace GZCTF.Integration.Test.Tests.Api;
@@ -96,6 +99,49 @@ public class AuthenticationTests(GZCTFApplicationFactory factory, ITestOutputHel
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Register_WithUnconfirmedExistingEmail_DoesNotTakeOverAccount()
+    {
+        var userName = TestDataSeeder.RandomName();
+        var email = $"{userName}@example.com";
+        var victimPassword = "VictimPassword123!";
+        var attackerPassword = "AttackerPassword123!";
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<UserInfo>>();
+            var victim = new UserInfo
+            {
+                UserName = userName,
+                Email = email,
+                EmailConfirmed = false
+            };
+            var result = await userManager.CreateAsync(victim, victimPassword);
+            Assert.True(result.Succeeded);
+        }
+
+        using var client = factory.CreateClient();
+        var response = await client.PostAsJsonAsync("/api/Account/Register", new
+        {
+            userName = TestDataSeeder.RandomName(),
+            password = attackerPassword,
+            email
+        }, cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+        var profileResponse = await client.GetAsync("/api/Account/Profile", TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.Unauthorized, profileResponse.StatusCode);
+
+        using var verifyScope = factory.Services.CreateScope();
+        var verifyManager = verifyScope.ServiceProvider.GetRequiredService<UserManager<UserInfo>>();
+        var existing = await verifyManager.FindByEmailAsync(email);
+        Assert.NotNull(existing);
+        Assert.False(existing.EmailConfirmed);
+        Assert.True(await verifyManager.CheckPasswordAsync(existing, victimPassword));
+        Assert.False(await verifyManager.CheckPasswordAsync(existing, attackerPassword));
     }
 
     [Fact]

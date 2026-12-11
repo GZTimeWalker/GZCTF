@@ -79,10 +79,13 @@ public class AccountController(
             if (await userManager.IsEmailConfirmedAsync(current))
                 return BadRequest(new RequestResponse(localizer[nameof(Resources.Program.Account_UserExisting)]));
 
+            // Reused accounts may only continue through verification or admin review.
+            if (accountPolicy.Value.ActiveOnRegister)
+                return BadRequest(new RequestResponse(localizer[nameof(Resources.Program.Account_UserExisting)]));
+
             user = current;
         }
-
-        if (accountPolicy.Value.ActiveOnRegister)
+        else if (accountPolicy.Value.ActiveOnRegister)
         {
             user.EmailConfirmed = true;
             await userManager.UpdateAsync(user);
