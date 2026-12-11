@@ -16,7 +16,10 @@ public class GameEventRepository(
         await Context.AddAsync(gameEvent, token);
         await SaveAsync(token);
 
-        gameEvent = await Context.GameEvents.SingleAsync(s => s.Id == gameEvent.Id, token);
+        gameEvent = await Context.GameEvents.AsNoTracking().IgnoreAutoIncludes()
+            .Where(s => s.Id == gameEvent.Id)
+            .Select(EventProjection)
+            .SingleAsync(token);
 
         await hub.Clients.Group($"Game_{gameEvent.GameId}").ReceivedGameEvent(gameEvent);
 
