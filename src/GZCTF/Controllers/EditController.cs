@@ -6,10 +6,10 @@ using GZCTF.Models.Request.Edit;
 using GZCTF.Models.Request.Game;
 using GZCTF.Models.Request.Info;
 using GZCTF.Repositories.Interface;
+using GZCTF.Services;
 using GZCTF.Services.Cache;
 using GZCTF.Services.Container.Manager;
 using GZCTF.Services.Transfer;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using NSwag.Annotations;
@@ -27,7 +27,7 @@ namespace GZCTF.Controllers;
 [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status403Forbidden)]
 public class EditController(
     CacheHelper cacheHelper,
-    UserManager<UserInfo> userManager,
+    CurrentUserAccessor userAccessor,
     ILogger<EditController> logger,
     IPostRepository postRepository,
     IContainerRepository containerRepository,
@@ -55,7 +55,7 @@ public class EditController(
     [ProducesResponseType(typeof(string), StatusCodes.Status200OK)]
     public async Task<IActionResult> AddPost([FromBody] PostEditModel model, CancellationToken token)
     {
-        var user = await userManager.GetUserAsync(User);
+        var user = await userAccessor.GetAsync(User);
         var res = await postRepository.CreatePost(new Post().Update(model, user!), token);
         return Ok(res.Id);
     }
@@ -82,7 +82,7 @@ public class EditController(
             return NotFound(new RequestResponse(localizer[nameof(Resources.Program.Post_NotFound)],
                 StatusCodes.Status404NotFound));
 
-        var user = await userManager.GetUserAsync(User);
+        var user = await userAccessor.GetAsync(User);
 
         await postRepository.UpdatePost(post.Update(model, user!), token);
 
@@ -771,7 +771,7 @@ public class EditController(
         if (challenge.ContainerImage is null || challenge.ExposePort is null)
             return BadRequest(new RequestResponse(localizer[nameof(Resources.Program.Container_ConfigError)]));
 
-        var user = await userManager.GetUserAsync(User);
+        var user = await userAccessor.GetAsync(User);
 
         var container = await containerService.CreateContainerAsync(
             new()

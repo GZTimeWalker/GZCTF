@@ -1,6 +1,5 @@
-﻿using System.Security.Claims;
+﻿using GZCTF.Services;
 using Microsoft.AspNetCore.Mvc.Filters;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Serilog;
 
@@ -22,19 +21,14 @@ public class RequirePrivilegeAttribute(Role privilege, bool allowToken = false) 
         if (allowToken && await ContextHelper.HasValidToken(context.HttpContext))
             return;
 
-        var dbContext = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+        var userAccessor =
+            context.HttpContext.RequestServices.GetRequiredService<CurrentUserAccessor>();
         var localizer =
             context.HttpContext.RequestServices.GetRequiredService<IStringLocalizer<Program>>();
         var diagnosticContext =
             context.HttpContext.RequestServices.GetRequiredService<IDiagnosticContext>();
 
-        var id = context.HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-        UserInfo? user = null;
-
-        if (id is not null && context.HttpContext.User.Identity?.IsAuthenticated is true &&
-            Guid.TryParse(id, out var guid))
-            user = await dbContext.Users.SingleOrDefaultAsync(u => u.Id == guid);
+        var user = await userAccessor.GetAsync(context.HttpContext.User);
 
         if (user is null)
         {
@@ -49,11 +43,8 @@ public class RequirePrivilegeAttribute(Role privilege, bool allowToken = false) 
         if (context.HttpContext.Connection.RemoteIpAddress is { } ip)
             diagnosticContext.Set("IP", ip);
 
-        if (DateTimeOffset.UtcNow - user.LastVisitedUtc > TimeSpan.FromSeconds(5))
-        {
-            user.UpdateByHttpContext(context.HttpContext);
-            await dbContext.SaveChangesAsync(); // avoid to update ConcurrencyStamp
-        }
+        context.HttpContext.RequestServices.GetRequiredService<UserVisitRecorder>()
+            .Record(user.Id, context.HttpContext.Connection.RemoteIpAddress);
 
         if (user.Role >= privilege)
             return;

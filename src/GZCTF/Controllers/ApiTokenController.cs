@@ -1,9 +1,9 @@
-using System.Net.Mime;
+﻿using System.Net.Mime;
 using GZCTF.Middlewares;
 using GZCTF.Models.Request.Admin;
 using GZCTF.Repositories.Interface;
+using GZCTF.Services;
 using GZCTF.Services.Token;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GZCTF.Controllers;
@@ -18,7 +18,7 @@ namespace GZCTF.Controllers;
 [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status401Unauthorized)]
 [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status403Forbidden)]
 public class ApiTokenController(
-    UserManager<UserInfo> userManager,
+    CurrentUserAccessor userAccessor,
     IApiTokenRepository apiTokenRepository,
     ITokenService tokenService) : ControllerBase
 {
@@ -33,7 +33,7 @@ public class ApiTokenController(
     public async Task<IActionResult> GenerateToken([FromBody] ApiTokenCreateModel model,
         CancellationToken cancellationToken = default)
     {
-        var user = await userManager.GetUserAsync(User);
+        var user = await userAccessor.GetAsync(User);
 
         var apiToken = new ApiToken
         {

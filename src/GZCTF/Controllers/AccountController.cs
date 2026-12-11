@@ -29,6 +29,7 @@ public class AccountController(
     IOptionsSnapshot<AccountPolicy> accountPolicy,
     IOptionsSnapshot<GlobalConfig> globalConfig,
     UserManager<UserInfo> userManager,
+    CurrentUserAccessor userAccessor,
     SignInManager<UserInfo> signInManager,
     ILogger<AccountController> logger,
     IStringLocalizer<Program> localizer) : ControllerBase
@@ -355,7 +356,7 @@ public class AccountController(
     [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Update([FromBody] ProfileUpdateModel model)
     {
-        var user = await userManager.GetUserAsync(User);
+        var user = await userAccessor.GetAsync(User);
 
         if (model.UserName is not null && model.UserName != user!.UserName)
         {
@@ -395,7 +396,7 @@ public class AccountController(
     [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> ChangePassword([FromBody] PasswordChangeModel model)
     {
-        var user = await userManager.GetUserAsync(User);
+        var user = await userAccessor.GetAsync(User);
 
         var oldPassword = configService.DecryptApiData(model.Old);
         if (string.IsNullOrWhiteSpace(oldPassword))
@@ -441,7 +442,7 @@ public class AccountController(
             return BadRequest(new RequestResponse(localizer[nameof(Resources.Program.Account_AvailableEmailDomain),
                 accountPolicy.Value.EmailDomainList]));
 
-        var user = await userManager.GetUserAsync(User);
+        var user = await userAccessor.GetAsync(User);
 
         if (!accountPolicy.Value.EmailConfirmationRequired)
             return BadRequest(
@@ -485,7 +486,7 @@ public class AccountController(
     [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> MailChangeConfirm([FromBody] AccountVerifyModel model)
     {
-        var user = await userManager.GetUserAsync(User);
+        var user = await userAccessor.GetAsync(User);
         var result = await userManager.ChangeEmailAsync(user!, Codec.Base64.Decode(model.Email),
             Codec.Base64.Decode(model.Token));
 
@@ -512,7 +513,7 @@ public class AccountController(
     [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> Profile()
     {
-        var user = await userManager.GetUserAsync(User);
+        var user = await userAccessor.GetAsync(User);
 
         return Ok(ProfileUserInfoModel.FromUserInfo(user!));
     }
@@ -541,7 +542,7 @@ public class AccountController(
                 return BadRequest(new RequestResponse(localizer[nameof(Resources.Program.File_SizeTooLarge)]));
         }
 
-        var user = await userManager.GetUserAsync(User);
+        var user = await userAccessor.GetAsync(User);
 
         if (user!.AvatarHash is not null)
             await blobService.DeleteBlobByHash(user.AvatarHash, token);

@@ -10,6 +10,7 @@ using GZCTF.Models.Request.Info;
 using GZCTF.Repositories.Interface;
 using GZCTF.Services.Cache;
 using GZCTF.Services.Config;
+using GZCTF.Services;
 using GZCTF.Storage.Interface;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -30,6 +31,7 @@ namespace GZCTF.Controllers;
 [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status403Forbidden)]
 public class AdminController(
     UserManager<UserInfo> userManager,
+    CurrentUserAccessor userAccessor,
     ILogger<AdminController> logger,
     IBlobStorage storage,
     CacheHelper cacheHelper,
@@ -224,7 +226,7 @@ public class AdminController(
     [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> AddUsers([FromBody] UserCreateModel[] model, CancellationToken token = default)
     {
-        var currentUser = await userManager.GetUserAsync(User);
+        var currentUser = await userAccessor.GetAsync(User);
         var trans = await teamRepository.BeginTransactionAsync(token);
 
         try
@@ -465,7 +467,7 @@ public class AdminController(
     [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteUser(Guid userid, CancellationToken token = default)
     {
-        var user = await userManager.GetUserAsync(User);
+        var user = await userAccessor.GetAsync(User);
 
         if (user!.Id == userid)
             return BadRequest(new RequestResponse(localizer[nameof(Resources.Program.Admin_SelfDeletionNotAllowed)]));

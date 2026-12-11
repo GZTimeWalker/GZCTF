@@ -1,4 +1,4 @@
-using System.Net.Mime;
+﻿using System.Net.Mime;
 using GZCTF.Middlewares;
 using GZCTF.Models.Internal;
 using GZCTF.Repositories;
@@ -81,18 +81,21 @@ internal static class ServicesExtension
             builder.Services.AddScoped<IDivisionRepository, DivisionRepository>();
 
             builder.Services.AddScoped<ExcelHelper>();
+            builder.Services.AddScoped<CurrentUserAccessor>();
             builder.Services.AddScoped<GameExportService>();
             builder.Services.AddScoped<GameImportService>();
 
             builder.Services.AddChannel<Submission>();
             builder.Services.AddChannel<CacheRequest>();
             builder.Services.AddSingleton<CacheHelper>();
+            builder.Services.AddSingleton<UserVisitRecorder>();
             builder.Services.AddSingleton<IMailSender, MailSender>();
             builder.Services.AddSingleton<TrafficRecorderRegistry>();
 
             builder.Services.AddHostedService<CacheMaker>();
             builder.Services.AddHostedService<FlagChecker>();
             builder.Services.AddHostedService<CronJobService>();
+            builder.Services.AddHostedService(provider => provider.GetRequiredService<UserVisitRecorder>());
         }
 
         internal void AddWebServices()

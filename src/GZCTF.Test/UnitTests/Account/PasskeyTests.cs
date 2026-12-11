@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,6 +16,7 @@ using GZCTF.Models;
 using GZCTF.Models.Data;
 using GZCTF.Models.Internal;
 using GZCTF.Models.Request.Account;
+using GZCTF.Services;
 using GZCTF.Services.Config;
 using GZCTF.Utils;
 using Microsoft.AspNetCore.Builder;
@@ -61,6 +62,8 @@ public sealed class PasskeyTests : IDisposable
         builder.Services.AddSingleton<Serilog.IDiagnosticContext>(new Serilog.Extensions.Hosting.DiagnosticContext(Serilog.Log.Logger));
         builder.Services.AddSingleton<TestUserManager>();
         builder.Services.AddSingleton<UserManager<UserInfo>>(sp => sp.GetRequiredService<TestUserManager>());
+        builder.Services.AddScoped<CurrentUserAccessor>();
+        builder.Services.AddSingleton<UserVisitRecorder>();
         builder.Services.AddOptions<GlobalConfig>();
         builder.Services.AddOptions<ManagedConfig>();
         builder.Services.AddScoped<IConfigService>(sp => new ConfigService(null!, null!,

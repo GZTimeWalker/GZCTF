@@ -10,10 +10,10 @@ using GZCTF.Models.Internal;
 using GZCTF.Models.Request.Admin;
 using GZCTF.Models.Request.Game;
 using GZCTF.Repositories.Interface;
+using GZCTF.Services;
 using GZCTF.Services.Cache;
 using GZCTF.Services.Config;
 using GZCTF.Storage.Interface;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
@@ -33,7 +33,7 @@ namespace GZCTF.Controllers;
 [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status403Forbidden)]
 public class GameController(
     ILogger<GameController> logger,
-    UserManager<UserInfo> userManager,
+    CurrentUserAccessor userAccessor,
     ChannelWriter<Submission> channelWriter,
     CacheHelper cacheHelper,
     IBlobStorage storage,
@@ -120,7 +120,7 @@ public class GameController(
         var count = await participationRepository.GetParticipationCount(id, token);
 
         Participation? part = null;
-        if (await userManager.GetUserAsync(User) is { } user)
+        if (await userAccessor.GetAsync(User) is { } user)
             part = await participationRepository.GetParticipationContext(user.Id, id, token: token);
 
         return Ok(gameInfo.WithParticipation(part, count));
@@ -144,7 +144,7 @@ public class GameController(
             return NotFound(new RequestResponse(localizer[nameof(Resources.Program.Game_NotFound)],
                 StatusCodes.Status404NotFound));
 
-        var user = await userManager.GetUserAsync(User);
+        var user = await userAccessor.GetAsync(User);
 
         return Ok(await gameRepository.GetCheckInfo(game, user!, token));
     }
@@ -179,7 +179,7 @@ public class GameController(
             return BadRequest(
                 new RequestResponse(localizer[nameof(Resources.Program.Game_Ended)], ErrorCodes.GameEnded));
 
-        var user = await userManager.GetUserAsync(User);
+        var user = await userAccessor.GetAsync(User);
         var team = await teamRepository.GetTeamById(model.TeamId, token);
 
         if (team is null)
@@ -310,7 +310,7 @@ public class GameController(
             return NotFound(new RequestResponse(localizer[nameof(Resources.Program.Game_NotFound)],
                 StatusCodes.Status404NotFound));
 
-        var user = await userManager.GetUserAsync(User);
+        var user = await userAccessor.GetAsync(User);
 
         var part = await participationRepository.GetParticipation(user!.Id, game.Id, token);
 
@@ -1387,7 +1387,7 @@ public class GameController(
     {
         ContextInfo res = new()
         {
-            User = await userManager.GetUserAsync(User),
+            User = await userAccessor.GetAsync(User),
             Game = await gameRepository.GetGameById(id, token)
         };
 

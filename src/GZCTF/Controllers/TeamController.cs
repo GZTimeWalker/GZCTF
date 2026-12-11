@@ -1,8 +1,9 @@
-using System.Net.Mime;
+﻿using System.Net.Mime;
 using System.Text.RegularExpressions;
 using GZCTF.Middlewares;
 using GZCTF.Models.Request.Info;
 using GZCTF.Repositories.Interface;
+using GZCTF.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -20,6 +21,7 @@ namespace GZCTF.Controllers;
 [Produces(MediaTypeNames.Application.Json)]
 public partial class TeamController(
     UserManager<UserInfo> userManager,
+    CurrentUserAccessor userAccessor,
     IBlobRepository blobService,
     ILogger<TeamController> logger,
     ITeamRepository teamRepository,
@@ -67,7 +69,7 @@ public partial class TeamController(
     [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> GetTeamsInfo(CancellationToken token)
     {
-        var user = await userManager.GetUserAsync(User);
+        var user = await userAccessor.GetAsync(User);
 
         return Ok((await teamRepository.GetUserTeams(user!, token)).Select(t => TeamInfoModel.FromTeam(t)));
     }
@@ -91,7 +93,7 @@ public partial class TeamController(
     [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> CreateTeam([FromBody] TeamUpdateModel model, CancellationToken token)
     {
-        var user = await userManager.GetUserAsync(User);
+        var user = await userAccessor.GetAsync(User);
 
         var teams = await teamRepository.GetUserTeams(user!, token);
 
@@ -137,7 +139,7 @@ public partial class TeamController(
     public async Task<IActionResult> UpdateTeam([FromRoute] int id, [FromBody] TeamUpdateModel model,
         CancellationToken token)
     {
-        var user = await userManager.GetUserAsync(User);
+        var user = await userAccessor.GetAsync(User);
         var team = await teamRepository.GetTeamById(id, token);
 
         if (team is null)
@@ -176,7 +178,7 @@ public partial class TeamController(
     public async Task<IActionResult> Transfer([FromRoute] int id, [FromBody] TeamTransferModel model,
         CancellationToken token)
     {
-        var user = await userManager.GetUserAsync(User);
+        var user = await userAccessor.GetAsync(User);
 
         var trans = await teamRepository.BeginTransactionAsync(token);
 
@@ -233,7 +235,7 @@ public partial class TeamController(
     [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> InviteCode([FromRoute] int id, CancellationToken token)
     {
-        var user = await userManager.GetUserAsync(User);
+        var user = await userAccessor.GetAsync(User);
         var team = await teamRepository.GetTeamById(id, token);
 
         if (team is null)
@@ -266,7 +268,7 @@ public partial class TeamController(
     [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> UpdateInviteToken([FromRoute] int id, CancellationToken token)
     {
-        var user = await userManager.GetUserAsync(User);
+        var user = await userAccessor.GetAsync(User);
         var team = await teamRepository.GetTeamById(id, token);
 
         if (team is null)
@@ -304,7 +306,7 @@ public partial class TeamController(
     [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> KickUser([FromRoute] int id, [FromRoute] Guid userId, CancellationToken token)
     {
-        var user = await userManager.GetUserAsync(User);
+        var user = await userAccessor.GetAsync(User);
 
         var trans = await teamRepository.BeginTransactionAsync(token);
 
@@ -395,7 +397,7 @@ public partial class TeamController(
                 return BadRequest(new RequestResponse(localizer[nameof(Resources.Program.Team_NameInvalidInvitation),
                     teamName]));
 
-            var user = await userManager.GetUserAsync(User);
+            var user = await userAccessor.GetAsync(User);
 
             if (team.Members.Any(m => m.Id == user!.Id))
                 return BadRequest(new RequestResponse(localizer[nameof(Resources.Program.User_AlreadyInTeam)]));
@@ -446,7 +448,7 @@ public partial class TeamController(
                 return NotFound(new RequestResponse(localizer[nameof(Resources.Program.Team_NotFound)],
                     StatusCodes.Status404NotFound));
 
-            var user = await userManager.GetUserAsync(User);
+            var user = await userAccessor.GetAsync(User);
 
             if (team.Members.All(m => m.Id != user!.Id))
                 return BadRequest(new RequestResponse(localizer[nameof(Resources.Program.User_LeaveNotInTeam)]));
@@ -488,7 +490,7 @@ public partial class TeamController(
     [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> Avatar([FromRoute] int id, IFormFile file, CancellationToken token)
     {
-        var user = await userManager.GetUserAsync(User);
+        var user = await userAccessor.GetAsync(User);
         var team = await teamRepository.GetTeamById(id, token);
 
         if (team is null)
@@ -542,7 +544,7 @@ public partial class TeamController(
     [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> DeleteTeam(int id, CancellationToken token)
     {
-        var user = await userManager.GetUserAsync(User);
+        var user = await userAccessor.GetAsync(User);
         var team = await teamRepository.GetTeamById(id, token);
 
         if (team is null)

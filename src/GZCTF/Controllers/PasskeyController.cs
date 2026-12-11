@@ -1,6 +1,7 @@
-using System.Net.Mime;
+﻿using System.Net.Mime;
 using GZCTF.Middlewares;
 using GZCTF.Models.Request.Account;
+using GZCTF.Services;
 using GZCTF.Services.Config;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Identity;
@@ -27,6 +28,7 @@ namespace GZCTF.Controllers;
 public class PasskeyController(
     AppDbContext context,
     UserManager<UserInfo> userManager,
+    CurrentUserAccessor userAccessor,
     SignInManager<UserInfo> signInManager,
     IAntiforgery antiforgery,
     IConfigService configService,
@@ -113,7 +115,7 @@ public class PasskeyController(
     [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> List()
     {
-        var user = (await userManager.GetUserAsync(User))!;
+        var user = (await userAccessor.GetAsync(User))!;
         var passkeys = await userManager.GetPasskeysAsync(user);
         return Ok(passkeys.OrderBy(p => p.CreatedAt).Select(p => new PasskeyModel
         {
@@ -140,7 +142,7 @@ public class PasskeyController(
     [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> CreationOptions([FromBody] PasskeyCreationModel model)
     {
-        var user = (await userManager.GetUserAsync(User))!;
+        var user = (await userAccessor.GetAsync(User))!;
         var password = configService.DecryptApiData(model.Password);
         if (string.IsNullOrWhiteSpace(password))
             return BadRequest(new RequestResponse(localizer[nameof(Resources.Program.Model_PasswordRequired)]));
@@ -182,7 +184,7 @@ public class PasskeyController(
     [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> Register([FromBody] PasskeyRegistrationModel model)
     {
-        var user = (await userManager.GetUserAsync(User))!;
+        var user = (await userAccessor.GetAsync(User))!;
         PasskeyAttestationResult attestation;
         try
         {
@@ -229,7 +231,7 @@ public class PasskeyController(
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Rename(string credentialId, [FromBody] PasskeyRenameModel model)
     {
-        var user = (await userManager.GetUserAsync(User))!;
+        var user = (await userAccessor.GetAsync(User))!;
         var passkey = await FindPasskey(user, credentialId);
         if (passkey is null)
             return NotFound();
@@ -263,7 +265,7 @@ public class PasskeyController(
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Remove(string credentialId)
     {
-        var user = (await userManager.GetUserAsync(User))!;
+        var user = (await userAccessor.GetAsync(User))!;
         var passkey = await FindPasskey(user, credentialId);
         if (passkey is null)
             return NotFound();
