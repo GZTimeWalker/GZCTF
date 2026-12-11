@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Serilog;
 
 namespace GZCTF.Extensions.Startup;
@@ -13,6 +14,9 @@ internal static class DatabaseExtension
                 ExitWithFatalMessage(
                     StaticLocalizer[nameof(Resources.Program.Database_NoConnectionString)]);
 
+            var connectionString = DisableGssEncryptionUnlessConfigured(
+                builder.Configuration.GetConnectionString("Database")!);
+
             builder.Services.AddDbContext<AppDbContext>(options =>
                 {
                     // Single query by default: one statement is inherently consistent, so a
@@ -20,7 +24,7 @@ internal static class DatabaseExtension
                     // Where a query must split (multiple or large collections), call
                     // AsSplitQuery() explicitly and run it inside a repeatable-read
                     // transaction so all of its statements share one snapshot.
-                    options.UseNpgsql(builder.Configuration.GetConnectionString("Database"),
+                    options.UseNpgsql(connectionString,
                         o => o.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery));
 
                     if (!builder.Environment.IsDevelopment())
@@ -35,7 +39,7 @@ internal static class DatabaseExtension
             {
                 builder.Configuration.AddEntityConfiguration(options =>
                 {
-                    options.UseNpgsql(builder.Configuration.GetConnectionString("Database"));
+                    options.UseNpgsql(connectionString);
                 });
             }
             catch (Exception e)
@@ -48,5 +52,19 @@ internal static class DatabaseExtension
                     StaticLocalizer[nameof(Resources.Program.Database_ConnectionFailed), e.Message]);
             }
         }
+    }
+
+    internal static string DisableGssEncryptionUnlessConfigured(string connectionString)
+    {
+        var connectionBuilder = new NpgsqlConnectionStringBuilder(connectionString);
+
+        // Npgsql prefers GSS encryption by default. On Alpine, the GSSAPI call path can
+        // corrupt the native heap in krb5-libs (alpine/aports#18185,
+        // dotnet/runtime#123782), so keep GSS opt-in instead of using the Npgsql default.
+        if (!connectionBuilder.Keys.Any(key =>
+                string.Equals(key, "GSS Encryption Mode", StringComparison.OrdinalIgnoreCase)))
+            connectionBuilder.GssEncryptionMode = GssEncryptionMode.Disable;
+
+        return connectionBuilder.ConnectionString;
     }
 }
