@@ -812,6 +812,9 @@
   <data name="Model_BioTooLong" xml:space="preserve">
     <value>Deskripsi terlalu panjang</value>
   </data>
+  <data name="Model_BloodBonusOutOfRange" xml:space="preserve">
+    <value>Setiap bonus blood harus berada di antara 0 dan 1000 permil</value>
+  </data>
   <data name="Model_ContentRequired" xml:space="preserve">
     <value>Konten diperlukan</value>
   </data>
