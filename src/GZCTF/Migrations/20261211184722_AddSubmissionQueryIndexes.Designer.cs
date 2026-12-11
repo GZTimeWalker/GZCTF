@@ -658,11 +658,11 @@ partial class _20261211184722_AddSubmissionQueryIndexes
 
                 b.HasKey("Id");
 
-                b.HasIndex("GameId");
-
                 b.HasIndex("TeamId");
 
                 b.HasIndex("UserId");
+
+                b.HasIndex("GameId", "PublishTimeUtc");
 
                 b.ToTable("GameEvents");
             });
@@ -807,6 +807,8 @@ partial class _20261211184722_AddSubmissionQueryIndexes
                     .HasColumnType("character varying(15)");
 
                 b.HasKey("Id");
+
+                b.HasIndex("TimeUtc");
 
                 b.ToTable("Logs");
             });

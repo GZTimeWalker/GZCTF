@@ -660,11 +660,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("GameId");
-
                 b.HasIndex("TeamId");
 
                 b.HasIndex("UserId");
+
+                b.HasIndex("GameId", "PublishTimeUtc");
 
                 b.ToTable("GameEvents");
             });
@@ -809,6 +809,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(15)");
 
                 b.HasKey("Id");
+
+                b.HasIndex("TimeUtc");
 
                 b.ToTable("Logs");
             });

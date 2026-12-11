@@ -1,8 +1,10 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.Net;
+using Microsoft.EntityFrameworkCore;
 
 namespace GZCTF.Models.Data;
 
+[Index(nameof(TimeUtc))]
 public class LogModel
 {
     [Key]

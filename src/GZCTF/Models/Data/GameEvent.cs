@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using GZCTF.Models.Internal;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 
 namespace GZCTF.Models.Data;
@@ -9,6 +10,7 @@ namespace GZCTF.Models.Data;
 /// Game event, recorded but not sent to the client.
 /// Information includes flag submission, container start/stop, cheating, and score changes.
 /// </summary>
+[Index(nameof(GameId), nameof(PublishTimeUtc))]
 public class GameEvent : FormattableData<EventType>
 {
     [Key]
