@@ -58,23 +58,25 @@ public class DivisionRepository(AppDbContext context, CacheHelper cacheHelper)
         if (divisionId is null)
             return GamePermission.All;
 
-        var result = await Context.Divisions
-            .AsNoTracking()
-            .Where(d => d.Id == divisionId)
-            .Select(d => new
+        var requestedChallengeId = challengeId ?? 0;
+        var result = await (
+            from division in Context.Divisions.AsNoTracking()
+            where division.Id == divisionId
+            join config in Context.Set<DivisionChallengeConfig>().AsNoTracking()
+                on new { DivisionId = division.Id, ChallengeId = requestedChallengeId }
+                equals new { DivisionId = config.DivisionId, ChallengeId = config.ChallengeId }
+                into configs
+            from config in configs.DefaultIfEmpty()
+            select new
             {
-                d.DefaultPermissions,
-                Config = d.ChallengeConfigs.FirstOrDefault(c => c.ChallengeId == challengeId)
-            })
-            .FirstOrDefaultAsync(token);
+                division.DefaultPermissions,
+                ConfigPermissions = config == null ? (GamePermission?)null : config.Permissions
+            }).FirstOrDefaultAsync(token);
 
         if (result is null)
             return GamePermission.All;
 
-        if (result.Config is { } config)
-            return config.Permissions;
-
-        return result.DefaultPermissions;
+        return result.ConfigPermissions ?? result.DefaultPermissions;
     }
 
     public async Task UpdateDivision(Division division, DivisionEditModel model, CancellationToken token = default)
