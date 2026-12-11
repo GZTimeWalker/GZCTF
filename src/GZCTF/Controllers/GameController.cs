@@ -121,7 +121,7 @@ public class GameController(
 
         Participation? part = null;
         if (await userManager.GetUserAsync(User) is { } user)
-            part = await participationRepository.GetParticipation(user.Id, id, token);
+            part = await participationRepository.GetParticipationContext(user.Id, id, token: token);
 
         return Ok(gameInfo.WithParticipation(part, count));
     }
@@ -1121,7 +1121,7 @@ public class GameController(
     [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> GetWriteup([FromRoute] int id, CancellationToken token)
     {
-        var context = await GetContextInfo(id, denyAfterEnded: false, token: token);
+        var context = await GetContextInfo(id, denyAfterEnded: false, includeWriteup: true, token: token);
 
         if (context.Result is not null)
             return context.Result;
@@ -1160,7 +1160,7 @@ public class GameController(
         if (file.ContentType != "application/pdf" || Path.GetExtension(file.FileName) != ".pdf")
             return BadRequest(new RequestResponse(localizer[nameof(Resources.Program.File_PdfOnly)]));
 
-        var context = await GetContextInfo(id, denyAfterEnded: false, token: token);
+        var context = await GetContextInfo(id, denyAfterEnded: false, includeWriteup: true, token: token);
 
         if (context.Result is not null)
             return context.Result;
@@ -1382,7 +1382,7 @@ public class GameController(
         return Ok();
     }
 
-    private async Task<ContextInfo> GetContextInfo(int id, bool denyAfterEnded = true,
+    private async Task<ContextInfo> GetContextInfo(int id, bool denyAfterEnded = true, bool includeWriteup = false,
         CancellationToken token = default)
     {
         ContextInfo res = new()
@@ -1395,7 +1395,8 @@ public class GameController(
             return res.WithResult(NotFound(new RequestResponse(localizer[nameof(Resources.Program.Game_NotFound)],
                 StatusCodes.Status404NotFound)));
 
-        var part = await participationRepository.GetParticipation(res.User!.Id, res.Game.Id, token);
+        var part = await participationRepository.GetParticipationContext(res.User!.Id, res.Game.Id, includeWriteup,
+            token);
 
         if (part is null)
             return res.WithResult(

@@ -43,6 +43,22 @@ public class ParticipationRepository(
             .FirstOrDefaultAsync(p => p.Members.Any(m => m.GameId == gameId && m.UserId == userId),
                 token);
 
+    public Task<Participation?> GetParticipationContext(Guid userId, int gameId, bool includeWriteup = false,
+        CancellationToken token = default)
+    {
+        var query = from up in Context.UserParticipations
+                    join p in Context.Participations.IgnoreAutoIncludes() on up.ParticipationId equals p.Id
+                    where up.UserId == userId && up.GameId == gameId
+                    select p;
+
+        IQueryable<Participation> result = query.Include(p => p.Team);
+
+        if (includeWriteup)
+            result = result.Include(p => p.Writeup);
+
+        return result.FirstOrDefaultAsync(token);
+    }
+
     public Task<int> GetParticipationCount(int gameId, CancellationToken token = default) =>
         Context.Participations.Where(p => p.GameId == gameId).CountAsync(token);
 

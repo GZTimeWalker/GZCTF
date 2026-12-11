@@ -100,6 +100,17 @@ public interface IParticipationRepository : IRepository
     public Task<Participation?> GetParticipation(Guid userId, int gameId, CancellationToken token = default);
 
     /// <summary>
+    /// Get the participation context for a user in a game
+    /// </summary>
+    /// <param name="userId"></param>
+    /// <param name="gameId"></param>
+    /// <param name="includeWriteup"></param>
+    /// <param name="token"></param>
+    /// <returns></returns>
+    public Task<Participation?> GetParticipationContext(Guid userId, int gameId, bool includeWriteup = false,
+        CancellationToken token = default);
+
+    /// <summary>
     /// Get the participation object for a specific team in a specific game
     /// </summary>
     /// <param name="team"></param>
