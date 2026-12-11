@@ -455,10 +455,31 @@ public class DockerConfig
 
 public class KubernetesConfig
 {
+    private double _cpuRequestRatio;
+    private double _memoryRequestRatio;
+
     public string Namespace { get; set; } = "gzctf-challenges";
     public string KubeConfig { get; set; } = "kube-config.yaml";
     public string[]? AllowCidr { get; set; }
     public string[]? Dns { get; set; }
+
+    /// <summary>
+    /// Ratio of CPU request to CPU limit (0.0 to 1.0); 0 keeps the 10m floor
+    /// </summary>
+    public double CpuRequestRatio
+    {
+        get => _cpuRequestRatio;
+        set => _cpuRequestRatio = double.IsNaN(value) ? 0.0 : Math.Clamp(value, 0.0, 1.0);
+    }
+
+    /// <summary>
+    /// Ratio of memory request to memory limit (0.0 to 1.0); 0 keeps the 32Mi floor
+    /// </summary>
+    public double MemoryRequestRatio
+    {
+        get => _memoryRequestRatio;
+        set => _memoryRequestRatio = double.IsNaN(value) ? 0.0 : Math.Clamp(value, 0.0, 1.0);
+    }
 }
 
 public class RegistrySet<T> : Dictionary<string, T>
