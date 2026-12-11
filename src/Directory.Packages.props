@@ -3,7 +3,7 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="AWSSDK.S3" Version="4.1.4.1" />
+    <PackageVersion Include="AWSSDK.S3" Version="4.1.4.3" />
     <PackageVersion Include="Aigamo.ResXGenerator" Version="4.4.0" />
     <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.1" />
     <PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.1" />
@@ -15,7 +15,7 @@
     <PackageVersion Include="Docker.DotNet.Enhanced" Version="4.6.0" />
     <PackageVersion Include="Docker.DotNet.Enhanced.BasicAuth" Version="4.6.0" />
     <PackageVersion Include="KubernetesClient" Version="21.0.41" />
-    <PackageVersion Include="MailKit" Version="5.0.0" />
+    <PackageVersion Include="MailKit" Version="5.1.0" />
     <PackageVersion Include="MemoryPack" Version="1.22.0" />
     <PackageVersion Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore" Version="11.0.1" />
     <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="11.0.1" />
@@ -23,6 +23,7 @@
     <PackageVersion Include="Microsoft.AspNetCore.SignalR.StackExchangeRedis" Version="11.0.1" />
     <PackageVersion Include="Microsoft.AspNetCore.SpaProxy" Version="11.0.1" />
     <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="11.0.1" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Tasks" Version="11.0.1" />
@@ -50,7 +51,7 @@
     <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.21.0" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.StackExchangeRedis" Version="1.21.0-beta.1" />
     <PackageVersion Include="PacketDotNet" Version="1.4.8" />
-    <PackageVersion Include="Scalar.AspNetCore" Version="3.4.4" />
+    <PackageVersion Include="Scalar.AspNetCore" Version="3.5.0" />
     <PackageVersion Include="Serilog.AspNetCore" Version="11.0.1" />
     <PackageVersion Include="Serilog.Expressions" Version="5.1.1" />
     <PackageVersion Include="Serilog.Extensions.Logging" Version="11.0.1" />
