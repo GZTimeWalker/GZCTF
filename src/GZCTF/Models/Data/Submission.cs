@@ -6,6 +6,8 @@ namespace GZCTF.Models.Data;
 
 [Index(nameof(UserId))]
 [Index(nameof(TeamId), nameof(ChallengeId), nameof(GameId))]
+[Index(nameof(ParticipationId), nameof(ChallengeId))]
+[Index(nameof(GameId), nameof(SubmitTimeUtc))]
 public class Submission
 {
     [Key]
