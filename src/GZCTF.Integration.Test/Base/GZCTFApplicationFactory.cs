@@ -79,7 +79,7 @@ public class GZCTFApplicationFactory : WebApplicationFactory<Program>, IAsyncLif
         {
             Console.WriteLine(@"[GZCTFApplicationFactory] Creating K3s container...");
 
-            var builder = new K3sBuilder("rancher/k3s:v1.35.2-k3s1")
+            var builder = new K3sBuilder("rancher/k3s:v1.37.3-k3s1")
                 .WithCleanUp(true);
 
             _k3sContainer = builder.Build();
