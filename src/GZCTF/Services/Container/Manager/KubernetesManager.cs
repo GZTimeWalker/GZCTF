@@ -97,19 +97,7 @@ public class KubernetesManager : IContainerManager
                         ImagePullPolicy = "Always",
                         Env = envs,
                         Ports = [new V1ContainerPort { ContainerPort = config.ExposedPort }],
-                        Resources = new V1ResourceRequirements
-                        {
-                            Limits = new Dictionary<string, ResourceQuantity>
-                            {
-                                ["cpu"] = new($"{config.CPUCount * 100}m"),
-                                ["memory"] = new($"{config.MemoryLimit}Mi"),
-                                ["ephemeral-storage"] = new($"{config.StorageLimit}Mi")
-                            },
-                            Requests = new Dictionary<string, ResourceQuantity>
-                            {
-                                ["cpu"] = new("10m"), ["memory"] = new("32Mi")
-                            }
-                        }
+                        Resources = BuildResourceRequirements(config, options)
                     }
                 ],
                 RestartPolicy = "Never",
@@ -264,5 +252,40 @@ public class KubernetesManager : IContainerManager
             envs.Add(new V1EnvVar { Name = "GZCTF_FLAG", Value = config.Flag });
 
         return envs;
+    }
+
+    internal const int MinCpuRequestMillicores = 10;
+    internal const int MinMemoryRequestMiB = 32;
+
+    internal static V1ResourceRequirements BuildResourceRequirements(ContainerConfig config, KubernetesConfig options)
+    {
+        var cpuLimit = Math.Max(1, config.CPUCount * 100);
+        var memoryLimit = Math.Max(1, config.MemoryLimit);
+        var storageLimit = Math.Max(1, config.StorageLimit);
+
+        var cpuRequest = ResolveRequest(cpuLimit, MinCpuRequestMillicores, options.CpuRequestRatio);
+        var memoryRequest = ResolveRequest(memoryLimit, MinMemoryRequestMiB, options.MemoryRequestRatio);
+
+        return new V1ResourceRequirements
+        {
+            Limits = new Dictionary<string, ResourceQuantity>
+            {
+                ["cpu"] = new($"{cpuLimit}m"),
+                ["memory"] = new($"{memoryLimit}Mi"),
+                ["ephemeral-storage"] = new($"{storageLimit}Mi")
+            },
+            Requests = new Dictionary<string, ResourceQuantity>
+            {
+                ["cpu"] = new($"{cpuRequest}m"),
+                ["memory"] = new($"{memoryRequest}Mi")
+            }
+        };
+    }
+
+    internal static int ResolveRequest(int limit, int floor, double ratio)
+    {
+        var clampedRatio = double.IsNaN(ratio) ? 0.0 : Math.Clamp(ratio, 0.0, 1.0);
+        var scaled = (int)Math.Round(limit * clampedRatio, MidpointRounding.AwayFromZero);
+        return Math.Min(limit, Math.Max(floor, scaled));
     }
 }
