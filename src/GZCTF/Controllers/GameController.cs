@@ -941,7 +941,7 @@ public class GameController(
             return NotFound(new RequestResponse(localizer[nameof(Resources.Program.Challenge_NotFound)],
                 StatusCodes.Status404NotFound));
 
-        var instance = await gameInstanceRepository.GetInstance(context.Participation!, challengeId, token);
+        var instance = await gameInstanceRepository.GetInstance(context.Participation!, challengeId, true, token);
 
         if (instance is null)
             return NotFound(new RequestResponse(localizer[nameof(Resources.Program.Game_ChallengeNotFound)],
@@ -1226,7 +1226,7 @@ public class GameController(
             return NotFound(new RequestResponse(localizer[nameof(Resources.Program.Challenge_NotFound)],
                 StatusCodes.Status404NotFound));
 
-        var instance = await gameInstanceRepository.GetInstance(context.Participation!, challengeId, token);
+        var instance = await gameInstanceRepository.GetInstance(context.Participation!, challengeId, false, token);
 
         if (instance is null || !instance.Challenge.IsEnabled)
             return NotFound(new RequestResponse(localizer[nameof(Resources.Program.Challenge_NotFound)],
@@ -1288,7 +1288,7 @@ public class GameController(
         if (context.Result is not null)
             return context.Result;
 
-        var instance = await gameInstanceRepository.GetInstance(context.Participation!, challengeId, token);
+        var instance = await gameInstanceRepository.GetInstance(context.Participation!, challengeId, false, token);
 
         if (instance is null || !instance.Challenge.IsEnabled)
             return NotFound(new RequestResponse(localizer[nameof(Resources.Program.Challenge_NotFound)],
@@ -1339,7 +1339,7 @@ public class GameController(
         if (context.Result is not null)
             return context.Result;
 
-        var instance = await gameInstanceRepository.GetInstance(context.Participation!, challengeId, token);
+        var instance = await gameInstanceRepository.GetInstance(context.Participation!, challengeId, false, token);
 
         if (instance is null || !instance.Challenge.IsEnabled)
             return NotFound(new RequestResponse(localizer[nameof(Resources.Program.Challenge_NotFound)],

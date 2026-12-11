@@ -17,12 +17,26 @@ public class GameInstanceRepository(
     ILogger<GameInstanceRepository> logger,
     IStringLocalizer<Program> localizer) : RepositoryBase(context), IGameInstanceRepository
 {
-    public async Task<GameInstance?> GetInstance(Participation part, int challengeId, CancellationToken token = default)
+    public async Task<GameInstance?> GetInstance(Participation part, int challengeId, bool includeAttachments,
+        CancellationToken token = default)
     {
         await using var transaction = await Context.Database.BeginTransactionAsync(token);
 
-        var instance = await Context.GameInstances
-            .Include(i => i.FlagContext)
+        IQueryable<GameInstance> query = Context.GameInstances
+            .IgnoreAutoIncludes()
+            .Include(i => i.Container)
+            .Include(i => i.FlagContext);
+
+        if (includeAttachments)
+            query = query
+                .Include(i => i.Challenge).ThenInclude(c => c.Attachment)
+                .ThenInclude(a => a!.LocalFile)
+                .Include(i => i.FlagContext).ThenInclude(f => f!.Attachment)
+                .ThenInclude(a => a!.LocalFile);
+        else
+            query = query.Include(i => i.Challenge);
+
+        var instance = await query
             .Where(e => e.ChallengeId == challengeId && e.Participation == part)
             .SingleOrDefaultAsync(token);
 

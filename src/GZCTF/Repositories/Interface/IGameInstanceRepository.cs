@@ -9,9 +9,11 @@ public interface IGameInstanceRepository : IRepository
     /// </summary>
     /// <param name="team">Team</param>
     /// <param name="challengeId">Challenge id</param>
+    /// <param name="includeAttachments">Whether to include challenge and flag attachments</param>
     /// <param name="token"></param>
     /// <returns></returns>
-    public Task<GameInstance?> GetInstance(Participation team, int challengeId, CancellationToken token = default);
+    public Task<GameInstance?> GetInstance(Participation team, int challengeId, bool includeAttachments,
+        CancellationToken token = default);
 
     /// <summary>
     /// Get a game instance for submission, with minimal includes
