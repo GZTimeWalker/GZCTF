@@ -112,7 +112,8 @@ public class AccountController(
             TaskStatus.Pending);
 
         var rToken = Codec.Base64.Encode(await userManager.GenerateEmailConfirmationTokenAsync(user));
-        var link = GetEmailLink("verify", rToken, model.Email);
+        if (GetEmailLink("verify", rToken, model.Email) is not { } link)
+            return BadRequest(new RequestResponse(localizer[nameof(Resources.Program.Account_EmailSendFailed)]));
 
         if (environment.IsDevelopment())
         {
@@ -176,7 +177,8 @@ public class AccountController(
             TaskStatus.Pending);
 
         var rToken = Codec.Base64.Encode(await userManager.GeneratePasswordResetTokenAsync(user));
-        var link = GetEmailLink("reset", rToken, model.Email);
+        if (GetEmailLink("reset", rToken, model.Email) is not { } link)
+            return BadRequest(new RequestResponse(localizer[nameof(Resources.Program.Account_EmailSendFailed)]));
 
         if (environment.IsDevelopment())
         {
@@ -452,7 +454,8 @@ public class AccountController(
             TaskStatus.Pending);
 
         var token = Codec.Base64.Encode(await userManager.GenerateChangeEmailTokenAsync(user!, model.NewMail));
-        var link = GetEmailLink("confirm", token, model.NewMail);
+        if (GetEmailLink("confirm", token, model.NewMail) is not { } link)
+            return BadRequest(new RequestResponse(localizer[nameof(Resources.Program.Account_EmailSendFailed)]));
 
         if (environment.IsDevelopment())
         {
@@ -564,9 +567,47 @@ public class AccountController(
         return Ok(avatar.Url());
     }
 
-    private string GetEmailLink(string action, string token, string? email)
-        => $"{HttpContext.Request.Scheme}://{HttpContext.Request.Host}/account/{action}?" +
-           $"token={token}&email={Codec.Base64.Encode(email)}";
+    private string? GetEmailLink(string action, string token, string? email)
+    {
+        if (TryBuildEmailLink(globalConfig.Value.SiteUrl, HttpContext.Request.Scheme, HttpContext.Request.Host,
+                action, token, email, out var link))
+            return link;
+
+        logger.SystemLog(StaticLocalizer[nameof(Resources.Program.Model_InvalidSiteUrl)],
+            TaskStatus.Failed, LogLevel.Warning);
+        return null;
+    }
+
+    internal static bool TryBuildEmailLink(
+        string? configuredSiteUrl,
+        string fallbackScheme,
+        HostString fallbackHost,
+        string action,
+        string token,
+        string? email,
+        out string link)
+    {
+        link = string.Empty;
+
+        string baseUrl;
+        if (!string.IsNullOrWhiteSpace(configuredSiteUrl))
+        {
+            if (!GlobalConfig.TryNormalizeSiteUrl(configuredSiteUrl, out baseUrl))
+                return false;
+        }
+        else
+        {
+            if (string.IsNullOrWhiteSpace(fallbackScheme) || !fallbackHost.HasValue)
+                return false;
+
+            baseUrl = $"{fallbackScheme}://{fallbackHost}";
+        }
+
+        var encodedToken = Uri.EscapeDataString(token);
+        var encodedEmail = Uri.EscapeDataString(Codec.Base64.Encode(email));
+        link = $"{baseUrl}/account/{action}?token={encodedToken}&email={encodedEmail}";
+        return true;
+    }
 
     private BadRequestObjectResult HandleIdentityError(IEnumerable<IdentityError> errors) =>
         BadRequest(new RequestResponse(errors.FirstOrDefault()?.Description ??

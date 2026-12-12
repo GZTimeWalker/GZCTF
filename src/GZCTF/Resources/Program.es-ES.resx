@@ -846,6 +846,9 @@
   <data name="Model_InvitationCodeTooLong" xml:space="preserve">
     <value>El código de invitación es demasiado largo</value>
   </data>
+  <data name="Model_InvalidSiteUrl" xml:space="preserve">
+    <value>Site URL must be a valid HTTP or HTTPS base URL</value>
+  </data>
   <data name="Model_MalformedPhoneNumber" xml:space="preserve">
     <value>Número de teléfono inválido</value>
   </data>

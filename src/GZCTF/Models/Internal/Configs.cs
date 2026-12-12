@@ -30,6 +30,20 @@ public sealed class CacheFlushAttribute(string cacheKey) : Attribute
 }
 
 /// <summary>
+/// Reject site URLs that are not valid HTTP/HTTPS base URLs
+/// </summary>
+[AttributeUsage(AttributeTargets.Property)]
+public sealed class SiteUrlAttribute : ValidationAttribute
+{
+    protected override ValidationResult? IsValid(object? value, ValidationContext validationContext) =>
+        value is not string siteUrl || string.IsNullOrWhiteSpace(siteUrl) ||
+        GlobalConfig.TryNormalizeSiteUrl(siteUrl, out _)
+            ? ValidationResult.Success
+            : new ValidationResult(ErrorMessageString,
+                validationContext.MemberName is { } member ? [member] : null);
+}
+
+/// <summary>
 /// Account policy
 /// </summary>
 public class AccountPolicy
@@ -259,6 +273,13 @@ public class GlobalConfig
     public string? CustomTheme { get; set; }
 
     /// <summary>
+    /// Public site URL used to build external links in emails
+    /// </summary>
+    [SiteUrl(ErrorMessageResourceName = nameof(Resources.Program.Model_InvalidSiteUrl),
+        ErrorMessageResourceType = typeof(Resources.Program))]
+    public string? SiteUrl { get; set; }
+
+    /// <summary>
     /// Use asymmetric encryption for API requests
     /// </summary>
     [CacheFlush(CacheKey.ClientConfig)]
@@ -284,6 +305,33 @@ public class GlobalConfig
     /// </summary>
     [JsonIgnore]
     public string Platform => string.IsNullOrEmpty(Title) ? "GZ::CTF" : $"{Title}::CTF";
+
+    public static bool TryNormalizeSiteUrl(string? siteUrl, out string normalized)
+    {
+        normalized = string.Empty;
+        if (string.IsNullOrWhiteSpace(siteUrl))
+            return false;
+
+        var candidate = siteUrl.Trim();
+        if (candidate.Contains('\\') || !Uri.TryCreate(candidate, UriKind.Absolute, out var uri))
+            return false;
+
+        if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
+            return false;
+
+        if (string.IsNullOrWhiteSpace(uri.Host) ||
+            !string.IsNullOrEmpty(uri.UserInfo) ||
+            !string.IsNullOrEmpty(uri.Query) ||
+            !string.IsNullOrEmpty(uri.Fragment))
+            return false;
+
+        var basePath = uri.AbsolutePath.TrimEnd('/');
+        if (basePath.Contains("//", StringComparison.Ordinal))
+            return false;
+
+        normalized = $"{uri.Scheme}://{uri.Authority}{basePath}";
+        return true;
+    }
 }
 
 /// <summary>

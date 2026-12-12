@@ -444,6 +444,8 @@ export interface GlobalConfig {
   footerInfo?: string | null;
   /** Custom theme color */
   customTheme?: string | null;
+  /** Public site URL used to build external links in emails */
+  siteUrl?: string | null;
   /** Use asymmetric encryption for API requests */
   apiEncryption?: boolean;
   /** Platform logo hash */

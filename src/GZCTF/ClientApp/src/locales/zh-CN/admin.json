@@ -416,6 +416,10 @@
           "description": "后跟 ::CTF 字段进行展示",
           "label": "平台名称"
         },
+        "site_url": {
+          "description": "用于生成验证与重置邮件中的外部链接，留空则回退至请求 Host",
+          "label": "站点外部地址"
+        },
         "slogan": {
           "description": "平台标语将显示在页面顶部和关于页面",
           "label": "平台标语"

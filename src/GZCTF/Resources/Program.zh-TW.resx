@@ -833,6 +833,9 @@
   <data name="Model_InvitationCodeTooLong" xml:space="preserve">
     <value>邀請碼過長</value>
   </data>
+  <data name="Model_InvalidSiteUrl" xml:space="preserve">
+    <value>站點位址必須是有效的 HTTP 或 HTTPS 基礎 URL</value>
+  </data>
   <data name="Model_MalformedPhoneNumber" xml:space="preserve">
     <value>手機號格式錯誤</value>
   </data>

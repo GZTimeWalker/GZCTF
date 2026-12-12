@@ -416,6 +416,10 @@
           "description": "Nama platform akan ditampilkan dengan ::CTF",
           "label": "Nama platform"
         },
+        "site_url": {
+          "description": "Base URL for email links; falls back to request host if empty",
+          "label": "Site URL"
+        },
         "slogan": {
           "description": "Akan ditampilkan di bagian atas halaman",
           "label": "Slogan platform"

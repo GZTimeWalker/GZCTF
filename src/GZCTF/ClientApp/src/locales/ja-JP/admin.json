@@ -416,6 +416,10 @@
           "description": "「::CTF」はプラットフォーム名に付かされて表示されます。",
           "label": "プラットフォーム名"
         },
+        "site_url": {
+          "description": "Base URL for email links; falls back to request host if empty",
+          "label": "Site URL"
+        },
         "slogan": {
           "description": "スローガンはページの上部とプラットフォーム情報ページに表示されます。",
           "label": "スローガン"

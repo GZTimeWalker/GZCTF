@@ -226,7 +226,7 @@ const Configs: FC = () => {
                 }}
               />
             </Grid.Col>
-            <Grid.Col span={3}>
+            <Grid.Col span={2}>
               <TextInput
                 label={t('admin.content.settings.platform.footer.label')}
                 description={t('admin.content.settings.platform.footer.description')}
@@ -235,6 +235,18 @@ const Configs: FC = () => {
                 value={globalConfig?.footerInfo ?? ''}
                 onChange={(e) => {
                   setGlobalConfig({ ...globalConfig, footerInfo: e.currentTarget.value })
+                }}
+              />
+            </Grid.Col>
+            <Grid.Col span={1}>
+              <TextInput
+                label={t('admin.content.settings.platform.site_url.label')}
+                description={t('admin.content.settings.platform.site_url.description')}
+                placeholder="https://ctf.example.com"
+                disabled={disabled}
+                value={globalConfig?.siteUrl ?? ''}
+                onChange={(e) => {
+                  setGlobalConfig({ ...globalConfig, siteUrl: e.currentTarget.value })
                 }}
               />
             </Grid.Col>

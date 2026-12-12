@@ -416,6 +416,10 @@
           "description": "後跟 ::CTF 欄位進行展示",
           "label": "平臺名稱"
         },
+        "site_url": {
+          "description": "用於產生驗證與重設郵件中的外部連結，留空則回退至請求 Host",
+          "label": "站點外部位址"
+        },
         "slogan": {
           "description": "平臺標語將顯示在頁面頂部和關於頁面",
           "label": "平臺標語"

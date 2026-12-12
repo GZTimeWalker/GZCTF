@@ -416,6 +416,10 @@
           "description": "Le nom de la plateforme sera affiché avec ::CTF",
           "label": "Nom de la plateforme"
         },
+        "site_url": {
+          "description": "Base URL for email links; falls back to request host if empty",
+          "label": "Site URL"
+        },
         "slogan": {
           "description": "Sera affiché en haut de la page",
           "label": "Slogan de la plateforme"

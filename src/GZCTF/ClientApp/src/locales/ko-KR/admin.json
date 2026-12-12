@@ -416,6 +416,10 @@
           "description": "플랫폼 이름에 ::CTF 가 함께 표시될 것입니다.",
           "label": "플랫폼 이름"
         },
+        "site_url": {
+          "description": "Base URL for email links; falls back to request host if empty",
+          "label": "Site URL"
+        },
         "slogan": {
           "description": "페이지 맨 위에 표시됩니다.",
           "label": "플랫폼 슬로건"
