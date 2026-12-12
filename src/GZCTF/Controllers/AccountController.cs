@@ -1,4 +1,4 @@
-﻿using System.Net.Mime;
+using System.Net.Mime;
 using GZCTF.Middlewares;
 using GZCTF.Models.Internal;
 using GZCTF.Models.Request.Account;
@@ -565,8 +565,14 @@ public class AccountController(
     }
 
     private string GetEmailLink(string action, string token, string? email)
-        => $"{HttpContext.Request.Scheme}://{HttpContext.Request.Host}/account/{action}?" +
-           $"token={token}&email={Codec.Base64.Encode(email)}";
+        => BuildEmailLink(HttpContext.Request.Scheme, HttpContext.Request.Host, action, token, email);
+
+    internal static string BuildEmailLink(string scheme, HostString host, string action, string token, string? email)
+    {
+        var encodedToken = Uri.EscapeDataString(token);
+        var encodedEmail = Uri.EscapeDataString(Codec.Base64.Encode(email));
+        return $"{scheme}://{host}/account/{action}?token={encodedToken}&email={encodedEmail}";
+    }
 
     private BadRequestObjectResult HandleIdentityError(IEnumerable<IdentityError> errors) =>
         BadRequest(new RequestResponse(errors.FirstOrDefault()?.Description ??
