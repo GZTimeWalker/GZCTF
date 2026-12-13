@@ -23,6 +23,7 @@
     <ServerGarbageCollection>true</ServerGarbageCollection>
     <AcceptNPOIOSMFLicense>true</AcceptNPOIOSMFLicense>
     <EFPrecompileQueriesStage>none</EFPrecompileQueriesStage>
+    <EFScaffoldModelStage>none</EFScaffoldModelStage>
     <EnableRequestDelegateGenerator>true</EnableRequestDelegateGenerator>
     <CETCompat>false</CETCompat>
   </PropertyGroup>
