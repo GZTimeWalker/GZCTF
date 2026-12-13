@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.SignalR.StackExchangeRedis;
+using Microsoft.Extensions.Caching.StackExchangeRedis;
 using Serilog;
 using StackExchange.Redis;
 
@@ -64,15 +66,33 @@ internal static class AppBuilderExtensions
             }
             else
             {
-                builder.Services.AddStackExchangeRedisCache(options =>
+                var channelPrefix = new RedisChannel("GZCTF", RedisChannel.PatternMode.Literal);
+
+                builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
                 {
-                    options.Configuration = connectionString;
+                    var options = ConfigurationOptions.Parse(connectionString);
+                    options.AbortOnConnectFail = false;
+                    options.ChannelPrefix = channelPrefix;
+                    return ConnectionMultiplexer.Connect(options);
                 });
+
+                builder.Services.AddStackExchangeRedisCache(_ => { });
+                builder.Services.AddOptions<RedisCacheOptions>()
+                    .Configure<IConnectionMultiplexer>((options, redis) =>
+                    {
+                        options.ConnectionMultiplexerFactory = () => Task.FromResult(redis);
+                    });
 
                 signalrBuilder.AddStackExchangeRedis(connectionString, options =>
                 {
-                    options.Configuration.ChannelPrefix = new RedisChannel("GZCTF", RedisChannel.PatternMode.Literal);
+                    options.Configuration.ChannelPrefix = channelPrefix;
                 });
+
+                builder.Services.AddOptions<RedisOptions>()
+                    .Configure<IConnectionMultiplexer>((options, redis) =>
+                    {
+                        options.ConnectionFactory = _ => Task.FromResult(redis);
+                    });
             }
 
             builder.Services.AddMemoryCache();
