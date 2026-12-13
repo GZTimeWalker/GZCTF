@@ -20,6 +20,22 @@ public partial class ClientCaptchaInfoModel
 
         Type = config.Provider;
         SiteKey = config.SiteKey ?? string.Empty;
+
+        if (config.Provider != CaptchaProvider.Aliyun)
+            return;
+
+        if (!config.Aliyun.Valid)
+        {
+            Type = CaptchaProvider.None;
+            return;
+        }
+
+        Params = new Dictionary<string, string>
+        {
+            ["region"] = config.Aliyun.Region,
+            ["prefix"] = config.Aliyun.Prefix!,
+            ["sceneId"] = config.Aliyun.SceneId!
+        };
     }
 
     /// <summary>
@@ -31,6 +47,11 @@ public partial class ClientCaptchaInfoModel
     /// Site Key
     /// </summary>
     public string SiteKey { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Provider specific client parameters
+    /// </summary>
+    public Dictionary<string, string> Params { get; set; } = [];
 
     [JsonIgnore]
     public DateTimeOffset UpdateTimeUtc { get; set; } = DateTimeOffset.UtcNow;

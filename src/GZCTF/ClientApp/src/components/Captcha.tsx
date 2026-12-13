@@ -1,6 +1,7 @@
 import { Box, BoxProps, useMantineColorScheme } from '@mantine/core'
 import { Turnstile, TurnstileInstance } from '@marsidev/react-turnstile'
 import { forwardRef, useImperativeHandle, useRef } from 'react'
+import { AliyunCaptcha } from '@Components/AliyunCaptcha'
 import { HashPow } from '@Components/HashPow'
 import { useCaptchaConfig } from '@Hooks/useConfig'
 import { CaptchaProvider } from '@Api'
@@ -56,7 +57,7 @@ export const Captcha = forwardRef<CaptchaInstance, CaptchaProps>((props, ref) =>
           return { valid: false }
         }
 
-        if (type === CaptchaProvider.HashPow) {
+        if (type === CaptchaProvider.HashPow || type === CaptchaProvider.Aliyun) {
           return backendRef.current?.getToken() ?? { valid: false }
         }
 
@@ -70,7 +71,7 @@ export const Captcha = forwardRef<CaptchaInstance, CaptchaProps>((props, ref) =>
         return { valid: !!token, token }
       },
       cleanUp: (success?: boolean) => {
-        if (type === CaptchaProvider.HashPow) {
+        if (type === CaptchaProvider.HashPow || type === CaptchaProvider.Aliyun) {
           backendRef.current?.cleanUp?.(success)
         }
         if (type === CaptchaProvider.CloudflareTurnstile) {
@@ -83,6 +84,24 @@ export const Captcha = forwardRef<CaptchaInstance, CaptchaProps>((props, ref) =>
 
   if (type === CaptchaProvider.HashPow) {
     return <HashPow ref={backendRef} />
+  }
+
+  if (type === CaptchaProvider.Aliyun) {
+    const params = info?.params
+    if (error || !params?.region || !params.prefix || !params.sceneId) {
+      return <Box {...others} />
+    }
+    return (
+      <Box {...others} w="100%">
+        <AliyunCaptcha
+          ref={backendRef}
+          action={action}
+          region={params.region}
+          prefix={params.prefix}
+          sceneId={params.sceneId}
+        />
+      </Box>
+    )
   }
 
   if (error || !info?.siteKey || type === CaptchaProvider.None) {

@@ -18,20 +18,94 @@ public static class HandlerExtension
 {
     private const string CspTemplatePrefix = "default-src 'strict-dynamic' 'nonce-";
 
-    private const string CspTemplateSuffix = "' 'unsafe-inline' http: https:; " +
-                                             "style-src 'self' 'unsafe-inline'; img-src * 'self' data: blob:; " +
-                                             "font-src * 'self' data:; object-src 'none'; frame-src * https:; " +
-                                             "connect-src 'self' http://127.0.0.1:*; base-uri 'none';";
+    private const string CspTemplateAfterNonce =
+        "' 'unsafe-inline' http: https:; style-src 'self' 'unsafe-inline'";
 
-    private static readonly int CspHeaderLength = CspTemplatePrefix.Length + 12 + CspTemplateSuffix.Length;
+    private const string CspTemplateAfterStyle =
+        "; img-src * 'self' data: blob:; font-src * 'self' data:; object-src 'none'; frame-src * https:; " +
+        "connect-src 'self' http://127.0.0.1:*";
 
-    private static string GetContentSecurityPolicy(ReadOnlySpan<char> nonce)
+    private const string CspTemplateSuffix = "; base-uri 'none';";
+
+    private static string GetContentSecurityPolicy(ReadOnlySpan<char> nonce, CaptchaConfig? captchaConfig)
     {
-        var builder = new StringBuilder(CspHeaderLength);
+        var builder = new StringBuilder(
+            CspTemplatePrefix.Length + 12 + CspTemplateAfterNonce.Length + CspTemplateAfterStyle.Length +
+            CspTemplateSuffix.Length + 1024);
         builder.Append(CspTemplatePrefix);
         builder.Append(nonce);
+        builder.Append(CspTemplateAfterNonce);
+
+        var aliyun = captchaConfig is { Provider: CaptchaProvider.Aliyun, Aliyun.Valid: true }
+            ? captchaConfig.Aliyun
+            : null;
+        if (aliyun is not null)
+            foreach (var source in GetAliyunStyleSources(aliyun))
+                builder.Append(' ').Append(source);
+
+        builder.Append(CspTemplateAfterStyle);
+
+        if (aliyun is not null)
+            foreach (var source in GetAliyunConnectSources(aliyun))
+                builder.Append(' ').Append(source);
+
         builder.Append(CspTemplateSuffix);
         return builder.ToString();
+    }
+
+    private static IEnumerable<string> GetAliyunStyleSources(AliyunCaptchaConfig config)
+    {
+        yield return "https://g.alicdn.com";
+        yield return "https://o.alicdn.com";
+        yield return "https://x.alicdn.com";
+        yield return string.Equals(config.Region, "sgp", StringComparison.OrdinalIgnoreCase)
+            ? "https://static-captcha-sgp.aliyuncs.com"
+            : "https://static-captcha.aliyuncs.com";
+    }
+
+    private static IEnumerable<string> GetAliyunConnectSources(AliyunCaptchaConfig config)
+    {
+        var prefix = config.Prefix!;
+        var isSingapore = string.Equals(config.Region, "sgp", StringComparison.OrdinalIgnoreCase);
+
+        yield return "https://device.captcha-open.aliyuncs.com";
+
+        if (isSingapore)
+        {
+            yield return "https://cloudauth-device.ap-southeast-1.aliyuncs.com";
+            yield return "https://ap-southeast-1.device.saf.aliyuncs.com";
+            yield return "https://cloudauth-device-dualstack.ap-southeast-1.aliyuncs.com";
+            yield return "https://upload.captcha-open-southeast.aliyuncs.com";
+            yield return "https://upload.captcha-open-southeast-b.aliyuncs.com";
+            yield return $"https://{prefix}.captcha-open-southeast.aliyuncs.com";
+            yield return $"https://{prefix}.captcha-open-southeast-b.aliyuncs.com";
+            yield return $"https://{prefix}.captcha-open-southeast-dual.aliyuncs.com";
+            yield return $"https://{prefix}.captcha-open-southeast-dual-b.aliyuncs.com";
+            yield return $"https://{prefix}-verify.captcha-open-southeast.aliyuncs.com";
+            yield return $"https://{prefix}-verify.captcha-open-southeast-b.aliyuncs.com";
+            yield return "https://static-captcha-sgp.aliyuncs.com";
+        }
+        else
+        {
+            yield return "https://cloudauth-device.aliyuncs.com";
+            yield return "https://cn-shanghai.device.saf.aliyuncs.com";
+            yield return "https://cloudauth-device-dualstack.cn-shanghai.aliyuncs.com";
+            yield return "https://upload.captcha-open.aliyuncs.com";
+            yield return "https://upload.captcha-open-b.aliyuncs.com";
+            yield return $"https://{prefix}.captcha-open.aliyuncs.com";
+            yield return $"https://{prefix}.captcha-open-b.aliyuncs.com";
+            yield return $"https://{prefix}.captcha-open-dual.aliyuncs.com";
+            yield return $"https://{prefix}.captcha-open-dual-b.aliyuncs.com";
+            yield return $"https://{prefix}-verify.captcha-open.aliyuncs.com";
+            yield return $"https://{prefix}-verify.captcha-open-b.aliyuncs.com";
+            yield return "https://static-captcha.aliyuncs.com";
+        }
+
+        yield return "https://g.alicdn.com";
+        yield return "https://o.alicdn.com";
+        yield return "https://x.alicdn.com";
+        yield return "data:";
+        yield return "blob:";
     }
 
     private static readonly DistributedCacheEntryOptions
@@ -183,6 +257,7 @@ public static class HandlerExtension
         CacheHelper cacheHelper,
         HttpContext context,
         IOptionsSnapshot<GlobalConfig> globalConfig,
+        IOptionsSnapshot<CaptchaConfig> captchaConfig,
         CancellationToken token = default)
     {
         if (context.Request.Method != HttpMethods.Get && context.Request.Method != HttpMethods.Head)
@@ -211,7 +286,7 @@ public static class HandlerExtension
         Span<char> nonce = stackalloc char[12];
         RandomNumberGenerator.GetItems(charSet, nonce);
 
-        context.Response.Headers.ContentSecurityPolicy = GetContentSecurityPolicy(nonce);
+        context.Response.Headers.ContentSecurityPolicy = GetContentSecurityPolicy(nonce, captchaConfig.Value);
         context.Response.Headers.CacheControl = NoCacheHeaderValue;
         builder.Replace("%nonce%", nonce);
 

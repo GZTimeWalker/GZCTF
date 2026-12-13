@@ -131,6 +131,7 @@ public static class CaptchaServiceExtension
             {
                 CaptchaProvider.HashPow => services.AddSingleton<ICaptchaService, HashPow>(),
                 CaptchaProvider.CloudflareTurnstile => services.AddSingleton<ICaptchaService, CloudflareTurnstile>(),
+                CaptchaProvider.Aliyun => services.AddSingleton<ICaptchaService, AliyunCaptcha>(),
                 _ => services.AddSingleton<ICaptchaService, CaptchaServiceBase>()
             };
         }

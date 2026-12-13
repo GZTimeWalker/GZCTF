@@ -1,0 +1,64 @@
+/* Aliyun Captcha 2.0 has no theme option; override its popup to match Mantine's dark palette. */
+
+#aliyunCaptcha-title {
+  font-size: var(--mantine-font-size-md) !important;
+  font-weight: var(--mantine-font-weight-bold) !important;
+  line-height: 1 !important;
+}
+
+[data-mantine-color-scheme='dark'] #aliyunCaptcha-window-popup {
+  background-color: var(--mantine-color-dark-6) !important;
+  color: var(--mantine-color-dark-0) !important;
+}
+
+[data-mantine-color-scheme='dark'] #aliyunCaptcha-title,
+[data-mantine-color-scheme='dark'] #aliyunCaptcha-option,
+[data-mantine-color-scheme='dark'] #aliyunCaptcha-checkbox-text,
+[data-mantine-color-scheme='dark'] #aliyunCaptcha-checkbox-text-box,
+[data-mantine-color-scheme='dark'] #aliyunCaptcha-checkbox-element,
+[data-mantine-color-scheme='dark'] #aliyunCaptcha-checkbox-wrapper,
+[data-mantine-color-scheme='dark'] #aliyunCaptcha-checkbox-left,
+[data-mantine-color-scheme='dark'] #aliyunCaptcha-checkbox-body {
+  color: var(--mantine-color-dark-0) !important;
+}
+
+[data-mantine-color-scheme='dark'] #aliyunCaptcha-checkbox-body {
+  background-color: var(--mantine-color-dark-5) !important;
+}
+
+[data-mantine-color-scheme='dark'] #aliyunCaptcha-checkbox-icon {
+  background-color: var(--mantine-color-dark-7) !important;
+  border-color: var(--mantine-color-dark-4) !important;
+}
+
+[data-mantine-color-scheme='dark'] .aliyunCaptcha-checkbox-icon-checked {
+  border-color: var(--mantine-color-brand-6) !important;
+}
+
+[data-mantine-color-scheme='dark'] #aliyunCaptcha-btn-close,
+[data-mantine-color-scheme='dark'] #aliyunCaptcha-checkbox-logo-link,
+[data-mantine-color-scheme='dark'] #aliyunCaptcha-checkbox-logo-wrap {
+  color: var(--mantine-color-dark-2) !important;
+}
+
+[data-mantine-color-scheme='dark'] #aliyunCaptcha-loading {
+  color: var(--mantine-color-dark-2) !important;
+}
+
+[data-mantine-color-scheme='dark'] #aliyunCaptcha-loader {
+  color: var(--mantine-color-dark-1) !important;
+}
+
+[data-mantine-color-scheme='dark'] #aliyunCaptcha-checkbox-errorCode,
+[data-mantine-color-scheme='dark'] #aliyunCaptcha-sliding-errorCode,
+[data-mantine-color-scheme='dark'] #aliyunCaptcha-common-errorText,
+[data-mantine-color-scheme='dark'] #aliyunCaptcha-common-errorTip,
+[data-mantine-color-scheme='dark'] #aliyunCaptcha-icon-error {
+  color: var(--mantine-color-alert-5) !important;
+}
+
+[data-mantine-color-scheme='dark'] #aliyunCaptcha-sliding-slider {
+  background-color: var(--mantine-color-brand-6) !important;
+  border-color: var(--mantine-color-brand-6) !important;
+  color: var(--mantine-color-white) !important;
+}

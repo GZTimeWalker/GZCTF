@@ -1,4 +1,4 @@
-﻿using System.Text.Json.Serialization;
+using System.Text.Json.Serialization;
 
 // ReSharper disable UnusedMember.Global
 // ReSharper disable ClassNeverInstantiated.Global
@@ -43,4 +43,34 @@ public class TurnstileResponseModel
 
     [JsonPropertyName("error-codes")]
     public List<string> ErrorCodes { get; set; } = [];
+}
+
+public class AliyunVerifyResponseModel
+{
+    [JsonPropertyName("RequestId")]
+    public string? RequestId { get; set; }
+
+    [JsonPropertyName("Success")]
+    public bool Success { get; set; }
+
+    [JsonPropertyName("Code")]
+    public string? Code { get; set; }
+
+    [JsonPropertyName("Message")]
+    public string? Message { get; set; }
+
+    [JsonPropertyName("Result")]
+    public AliyunVerifyResultModel? Result { get; set; }
+}
+
+public class AliyunVerifyResultModel
+{
+    [JsonPropertyName("VerifyResult")]
+    public bool VerifyResult { get; set; }
+
+    [JsonPropertyName("VerifyCode")]
+    public string? VerifyCode { get; set; }
+
+    [JsonPropertyName("CertifyId")]
+    public string? CertifyId { get; set; }
 }

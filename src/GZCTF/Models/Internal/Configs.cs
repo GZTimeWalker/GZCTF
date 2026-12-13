@@ -519,7 +519,15 @@ public enum CaptchaProvider
 {
     None,
     HashPow,
-    CloudflareTurnstile
+    CloudflareTurnstile,
+    Aliyun
+}
+
+[JsonConverter(typeof(JsonStringEnumConverter<CaptchaFailureMode>))]
+public enum CaptchaFailureMode
+{
+    Deny,
+    Allow
 }
 
 public class HashPowConfig
@@ -534,12 +542,45 @@ public class HashPowConfig
     }
 }
 
+public class AliyunCaptchaConfig
+{
+    private const string DefaultEndpoint = "captcha.cn-shanghai.aliyuncs.com";
+    private const string SingaporeEndpoint = "captcha.ap-southeast-1.aliyuncs.com";
+
+    public string Region { get; set; } = "cn";
+    public string? Prefix { get; set; }
+    public string? SceneId { get; set; }
+    public string? AccessKeyId { get; set; }
+    public string? AccessKeySecret { get; set; }
+    public string? Endpoint { get; set; }
+
+    [JsonIgnore]
+    public bool Valid =>
+        !string.IsNullOrWhiteSpace(Region) &&
+        !string.IsNullOrWhiteSpace(Prefix) &&
+        !string.IsNullOrWhiteSpace(SceneId) &&
+        !string.IsNullOrWhiteSpace(AccessKeyId) &&
+        !string.IsNullOrWhiteSpace(AccessKeySecret);
+
+    public string ResolveEndpoint()
+    {
+        if (!string.IsNullOrWhiteSpace(Endpoint))
+            return Endpoint.Trim();
+
+        return string.Equals(Region, "sgp", StringComparison.OrdinalIgnoreCase)
+            ? SingaporeEndpoint
+            : DefaultEndpoint;
+    }
+}
+
 public class CaptchaConfig
 {
     public CaptchaProvider Provider { get; set; }
     public string? SecretKey { get; set; }
     public string? SiteKey { get; set; }
     public HashPowConfig HashPow { get; set; } = new();
+    public AliyunCaptchaConfig Aliyun { get; set; } = new();
+    public CaptchaFailureMode FailureMode { get; set; } = CaptchaFailureMode.Deny;
 }
 
 #endregion

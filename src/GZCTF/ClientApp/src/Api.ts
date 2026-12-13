@@ -72,6 +72,7 @@ export enum CaptchaProvider {
   None = "None",
   HashPow = "HashPow",
   CloudflareTurnstile = "CloudflareTurnstile",
+  Aliyun = "Aliyun",
 }
 
 export enum ContainerPortMappingType {
@@ -2169,6 +2170,8 @@ export interface ClientCaptchaInfoModel {
   type?: CaptchaProvider;
   /** Site Key */
   siteKey?: string;
+  /** Provider specific client parameters */
+  params?: Record<string, string>;
 }
 
 /** Hash Pow verification */
