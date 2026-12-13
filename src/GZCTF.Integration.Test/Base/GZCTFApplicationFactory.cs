@@ -295,6 +295,8 @@ public class GZCTFApplicationFactory : WebApplicationFactory<Program>, IAsyncLif
 
         // Set environment variable so it's available during configuration
         Environment.SetEnvironmentVariable("GZCTF_ConnectionStrings__Database", _connectionString);
+        if (!string.IsNullOrEmpty(_garnetConnectionString))
+            Environment.SetEnvironmentVariable("GZCTF_ConnectionStrings__RedisCache", _garnetConnectionString);
 
         // Ensure the database is created and migrated
         // We do this after container is fully started

@@ -206,8 +206,8 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: |
-            coverage-local/src/GZCTF.Test/coverage/coverage.cobertura.xml
-            coverage-local/src/GZCTF.Integration.Test/coverage/coverage.cobertura.xml
-            coverage-cloud/src/GZCTF.Integration.Test/coverage-cloud/coverage.cobertura.xml
+            coverage-local/GZCTF.Test/coverage/coverage.cobertura.xml
+            coverage-local/GZCTF.Integration.Test/coverage/coverage.cobertura.xml
+            coverage-cloud/coverage.cobertura.xml
           fail_ci_if_error: false
           verbose: true
