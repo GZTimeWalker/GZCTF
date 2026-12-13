@@ -3,6 +3,48 @@
 All notable changes to [**GZCTF**](https://github.com/GZTimeWalker/GZCTF) will be documented in this file.
 
 ---
+## [1.10.1](https://github.com/GZTimeWalker/GZCTF/compare/v1.10.0..v1.10.1) - 2026-12-13
+
+### ⛰️ Features
+
+- **(cache)** add atomic cache primitives and unify keys - ([a5fab3](https://github.com/GZTimeWalker/GZCTF/commit/a5fab3)) by **GZTime**
+- **(captcha)** add Aliyun Captcha 2.0 support - ([581e34](https://github.com/GZTimeWalker/GZCTF/commit/581e34)) by **GZTime**
+- **(container)** add configurable k8s resource request ratios (#618) - ([cbbd74](https://github.com/GZTimeWalker/GZCTF/commit/cbbd74)) by **Junming Wu**
+
+### 🐛 Bug Fixes
+
+- **(account)** clear cached user on logout - ([749f67](https://github.com/GZTimeWalker/GZCTF/commit/749f67)) by **GZTime**
+- **(account)** escape email link query parameters - ([1e3a44](https://github.com/GZTimeWalker/GZCTF/commit/1e3a44)) by **GZTime**
+- **(auth)** prevent registration takeover of unconfirmed accounts - ([a0e8db](https://github.com/GZTimeWalker/GZCTF/commit/a0e8db)) by **GZTime**
+- **(build)** disable compiled EF model generation - ([5d5a9b](https://github.com/GZTimeWalker/GZCTF/commit/5d5a9b)) by **GZTime**
+- **(database)** default GSS encryption to disabled - ([da3210](https://github.com/GZTimeWalker/GZCTF/commit/da3210)) by **GZTime**
+- **(integration)** dispose host before test containers - ([c3d9d0](https://github.com/GZTimeWalker/GZCTF/commit/c3d9d0)) by **GZTime**
+
+### 🚀 Performances
+
+- **(auth)** share current user and batch visit updates - ([c63829](https://github.com/GZTimeWalker/GZCTF/commit/c63829)) by **GZTime**
+- **(cache)** use pessimistic leases for counter updates - ([e8f53f](https://github.com/GZTimeWalker/GZCTF/commit/e8f53f)) by **GZTime**
+- **(event)** narrow event reload after save - ([8f0c24](https://github.com/GZTimeWalker/GZCTF/commit/8f0c24)) by **GZTime**
+- **(event)** narrow game event query - ([f9e516](https://github.com/GZTimeWalker/GZCTF/commit/f9e516)) by **GZTime**
+- **(instance)** narrow game instance query - ([d24f53](https://github.com/GZTimeWalker/GZCTF/commit/d24f53)) by **GZTime**
+- **(participation)** narrow participation context query - ([43ab7f](https://github.com/GZTimeWalker/GZCTF/commit/43ab7f)) by **GZTime**
+- **(permission)** rewrite division permission query - ([9797c5](https://github.com/GZTimeWalker/GZCTF/commit/9797c5)) by **GZTime**
+- **(query)** add game event and log indexes - ([9d7e4d](https://github.com/GZTimeWalker/GZCTF/commit/9d7e4d)) by **GZTime**
+- **(redis)** share connection between cache and SignalR - ([12dd2e](https://github.com/GZTimeWalker/GZCTF/commit/12dd2e)) by **GZTime**
+- **(submission)** add submission query indexes - ([58cd8f](https://github.com/GZTimeWalker/GZCTF/commit/58cd8f)) by **GZTime**
+- **(submission)** narrow submission list query - ([6273b0](https://github.com/GZTimeWalker/GZCTF/commit/6273b0)) by **GZTime**
+
+### 🔨 Refactor
+
+- **(deps)** refresh dependencies and patch vulnerable package - ([adfb85](https://github.com/GZTimeWalker/GZCTF/commit/adfb85)) by **GZTime**
+
+### 🧪 Tests
+
+- **(integration)** cover Garnet atomic cache in cloud tests - ([0a86f4](https://github.com/GZTimeWalker/GZCTF/commit/0a86f4)) by **GZTime**
+- **(integration)** use Garnet in cloud mode and stabilize score test - ([93ddc9](https://github.com/GZTimeWalker/GZCTF/commit/93ddc9)) by **GZTime**
+- **(integration)** add Redis container to cloud mode - ([1f320b](https://github.com/GZTimeWalker/GZCTF/commit/1f320b)) by **GZTime**
+
+---
 ## [1.10.0](https://github.com/GZTimeWalker/GZCTF/compare/v1.9.1..v1.10.0) - 2026-12-09
 
 ### 🐛 Bug Fixes
