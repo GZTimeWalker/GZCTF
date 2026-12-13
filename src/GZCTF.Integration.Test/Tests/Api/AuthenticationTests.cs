@@ -2,8 +2,11 @@ using System.Net;
 using System.Net.Http.Json;
 using GZCTF.Integration.Test.Base;
 using GZCTF.Models.Data;
+using GZCTF.Models.Internal;
 using GZCTF.Models.Request.Account;
+using GZCTF.Services;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -16,6 +19,33 @@ namespace GZCTF.Integration.Test.Tests.Api;
 public class AuthenticationTests(GZCTFApplicationFactory factory, ITestOutputHelper output)
 {
     private readonly HttpClient _client = factory.CreateClient();
+
+    [Fact]
+    public async Task Account_MissingCapToken_RejectsProtectedActions()
+    {
+        await using var protectedApp = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+        {
+            services.PostConfigure<AccountPolicy>(policy => policy.UseCaptcha = true);
+            services.PostConfigure<CaptchaConfig>(config =>
+            {
+                config.Provider = CaptchaProvider.Cap;
+                config.CapUrl = "https://cap.example.invalid";
+                config.SiteKey = "012345abcd";
+                config.SecretKey = "test-secret";
+            });
+            services.AddSingleton<ICaptchaService, Cap>();
+        }));
+        using var client = protectedApp.CreateClient();
+        var userName = TestDataSeeder.RandomName();
+        var request = new { userName, password = "TestPassword123!", email = $"{userName}@example.com" };
+
+        foreach (var action in new[] { "login", "recovery", "register" })
+        {
+            using var response = await client.PostAsJsonAsync($"/api/account/{action}", request,
+                TestContext.Current.CancellationToken);
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+    }
 
     [Fact]
     public async Task Account_Login_WithSeededUser_Succeeds()

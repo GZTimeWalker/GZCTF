@@ -72,6 +72,7 @@ export enum CaptchaProvider {
   None = "None",
   HashPow = "HashPow",
   CloudflareTurnstile = "CloudflareTurnstile",
+  Cap = "Cap",
 }
 
 export enum ContainerPortMappingType {
@@ -2169,6 +2170,8 @@ export interface ClientCaptchaInfoModel {
   type?: CaptchaProvider;
   /** Site Key */
   siteKey?: string;
+  /** Public Cap widget endpoint, including the site key */
+  capEndpoint?: string | null;
 }
 
 /** Hash Pow verification */

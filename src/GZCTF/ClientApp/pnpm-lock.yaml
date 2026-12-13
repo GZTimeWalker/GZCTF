@@ -14,6 +14,9 @@ importers:
       '@babel/core':
         specifier: ^8.1.5
         version: 8.1.5
+      '@cap.js/wasm':
+        specifier: 0.0.8
+        version: 0.0.8
       '@emotion/react':
         specifier: ^11.14.0
         version: 11.14.0(@types/react@19.3.3)(react@19.3.1)
@@ -80,6 +83,9 @@ importers:
       axios:
         specifier: ^1.22.0
         version: 1.22.0(debug@4.4.3)
+      cap-widget:
+        specifier: 0.1.66
+        version: 0.1.66
       chroma-js:
         specifier: ^3.3.0
         version: 3.3.0
@@ -356,6 +362,9 @@ packages:
 
   '@biomejs/wasm-nodejs@2.5.2':
     resolution: {integrity: sha512-B0r7jLdCmXhq4+jnx1oA0/SChLy5G283r35HJr276T+w6qgqAPAhqfnlKs+UobclAfidNDbfj9ZmcuCijaHDxQ==}
+
+  '@cap.js/wasm@0.0.8':
+    resolution: {integrity: sha512-rX+4/v2sz4GKLnygXHOS89O7c4GM2qNQcDJP6Y2cyGwoKjg83bsfWHt1TWr9GBzHpFADvju5fvLWYds21nS8sA==}
 
   '@emotion/babel-plugin@11.13.5':
     resolution: {integrity: sha512-pxHCpT2ex+0q+HH91/zsdHkw/lXd468DIN2zvfvLtPKLLMo6gQj7oLObq8PhkrxOZb/gGCq03S3Z7PDhS8pduQ==}
@@ -1370,6 +1379,9 @@ packages:
 
   caniuse-lite@1.0.30001832:
     resolution: {integrity: sha512-0KbDOsXFf/+Ix/qEevRwpAiXFlsOzDcLU0dJsM9uc8G4q+6lzuJ60mz0qZoRPmdXD4lrd6Vl5iC1fn1zw8Qgvw==}
+
+  cap-widget@0.1.66:
+    resolution: {integrity: sha512-UxrvlnDDIy0a86F7u4TTnkMjgPwuRnXlOsx5I4N29OfO4xfhcG6Ud3ibRmydkf1GMyz7c4dDyOMaDLDxfwS4gA==}
 
   ccount@2.0.1:
     resolution: {integrity: sha512-eyrF0jiFpY+3drT6383f1qhkbGsLSifNAjA61IUjZjmLCWjItY6LB9ft9YhoDgwfmclB2zhu51Lc7+95b8NRAg==}
@@ -2885,6 +2897,8 @@ snapshots:
 
   '@biomejs/wasm-nodejs@2.5.2': {}
 
+  '@cap.js/wasm@0.0.8': {}
+
   '@emotion/babel-plugin@11.13.5':
     dependencies:
       '@babel/helper-module-imports': 7.29.17
@@ -3641,6 +3655,8 @@ snapshots:
   camelcase-css@2.0.1: {}
 
   caniuse-lite@1.0.30001832: {}
+
+  cap-widget@0.1.66: {}
 
   ccount@2.0.1: {}
 

@@ -519,7 +519,8 @@ public enum CaptchaProvider
 {
     None,
     HashPow,
-    CloudflareTurnstile
+    CloudflareTurnstile,
+    Cap
 }
 
 public class HashPowConfig
@@ -540,6 +541,25 @@ public class CaptchaConfig
     public string? SecretKey { get; set; }
     public string? SiteKey { get; set; }
     public HashPowConfig HashPow { get; set; } = new();
+    public string? CapUrl { get; set; }
+
+    internal Uri? CapEndpoint
+    {
+        get
+        {
+            if (Provider != CaptchaProvider.Cap || SiteKey is not { Length: 10 } || !SiteKey.All(char.IsAsciiHexDigit))
+                return null;
+
+            if (!Uri.TryCreate(CapUrl, UriKind.Absolute, out var url) || !url.IsWellFormedOriginalString() ||
+                url.UserInfo.Length != 0 || url.Query.Length != 0 || url.Fragment.Length != 0)
+                return null;
+
+            if (url.Scheme != Uri.UriSchemeHttps && !(url.Scheme == Uri.UriSchemeHttp && url.IsLoopback))
+                return null;
+
+            return new Uri($"{url.AbsoluteUri.TrimEnd('/')}/{SiteKey}/");
+        }
+    }
 }
 
 #endregion

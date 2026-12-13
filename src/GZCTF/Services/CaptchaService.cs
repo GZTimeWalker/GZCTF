@@ -1,4 +1,5 @@
 ﻿using System.Security.Cryptography;
+using System.Text.Json;
 using GZCTF.Models.Internal;
 using GZCTF.Models.Request.Info;
 using GZCTF.Services.Cache;
@@ -75,6 +76,45 @@ public sealed class CloudflareTurnstile(IOptions<CaptchaConfig>? options) : Capt
     }
 }
 
+public sealed class Cap(IOptions<CaptchaConfig> options, ILogger<Cap> logger) : CaptchaServiceBase(options)
+{
+    // The shared HTTP policy retries POSTs, but siteverify consumes each token once.
+    private static readonly HttpClient Client = new(new SocketsHttpHandler
+    {
+        AllowAutoRedirect = false,
+        UseCookies = false,
+        PooledConnectionLifetime = TimeSpan.FromMinutes(2)
+    }) { Timeout = TimeSpan.FromSeconds(5) };
+
+    private sealed record CapResponse(bool Success);
+
+    public override async Task<bool> VerifyAsync(ModelWithCaptcha model, HttpContext context,
+        CancellationToken token = default)
+    {
+        if (string.IsNullOrWhiteSpace(model.Challenge) || Config?.CapEndpoint is not { } endpoint ||
+            string.IsNullOrWhiteSpace(Config.SecretKey))
+            return false;
+
+        try
+        {
+            var request = new { secret = Config.SecretKey, response = model.Challenge };
+            using var result = await Client.PostAsJsonAsync(new Uri(endpoint, "siteverify"), request, token);
+            if (!result.IsSuccessStatusCode)
+                return false;
+
+            var body = await result.Content.ReadAsByteArrayAsync(token);
+            var response = JsonSerializer.Deserialize<CapResponse>(body, JsonSerializerOptions.Web);
+            return response?.Success == true;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException ||
+                                   ex is OperationCanceledException && !token.IsCancellationRequested)
+        {
+            logger.LogWarning(ex, "Cap verification failed");
+            return false;
+        }
+    }
+}
+
 public sealed class HashPow(IOptions<CaptchaConfig>? options, IDistributedCache cache) :
     CaptchaServiceBase(options)
 {
@@ -123,14 +163,18 @@ public static class CaptchaServiceExtension
     {
         internal IServiceCollection AddCaptchaService(IConfiguration configuration)
         {
-            var config = configuration.GetSection(nameof(CaptchaConfig)).Get<CaptchaConfig>() ?? new();
+            var section = configuration.GetSection(nameof(CaptchaConfig));
+            services.AddOptions<CaptchaConfig>().Bind(section)
+                .Validate(c => c.Provider != CaptchaProvider.Cap ||
+                               c.CapEndpoint is not null && !string.IsNullOrWhiteSpace(c.SecretKey),
+                    "Cap requires an HTTPS CapUrl (HTTP for loopback only), a 10-digit hex SiteKey and a SecretKey.")
+                .ValidateOnStart();
 
-            services.Configure<CaptchaConfig>(configuration.GetSection(nameof(CaptchaConfig)));
-
-            return config.Provider switch
+            return section.GetValue<CaptchaProvider>(nameof(CaptchaConfig.Provider)) switch
             {
                 CaptchaProvider.HashPow => services.AddSingleton<ICaptchaService, HashPow>(),
                 CaptchaProvider.CloudflareTurnstile => services.AddSingleton<ICaptchaService, CloudflareTurnstile>(),
+                CaptchaProvider.Cap => services.AddSingleton<ICaptchaService, Cap>(),
                 _ => services.AddSingleton<ICaptchaService, CaptchaServiceBase>()
             };
         }

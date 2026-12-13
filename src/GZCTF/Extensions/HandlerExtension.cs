@@ -16,22 +16,17 @@ namespace GZCTF.Extensions;
 
 public static class HandlerExtension
 {
-    private const string CspTemplatePrefix = "default-src 'strict-dynamic' 'nonce-";
-
-    private const string CspTemplateSuffix = "' 'unsafe-inline' http: https:; " +
-                                             "style-src 'self' 'unsafe-inline'; img-src * 'self' data: blob:; " +
-                                             "font-src * 'self' data:; object-src 'none'; frame-src * https:; " +
-                                             "connect-src 'self' http://127.0.0.1:*; base-uri 'none';";
-
-    private static readonly int CspHeaderLength = CspTemplatePrefix.Length + 12 + CspTemplateSuffix.Length;
-
-    private static string GetContentSecurityPolicy(ReadOnlySpan<char> nonce)
+    internal static string GetContentSecurityPolicy(ReadOnlySpan<char> nonce, Uri? capEndpoint)
     {
-        var builder = new StringBuilder(CspHeaderLength);
-        builder.Append(CspTemplatePrefix);
-        builder.Append(nonce);
-        builder.Append(CspTemplateSuffix);
-        return builder.ToString();
+        var capSources = capEndpoint is null
+            ? string.Empty
+            : $" {capEndpoint.GetLeftPart(UriPartial.Authority)}; worker-src 'self' blob:; " +
+              $"script-src 'strict-dynamic' 'nonce-{nonce}' 'wasm-unsafe-eval'";
+
+        return $"default-src 'strict-dynamic' 'nonce-{nonce}' 'unsafe-inline' http: https:; " +
+               "style-src 'self' 'unsafe-inline'; img-src * 'self' data: blob:; " +
+               "font-src * 'self' data:; object-src 'none'; frame-src * https:; " +
+               $"connect-src 'self' http://127.0.0.1:*{capSources}; base-uri 'none';";
     }
 
     private static readonly DistributedCacheEntryOptions
@@ -183,6 +178,8 @@ public static class HandlerExtension
         CacheHelper cacheHelper,
         HttpContext context,
         IOptionsSnapshot<GlobalConfig> globalConfig,
+        IOptionsSnapshot<AccountPolicy> accountPolicy,
+        IOptions<CaptchaConfig> captchaConfig,
         CancellationToken token = default)
     {
         if (context.Request.Method != HttpMethods.Get && context.Request.Method != HttpMethods.Head)
@@ -211,7 +208,8 @@ public static class HandlerExtension
         Span<char> nonce = stackalloc char[12];
         RandomNumberGenerator.GetItems(charSet, nonce);
 
-        context.Response.Headers.ContentSecurityPolicy = GetContentSecurityPolicy(nonce);
+        var capEndpoint = accountPolicy.Value.UseCaptcha ? captchaConfig.Value.CapEndpoint : null;
+        context.Response.Headers.ContentSecurityPolicy = GetContentSecurityPolicy(nonce, capEndpoint);
         context.Response.Headers.CacheControl = NoCacheHeaderValue;
         builder.Replace("%nonce%", nonce);
 

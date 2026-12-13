@@ -1,9 +1,11 @@
-import { Box, BoxProps, useMantineColorScheme } from '@mantine/core'
+import { Box, BoxProps, Skeleton, useMantineColorScheme } from '@mantine/core'
 import { Turnstile, TurnstileInstance } from '@marsidev/react-turnstile'
-import { forwardRef, useImperativeHandle, useRef } from 'react'
+import { forwardRef, lazy, Suspense, useImperativeHandle, useRef } from 'react'
 import { HashPow } from '@Components/HashPow'
 import { useCaptchaConfig } from '@Hooks/useConfig'
 import { CaptchaProvider } from '@Api'
+
+const Cap = lazy(() => import('@Components/Cap'))
 
 interface CaptchaProps extends BoxProps {
   action: string
@@ -43,7 +45,6 @@ export const Captcha = forwardRef<CaptchaInstance, CaptchaProps>((props, ref) =>
 
   const backendRef = useRef<CaptchaInstance>(null)
 
-  // warp it into CaptchaInstance if necessary in the future
   const turnstileRef = useRef<TurnstileInstance>(null)
 
   const nonce = document.getElementById('nonce-container')?.getAttribute('data-nonce') ?? undefined
@@ -56,12 +57,11 @@ export const Captcha = forwardRef<CaptchaInstance, CaptchaProps>((props, ref) =>
           return { valid: false }
         }
 
-        if (type === CaptchaProvider.HashPow) {
+        if (type === CaptchaProvider.HashPow || type === CaptchaProvider.Cap) {
           return backendRef.current?.getToken() ?? { valid: false }
         }
 
-        // following providers need siteKey
-        if (!info?.siteKey || type === CaptchaProvider.None) {
+        if (!info.siteKey || type === CaptchaProvider.None) {
           return { valid: true }
         }
 
@@ -70,12 +70,8 @@ export const Captcha = forwardRef<CaptchaInstance, CaptchaProps>((props, ref) =>
         return { valid: !!token, token }
       },
       cleanUp: (success?: boolean) => {
-        if (type === CaptchaProvider.HashPow) {
-          backendRef.current?.cleanUp?.(success)
-        }
-        if (type === CaptchaProvider.CloudflareTurnstile) {
-          turnstileRef.current?.reset()
-        }
+        backendRef.current?.cleanUp?.(success)
+        turnstileRef.current?.reset()
       },
     }),
     [error, info, type]
@@ -83,6 +79,18 @@ export const Captcha = forwardRef<CaptchaInstance, CaptchaProps>((props, ref) =>
 
   if (type === CaptchaProvider.HashPow) {
     return <HashPow ref={backendRef} />
+  }
+
+  if (type === CaptchaProvider.Cap) {
+    return (
+      <Box {...others}>
+        {info?.capEndpoint && !error && (
+          <Suspense fallback={<Skeleton width={260} height={58} />}>
+            <Cap ref={backendRef} endpoint={info.capEndpoint} />
+          </Suspense>
+        )}
+      </Box>
+    )
   }
 
   if (error || !info?.siteKey || type === CaptchaProvider.None) {

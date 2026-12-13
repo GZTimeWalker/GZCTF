@@ -115,6 +115,16 @@
   width: 300px;
 }
 
+.accountForm cap-widget {
+  --cap-background: var(--mantine-color-body);
+  --cap-color: var(--mantine-color-text);
+  --cap-border-color: var(--mantine-color-default-border);
+  --cap-border-radius: var(--mantine-radius-default);
+  --cap-checkbox-background: var(--mantine-color-default);
+  --cap-font: var(--mantine-font-family);
+  --cap-focus-ring: var(--mantine-primary-color-filled);
+}
+
 .listItemWrapper {
   max-width: calc(100% - 2rem);
 }
