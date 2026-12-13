@@ -13,7 +13,7 @@
     "genapi": "swagger-typescript-api generate -p http://localhost:8080/openapi/v1.json -t template -o src --module-name-first-tag --sort-routes"
   },
   "dependencies": {
-    "@babel/core": "^8.1.5",
+    "@babel/core": "^8.1.7",
     "@emotion/react": "^11.14.0",
     "@mantine/carousel": "^9.9.1",
     "@mantine/colors-generator": "^9.9.1",
@@ -61,7 +61,7 @@
     "swr": "^2.5.1"
   },
   "devDependencies": {
-    "@trivago/prettier-plugin-sort-imports": "^6.1.2",
+    "@trivago/prettier-plugin-sort-imports": "^7.0.0",
     "@types/chroma-js": "^3.1.3",
     "@types/node": "^26.6.12",
     "@types/prismjs": "^1.26.6",
@@ -71,7 +71,7 @@
     "babel-plugin-prismjs": "^2.1.0",
     "esbuild": "^0.28.2",
     "oxlint": "^1.97.0",
-    "postcss": "^8.5.34",
+    "postcss": "^8.5.35",
     "postcss-preset-mantine": "^1.18.0",
     "postcss-simple-vars": "^7.0.1",
     "prettier": "^3.10.2",
