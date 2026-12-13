@@ -4,6 +4,8 @@
     "recovery": "パスワードをお忘れですか？"
   },
   "button": {
+    "captcha_verified": "確認済み",
+    "captcha_verify": "人間であることを確認",
     "change_password": "パスワードを変更",
     "confirm_email": "メールを確認",
     "login": "ログイン",

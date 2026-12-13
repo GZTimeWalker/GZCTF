@@ -4,6 +4,8 @@
     "recovery": "Забыли пароль?"
   },
   "button": {
+    "captcha_verified": "Проверка пройдена",
+    "captcha_verify": "Подтвердите, что вы не робот",
     "change_password": "Изменить пароль",
     "confirm_email": "Подтвердить Email",
     "login": "Вход",

@@ -4,6 +4,8 @@
     "recovery": "忘記密碼？"
   },
   "button": {
+    "captcha_verified": "驗證通過",
+    "captcha_verify": "點擊進行人機驗證",
     "change_password": "更改密碼",
     "confirm_email": "確認郵箱",
     "login": "登錄",

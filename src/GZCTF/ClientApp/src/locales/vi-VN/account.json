@@ -4,6 +4,8 @@
     "recovery": "Quên mật khẩu?"
   },
   "button": {
+    "captcha_verified": "Đã xác minh",
+    "captcha_verify": "Xác minh bạn là người",
     "change_password": "Thay đổi mật khẩu",
     "confirm_email": "Xác nhận Email",
     "login": "Đăng nhập",

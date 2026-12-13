@@ -4,6 +4,8 @@
     "recovery": "Lupa kata sandi?"
   },
   "button": {
+    "captcha_verified": "Terverifikasi",
+    "captcha_verify": "Pastikan Anda manusia",
     "change_password": "Ubah Kata Sandi",
     "confirm_email": "Konfirmasi email",
     "login": "Masuk",

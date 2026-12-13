@@ -4,6 +4,8 @@
     "recovery": "忘记密码？"
   },
   "button": {
+    "captcha_verified": "验证通过",
+    "captcha_verify": "点击进行人机验证",
     "change_password": "更改密码",
     "confirm_email": "确认邮箱",
     "login": "登录",

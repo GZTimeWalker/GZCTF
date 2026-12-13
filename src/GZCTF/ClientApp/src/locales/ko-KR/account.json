@@ -4,6 +4,8 @@
     "recovery": "비밀번호를 잊으셨나요?"
   },
   "button": {
+    "captcha_verified": "인증 완료",
+    "captcha_verify": "로봇이 아님을 인증",
     "change_password": "비밀번호 변경",
     "confirm_email": "이메일 인증",
     "login": "로그인",

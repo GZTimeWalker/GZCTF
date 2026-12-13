@@ -150,10 +150,14 @@ export const AliyunCaptcha = forwardRef<CaptchaInstance, AliyunCaptchaInfo & { n
             variant="light"
             loading={status === 'loading'}
             disabled={verified}
-            aria-pressed={verified}
+            bg={verified ? 'var(--mantine-color-green-light)' : undefined}
+            c={
+              verified ? 'color-mix(in srgb, var(--mantine-color-green-6) 60%, var(--mantine-color-bright))' : undefined
+            }
+            aria-live="polite"
             leftSection={<Icon path={verified ? mdiCheck : mdiShieldOutline} size={0.8} />}
           >
-            {t('account.label.captcha')}
+            {verified ? t('account.button.captcha_verified') : t('account.button.captcha_verify')}
           </Button>
         )}
       </div>

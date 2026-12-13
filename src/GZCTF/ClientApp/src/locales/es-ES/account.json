@@ -4,6 +4,8 @@
     "recovery": "¿Olvidaste la contraseña?"
   },
   "button": {
+    "captcha_verified": "Verificado",
+    "captcha_verify": "Verifica que eres humano",
     "change_password": "Cambiar contraseña",
     "confirm_email": "Confirmar correo electrónico",
     "login": "Iniciar sesión",

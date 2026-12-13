@@ -4,6 +4,8 @@
     "recovery": "Mot de passe oublié ?"
   },
   "button": {
+    "captcha_verified": "Vérifié",
+    "captcha_verify": "Confirmer que je suis humain",
     "change_password": "Changer le mot de passe",
     "confirm_email": "Confirmer l'email",
     "login": "Se connecter",
