@@ -77,6 +77,7 @@
   },
   "error": {
     "check_input": "Please check your input",
+    "copy_failed": "Copy failed. Please copy the selected text manually.",
     "empty": "Content can't be empty",
     "encountered": "An error has occurred",
     "encryption_failed": {
