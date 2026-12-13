@@ -22,7 +22,7 @@ namespace GZCTF.Integration.Test.Base;
 /// Test application factory for integration tests with PostgresSQL test container
 /// Supports these modes via GZCTF_INTEGRATION_TEST_MODE environment variable:
 /// - "local" (default): Docker + local disk storage
-/// - "cloud": K3s + RustFS + Redis (for cloud-native testing)
+/// - "cloud": K3s + RustFS + Garnet (for cloud-native testing)
 /// - "rustfs": Docker + RustFS storage
 /// </summary>
 // ReSharper disable once ClassNeverInstantiated.Global
@@ -39,17 +39,17 @@ public class GZCTFApplicationFactory : WebApplicationFactory<Program>, IAsyncLif
         .Build();
 
     private readonly IContainer? _rustfsContainer;
-    private readonly IContainer? _redisContainer;
+    private readonly IContainer? _garnetContainer;
     // ReSharper disable once InconsistentNaming
     private readonly K3sContainer? _k3sContainer;
 
     // ReSharper disable once InconsistentNaming
     private readonly bool _useK3sMode;
     private readonly bool _useRustfsStorage;
-    private readonly bool _useRedis;
+    private readonly bool _useGarnet;
 
     private string? _connectionString;
-    private string? _redisConnectionString;
+    private string? _garnetConnectionString;
     private string? _storageConnectionString;
     private string? _kubeConfigPath;
     private readonly string _testId = Guid.NewGuid().ToString("N")[..8];
@@ -61,7 +61,7 @@ public class GZCTFApplicationFactory : WebApplicationFactory<Program>, IAsyncLif
 
         _useK3sMode = testMode == "cloud" || testMode == "k3s";
         _useRustfsStorage = testMode is "cloud" or "rustfs";
-        _useRedis = testMode == "cloud";
+        _useGarnet = testMode == "cloud";
 
         Console.WriteLine($@"[GZCTFApplicationFactory] Test mode: {testMode}");
 
@@ -89,12 +89,12 @@ public class GZCTFApplicationFactory : WebApplicationFactory<Program>, IAsyncLif
             _k3sContainer = builder.Build();
         }
 
-        if (_useRedis)
+        if (_useGarnet)
         {
-            Console.WriteLine(@"[GZCTFApplicationFactory] Creating Redis container...");
-            _redisContainer = new ContainerBuilder("redis:8-alpine")
+            Console.WriteLine(@"[GZCTFApplicationFactory] Creating Garnet container...");
+            _garnetContainer = new ContainerBuilder("ghcr.io/microsoft/garnet:1.0")
                 .WithPortBinding(6379, true)
-                .WithWaitStrategy(Wait.ForUnixContainer().UntilCommandIsCompleted("redis-cli", "ping"))
+                .WithWaitStrategy(Wait.ForUnixContainer().UntilInternalTcpPortIsAvailable(6379))
                 .WithCleanUp(true)
                 .Build();
         }
@@ -148,10 +148,10 @@ public class GZCTFApplicationFactory : WebApplicationFactory<Program>, IAsyncLif
                 ["Server:MetricPort"] = "0"
             };
 
-            if (_useRedis && !string.IsNullOrEmpty(_redisConnectionString))
+            if (_useGarnet && !string.IsNullOrEmpty(_garnetConnectionString))
             {
-                Console.WriteLine($@"[ConfigureWebHost] Setting Redis connection: {_redisConnectionString}");
-                configDict["ConnectionStrings:RedisCache"] = _redisConnectionString;
+                Console.WriteLine($@"[ConfigureWebHost] Setting Garnet connection: {_garnetConnectionString}");
+                configDict["ConnectionStrings:RedisCache"] = _garnetConnectionString;
             }
 
             // Add K3s-specific configuration if in K3s mode
@@ -260,13 +260,13 @@ public class GZCTFApplicationFactory : WebApplicationFactory<Program>, IAsyncLif
             $"s3://bucket=gzctf-test;endpoint={rustfsEndpoint};accessKey={TestStorageCredential};secretKey={TestStorageCredential};forcePathStyle=true;useHttp=true;";
     }
 
-    private async Task InitializeRedisAsync()
+    private async Task InitializeGarnetAsync()
     {
-        if (_redisContainer is null)
-            throw new InvalidOperationException("Redis container is not initialized");
+        if (_garnetContainer is null)
+            throw new InvalidOperationException("Garnet container is not initialized");
 
-        await _redisContainer.StartAsync();
-        _redisConnectionString = $"{_redisContainer.Hostname}:{_redisContainer.GetMappedPublicPort(6379)}";
+        await _garnetContainer.StartAsync();
+        _garnetConnectionString = $"{_garnetContainer.Hostname}:{_garnetContainer.GetMappedPublicPort(6379)}";
     }
 
     public async ValueTask InitializeAsync()
@@ -284,9 +284,9 @@ public class GZCTFApplicationFactory : WebApplicationFactory<Program>, IAsyncLif
         if (_useRustfsStorage && _rustfsContainer is not null)
             tasks.Add(InitializeRustfsAsync());
 
-        // Start Redis container in cloud mode
-        if (_useRedis && _redisContainer is not null)
-            tasks.Add(InitializeRedisAsync());
+        // Start Garnet container in cloud mode
+        if (_useGarnet && _garnetContainer is not null)
+            tasks.Add(InitializeGarnetAsync());
 
         // Start PostgresSQL container
         tasks.Add(InitializePostgresAsync());
@@ -313,8 +313,8 @@ public class GZCTFApplicationFactory : WebApplicationFactory<Program>, IAsyncLif
         if (_rustfsContainer is not null)
             await _rustfsContainer.DisposeAsync();
 
-        if (_redisContainer is not null)
-            await _redisContainer.DisposeAsync();
+        if (_garnetContainer is not null)
+            await _garnetContainer.DisposeAsync();
 
         if (_k3sContainer is not null)
             await _k3sContainer.DisposeAsync();

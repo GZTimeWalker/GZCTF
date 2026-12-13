@@ -420,10 +420,8 @@ public class GameWorkflowTests(GZCTFApplicationFactory factory)
         var submission3Id = await submit3Response.Content.ReadFromJsonAsync<int>(cancellationToken: TestContext.Current.CancellationToken);
         Assert.True(submission3Id > 0);
 
-        // Verify scoreboard contains both teams
-        var scoreboardResponse = await client1.GetAsync($"/api/Game/{game.Id}/Scoreboard", TestContext.Current.CancellationToken);
-        scoreboardResponse.EnsureSuccessStatusCode();
-        var scoreboard = await scoreboardResponse.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: TestContext.Current.CancellationToken);
+        // Scoreboard updates asynchronously through the cache refresh worker.
+        var scoreboard = await WaitForScoreboardTeamsAsync(client1, game.Id, team1.Id, team2.Id);
 
         Assert.True(scoreboard.TryGetProperty("items", out var items));
         var itemsArray = items.EnumerateArray().ToArray();
@@ -436,6 +434,32 @@ public class GameWorkflowTests(GZCTFApplicationFactory factory)
         var team2Item = itemsArray.Any(item =>
             item.TryGetProperty("id", out var id) && id.GetInt32() == team2.Id);
         Assert.True(team2Item);
+    }
+
+    private static async Task<JsonElement> WaitForScoreboardTeamsAsync(HttpClient client, int gameId,
+        params int[] teamIds)
+    {
+        var token = TestContext.Current.CancellationToken;
+        for (var attempt = 0; attempt < 100; attempt++)
+        {
+            using var response = await client.GetAsync($"/api/Game/{gameId}/Scoreboard", token);
+            response.EnsureSuccessStatusCode();
+            var scoreboard = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: token);
+
+            if (scoreboard.TryGetProperty("items", out var items))
+            {
+                var ids = items.EnumerateArray()
+                    .Select(item => item.GetProperty("id").GetInt32())
+                    .ToHashSet();
+                if (teamIds.All(ids.Contains))
+                    return scoreboard;
+            }
+
+            await Task.Delay(100, token);
+        }
+
+        Assert.Fail($"Scoreboard for game {gameId} did not contain teams {string.Join(", ", teamIds)}.");
+        return default;
     }
 
     /// <summary>
