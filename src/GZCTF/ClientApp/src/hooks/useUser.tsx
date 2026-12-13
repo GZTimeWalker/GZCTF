@@ -18,8 +18,7 @@ export const useUser = () => {
     refreshInterval: 0,
     shouldRetryOnError: false,
     revalidateOnFocus: false,
-    // Clearing the profile on logout writes undefined to the cache; keeping
-    // previous data would leave the previous user visible in the UI.
+    // keepPreviousData would retain the old user after logout clears the cache.
     keepPreviousData: false,
     onErrorRetry: async (err, _key, _config, revalidate, { retryCount }) => {
       if (err?.status === 403) {
