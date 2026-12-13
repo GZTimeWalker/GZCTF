@@ -4,6 +4,7 @@ using GZCTF.Integration.Test.Base;
 using GZCTF.Models.Data;
 using GZCTF.Models.Internal;
 using GZCTF.Models.Request.Account;
+using GZCTF.Models.Request.Info;
 using GZCTF.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.TestHost;
@@ -21,21 +22,27 @@ public class AuthenticationTests(GZCTFApplicationFactory factory, ITestOutputHel
     private readonly HttpClient _client = factory.CreateClient();
 
     [Fact]
-    public async Task Account_MissingCapToken_RejectsProtectedActions()
+    public async Task Account_MissingAliyunToken_RejectsProtectedActions()
     {
         await using var protectedApp = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
         {
             services.PostConfigure<AccountPolicy>(policy => policy.UseCaptcha = true);
             services.PostConfigure<CaptchaConfig>(config =>
             {
-                config.Provider = CaptchaProvider.Cap;
-                config.CapUrl = "https://cap.example.invalid";
-                config.SiteKey = "012345abcd";
-                config.SecretKey = "test-secret";
+                config.Provider = CaptchaProvider.Aliyun;
+                config.Aliyun.Prefix = "example";
+                config.Aliyun.SceneId = "account";
+                config.Aliyun.AccessKeyId = "test-id";
+                config.Aliyun.AccessKeySecret = "test-secret";
             });
-            services.AddSingleton<ICaptchaService, Cap>();
+            services.AddSingleton<ICaptchaService, AliyunCaptcha>();
         }));
         using var client = protectedApp.CreateClient();
+        var info = await client.GetFromJsonAsync<ClientCaptchaInfoModel>("/api/captcha",
+            TestContext.Current.CancellationToken);
+        Assert.Equal(CaptchaProvider.Aliyun, info?.Type);
+        Assert.Equal("account", info?.Aliyun?.SceneId);
+
         var userName = TestDataSeeder.RandomName();
         var request = new { userName, password = "TestPassword123!", email = $"{userName}@example.com" };
 

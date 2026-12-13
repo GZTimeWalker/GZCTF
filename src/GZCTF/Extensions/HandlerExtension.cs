@@ -16,17 +16,19 @@ namespace GZCTF.Extensions;
 
 public static class HandlerExtension
 {
-    internal static string GetContentSecurityPolicy(ReadOnlySpan<char> nonce, Uri? capEndpoint)
+    internal static string GetContentSecurityPolicy(ReadOnlySpan<char> nonce, bool useAliyun)
     {
-        var capSources = capEndpoint is null
-            ? string.Empty
-            : $" {capEndpoint.GetLeftPart(UriPartial.Authority)}; worker-src 'self' blob:; " +
-              $"script-src 'strict-dynamic' 'nonce-{nonce}' 'wasm-unsafe-eval'";
+        const string aliyunAssets = " https://o.alicdn.com https://captcha-static.aliyuncs.com" +
+                                    " https://captcha-static-sgp.aliyuncs.com";
+        const string aliyunApi = " https://*.captcha-open.aliyuncs.com https://*.captcha-open-b.aliyuncs.com" +
+                                 " https://*.captcha-open-sgp.aliyuncs.com https://*.captcha-open-sgp-b.aliyuncs.com";
+        var styles = useAliyun ? aliyunAssets : string.Empty;
+        var connections = useAliyun ? aliyunAssets + aliyunApi : string.Empty;
 
         return $"default-src 'strict-dynamic' 'nonce-{nonce}' 'unsafe-inline' http: https:; " +
-               "style-src 'self' 'unsafe-inline'; img-src * 'self' data: blob:; " +
+               $"style-src 'self' 'unsafe-inline'{styles}; img-src * 'self' data: blob:; " +
                "font-src * 'self' data:; object-src 'none'; frame-src * https:; " +
-               $"connect-src 'self' http://127.0.0.1:*{capSources}; base-uri 'none';";
+               $"connect-src 'self' http://127.0.0.1:*{connections}; base-uri 'none';";
     }
 
     private static readonly DistributedCacheEntryOptions
@@ -208,8 +210,8 @@ public static class HandlerExtension
         Span<char> nonce = stackalloc char[12];
         RandomNumberGenerator.GetItems(charSet, nonce);
 
-        var capEndpoint = accountPolicy.Value.UseCaptcha ? captchaConfig.Value.CapEndpoint : null;
-        context.Response.Headers.ContentSecurityPolicy = GetContentSecurityPolicy(nonce, capEndpoint);
+        var useAliyun = accountPolicy.Value.UseCaptcha && captchaConfig.Value.Provider == CaptchaProvider.Aliyun;
+        context.Response.Headers.ContentSecurityPolicy = GetContentSecurityPolicy(nonce, useAliyun);
         context.Response.Headers.CacheControl = NoCacheHeaderValue;
         builder.Replace("%nonce%", nonce);
 

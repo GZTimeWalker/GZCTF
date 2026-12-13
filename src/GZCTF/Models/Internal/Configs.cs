@@ -520,7 +520,7 @@ public enum CaptchaProvider
     None,
     HashPow,
     CloudflareTurnstile,
-    Cap
+    Aliyun
 }
 
 public class HashPowConfig
@@ -535,31 +535,33 @@ public class HashPowConfig
     }
 }
 
+public class AliyunCaptchaConfig
+{
+    public string Region { get; set; } = "cn";
+    public string Prefix { get; set; } = string.Empty;
+    public string SceneId { get; set; } = string.Empty;
+    public string AccessKeyId { get; set; } = string.Empty;
+    public string AccessKeySecret { get; set; } = string.Empty;
+
+    internal string? RegionId => Region switch
+    {
+        "cn" => "cn-shanghai",
+        "sgp" => "ap-southeast-1",
+        _ => null
+    };
+
+    internal bool Valid => RegionId is not null && !string.IsNullOrWhiteSpace(Prefix) &&
+                           !string.IsNullOrWhiteSpace(SceneId) && !string.IsNullOrWhiteSpace(AccessKeyId) &&
+                           !string.IsNullOrWhiteSpace(AccessKeySecret);
+}
+
 public class CaptchaConfig
 {
     public CaptchaProvider Provider { get; set; }
     public string? SecretKey { get; set; }
     public string? SiteKey { get; set; }
     public HashPowConfig HashPow { get; set; } = new();
-    public string? CapUrl { get; set; }
-
-    internal Uri? CapEndpoint
-    {
-        get
-        {
-            if (Provider != CaptchaProvider.Cap || SiteKey is not { Length: 10 } || !SiteKey.All(char.IsAsciiHexDigit))
-                return null;
-
-            if (!Uri.TryCreate(CapUrl, UriKind.Absolute, out var url) || !url.IsWellFormedOriginalString() ||
-                url.UserInfo.Length != 0 || url.Query.Length != 0 || url.Fragment.Length != 0)
-                return null;
-
-            if (url.Scheme != Uri.UriSchemeHttps && !(url.Scheme == Uri.UriSchemeHttp && url.IsLoopback))
-                return null;
-
-            return new Uri($"{url.AbsoluteUri.TrimEnd('/')}/{SiteKey}/");
-        }
-    }
+    public AliyunCaptchaConfig Aliyun { get; set; } = new();
 }
 
 #endregion

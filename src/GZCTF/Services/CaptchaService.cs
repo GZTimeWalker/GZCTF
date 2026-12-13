@@ -1,10 +1,14 @@
-﻿using System.Security.Cryptography;
-using System.Text.Json;
+﻿using System.Net;
+using System.Security.Cryptography;
+using AlibabaCloud.SDK.Captcha20230305.Models;
+using AlibabaCloud.TeaUtil.Models;
 using GZCTF.Models.Internal;
 using GZCTF.Models.Request.Info;
 using GZCTF.Services.Cache;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Options;
+using Tea;
+using AliyunClient = AlibabaCloud.SDK.Captcha20230305.Client;
 
 namespace GZCTF.Services;
 
@@ -76,40 +80,54 @@ public sealed class CloudflareTurnstile(IOptions<CaptchaConfig>? options) : Capt
     }
 }
 
-public sealed class Cap(IOptions<CaptchaConfig> options, ILogger<Cap> logger) : CaptchaServiceBase(options)
+public sealed class AliyunCaptcha : CaptchaServiceBase
 {
-    // The shared HTTP policy retries POSTs, but siteverify consumes each token once.
-    private static readonly HttpClient Client = new(new SocketsHttpHandler
-    {
-        AllowAutoRedirect = false,
-        UseCookies = false,
-        PooledConnectionLifetime = TimeSpan.FromMinutes(2)
-    }) { Timeout = TimeSpan.FromSeconds(5) };
+    private readonly ILogger<AliyunCaptcha> _logger;
+    private readonly Func<VerifyIntelligentCaptchaRequest, RuntimeOptions, Task<VerifyIntelligentCaptchaResponse>> _verify;
 
-    private sealed record CapResponse(bool Success);
+    public AliyunCaptcha(IOptions<CaptchaConfig> options, ILogger<AliyunCaptcha> logger)
+        : this(options, logger, CreateClient(options.Value.Aliyun).VerifyIntelligentCaptchaWithOptionsAsync) { }
+
+    internal AliyunCaptcha(IOptions<CaptchaConfig> options, ILogger<AliyunCaptcha> logger,
+        Func<VerifyIntelligentCaptchaRequest, RuntimeOptions, Task<VerifyIntelligentCaptchaResponse>> verify)
+        : base(options)
+    {
+        _logger = logger;
+        _verify = verify;
+    }
+
+    private static AliyunClient CreateClient(AliyunCaptchaConfig config) => new(new()
+    {
+        AccessKeyId = config.AccessKeyId,
+        AccessKeySecret = config.AccessKeySecret,
+        RegionId = config.RegionId,
+        Endpoint = $"captcha.{config.RegionId}.aliyuncs.com"
+    });
 
     public override async Task<bool> VerifyAsync(ModelWithCaptcha model, HttpContext context,
         CancellationToken token = default)
     {
-        if (string.IsNullOrWhiteSpace(model.Challenge) || Config?.CapEndpoint is not { } endpoint ||
-            string.IsNullOrWhiteSpace(Config.SecretKey))
+        if (string.IsNullOrWhiteSpace(model.Challenge) || Config?.Aliyun is not { Valid: true } config)
             return false;
 
+        token.ThrowIfCancellationRequested();
+        var request = new VerifyIntelligentCaptchaRequest
+        {
+            SceneId = config.SceneId,
+            CaptchaVerifyParam = model.Challenge
+        };
+        // Verification parameters are single-use.
+        var runtime = new RuntimeOptions { Autoretry = false, ConnectTimeout = 2000, ReadTimeout = 3000 };
         try
         {
-            var request = new { secret = Config.SecretKey, response = model.Challenge };
-            using var result = await Client.PostAsJsonAsync(new Uri(endpoint, "siteverify"), request, token);
-            if (!result.IsSuccessStatusCode)
-                return false;
-
-            var body = await result.Content.ReadAsByteArrayAsync(token);
-            var response = JsonSerializer.Deserialize<CapResponse>(body, JsonSerializerOptions.Web);
-            return response?.Success == true;
+            var response = await _verify(request, runtime).WaitAsync(token);
+            return response is { StatusCode: 200, Body: { Success: true, Result.VerifyResult: true } };
         }
-        catch (Exception ex) when (ex is HttpRequestException or JsonException ||
+        catch (Exception ex) when (ex is TeaException or TeaUnretryableException or TeaRetryableException
+                                       or HttpRequestException or WebException or Newtonsoft.Json.JsonException ||
                                    ex is OperationCanceledException && !token.IsCancellationRequested)
         {
-            logger.LogWarning(ex, "Cap verification failed");
+            _logger.LogWarning("Aliyun CAPTCHA verification failed: {ErrorType}", ex.GetType().Name);
             return false;
         }
     }
@@ -165,16 +183,15 @@ public static class CaptchaServiceExtension
         {
             var section = configuration.GetSection(nameof(CaptchaConfig));
             services.AddOptions<CaptchaConfig>().Bind(section)
-                .Validate(c => c.Provider != CaptchaProvider.Cap ||
-                               c.CapEndpoint is not null && !string.IsNullOrWhiteSpace(c.SecretKey),
-                    "Cap requires an HTTPS CapUrl (HTTP for loopback only), a 10-digit hex SiteKey and a SecretKey.")
+                .Validate(c => c.Provider != CaptchaProvider.Aliyun || c.Aliyun.Valid,
+                    "CaptchaConfig:Aliyun requires Region (cn or sgp), Prefix, SceneId, AccessKeyId and AccessKeySecret.")
                 .ValidateOnStart();
 
             return section.GetValue<CaptchaProvider>(nameof(CaptchaConfig.Provider)) switch
             {
                 CaptchaProvider.HashPow => services.AddSingleton<ICaptchaService, HashPow>(),
                 CaptchaProvider.CloudflareTurnstile => services.AddSingleton<ICaptchaService, CloudflareTurnstile>(),
-                CaptchaProvider.Cap => services.AddSingleton<ICaptchaService, Cap>(),
+                CaptchaProvider.Aliyun => services.AddSingleton<ICaptchaService, AliyunCaptcha>(),
                 _ => services.AddSingleton<ICaptchaService, CaptchaServiceBase>()
             };
         }

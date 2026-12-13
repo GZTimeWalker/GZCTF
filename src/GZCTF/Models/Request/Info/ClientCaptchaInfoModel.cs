@@ -19,8 +19,10 @@ public partial class ClientCaptchaInfoModel
             return;
 
         Type = config.Provider;
-        SiteKey = config.SiteKey ?? string.Empty;
-        CapEndpoint = config.CapEndpoint?.AbsoluteUri;
+        if (Type == CaptchaProvider.Aliyun)
+            Aliyun = new(config.Aliyun.Region, config.Aliyun.Prefix, config.Aliyun.SceneId);
+        else
+            SiteKey = config.SiteKey ?? string.Empty;
     }
 
     /// <summary>
@@ -34,11 +36,14 @@ public partial class ClientCaptchaInfoModel
     public string SiteKey { get; set; } = string.Empty;
 
     /// <summary>
-    /// Public Cap widget endpoint, including the site key
+    /// Public Alibaba Cloud CAPTCHA settings
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? CapEndpoint { get; set; }
+    public AliyunCaptchaInfo? Aliyun { get; set; }
 
     [JsonIgnore]
     public DateTimeOffset UpdateTimeUtc { get; set; } = DateTimeOffset.UtcNow;
 }
+
+[MemoryPackable]
+public partial record AliyunCaptchaInfo(string Region, string Prefix, string SceneId);

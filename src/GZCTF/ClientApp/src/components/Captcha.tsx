@@ -1,11 +1,10 @@
-import { Box, BoxProps, Skeleton, useMantineColorScheme } from '@mantine/core'
+import { Box, BoxProps, useMantineColorScheme } from '@mantine/core'
 import { Turnstile, TurnstileInstance } from '@marsidev/react-turnstile'
-import { forwardRef, lazy, Suspense, useImperativeHandle, useRef } from 'react'
+import { forwardRef, useImperativeHandle, useRef } from 'react'
+import { AliyunCaptcha } from '@Components/AliyunCaptcha'
 import { HashPow } from '@Components/HashPow'
 import { useCaptchaConfig } from '@Hooks/useConfig'
 import { CaptchaProvider } from '@Api'
-
-const Cap = lazy(() => import('@Components/Cap'))
 
 interface CaptchaProps extends BoxProps {
   action: string
@@ -57,7 +56,7 @@ export const Captcha = forwardRef<CaptchaInstance, CaptchaProps>((props, ref) =>
           return { valid: false }
         }
 
-        if (type === CaptchaProvider.HashPow || type === CaptchaProvider.Cap) {
+        if (type === CaptchaProvider.HashPow || type === CaptchaProvider.Aliyun) {
           return backendRef.current?.getToken() ?? { valid: false }
         }
 
@@ -81,14 +80,10 @@ export const Captcha = forwardRef<CaptchaInstance, CaptchaProps>((props, ref) =>
     return <HashPow ref={backendRef} />
   }
 
-  if (type === CaptchaProvider.Cap) {
+  if (type === CaptchaProvider.Aliyun && !error) {
     return (
-      <Box {...others}>
-        {info?.capEndpoint && !error && (
-          <Suspense fallback={<Skeleton width={260} height={58} />}>
-            <Cap ref={backendRef} endpoint={info.capEndpoint} />
-          </Suspense>
-        )}
+      <Box w="100%" {...others}>
+        <AliyunCaptcha ref={backendRef} {...info?.aliyun} nonce={nonce} />
       </Box>
     )
   }

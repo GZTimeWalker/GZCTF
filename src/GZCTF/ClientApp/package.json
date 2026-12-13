@@ -14,7 +14,6 @@
   },
   "dependencies": {
     "@babel/core": "^8.1.5",
-    "@cap.js/wasm": "0.0.8",
     "@emotion/react": "^11.14.0",
     "@mantine/carousel": "^9.9.1",
     "@mantine/colors-generator": "^9.9.1",
@@ -37,7 +36,6 @@
     "@tanstack/react-virtual": "^3.14.34",
     "@xdsec/wsrx": "^0.5.6",
     "axios": "^1.22.0",
-    "cap-widget": "0.1.66",
     "chroma-js": "^3.3.0",
     "clsx": "^2.1.1",
     "dayjs": "^1.11.23",

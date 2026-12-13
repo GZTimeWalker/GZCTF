@@ -29,6 +29,7 @@
 
   <ItemGroup>
     <PackageReference Include="Aigamo.ResXGenerator" />
+    <PackageReference Include="AlibabaCloud.SDK.Captcha20230305" />
     <PackageReference Include="Azure.Monitor.OpenTelemetry.AspNetCore" />
     <PackageReference Include="Cronos" />
     <PackageReference Include="AWSSDK.S3" />

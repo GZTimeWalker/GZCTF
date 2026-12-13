@@ -72,7 +72,7 @@ export enum CaptchaProvider {
   None = "None",
   HashPow = "HashPow",
   CloudflareTurnstile = "CloudflareTurnstile",
-  Cap = "Cap",
+  Aliyun = "Aliyun",
 }
 
 export enum ContainerPortMappingType {
@@ -2170,8 +2170,14 @@ export interface ClientCaptchaInfoModel {
   type?: CaptchaProvider;
   /** Site Key */
   siteKey?: string;
-  /** Public Cap widget endpoint, including the site key */
-  capEndpoint?: string | null;
+  /** Public Alibaba Cloud CAPTCHA settings */
+  aliyun?: AliyunCaptchaInfo | null;
+}
+
+export interface AliyunCaptchaInfo {
+  region?: string;
+  prefix?: string;
+  sceneId?: string;
 }
 
 /** Hash Pow verification */
