@@ -22,7 +22,7 @@ namespace GZCTF.Integration.Test.Base;
 /// Test application factory for integration tests with PostgresSQL test container
 /// Supports these modes via GZCTF_INTEGRATION_TEST_MODE environment variable:
 /// - "local" (default): Docker + local disk storage
-/// - "cloud": K3s + RustFS (for cloud-native testing)
+/// - "cloud": K3s + RustFS + Redis (for cloud-native testing)
 /// - "rustfs": Docker + RustFS storage
 /// </summary>
 // ReSharper disable once ClassNeverInstantiated.Global
@@ -39,14 +39,17 @@ public class GZCTFApplicationFactory : WebApplicationFactory<Program>, IAsyncLif
         .Build();
 
     private readonly IContainer? _rustfsContainer;
+    private readonly IContainer? _redisContainer;
     // ReSharper disable once InconsistentNaming
     private readonly K3sContainer? _k3sContainer;
 
     // ReSharper disable once InconsistentNaming
     private readonly bool _useK3sMode;
     private readonly bool _useRustfsStorage;
+    private readonly bool _useRedis;
 
     private string? _connectionString;
+    private string? _redisConnectionString;
     private string? _storageConnectionString;
     private string? _kubeConfigPath;
     private readonly string _testId = Guid.NewGuid().ToString("N")[..8];
@@ -58,6 +61,7 @@ public class GZCTFApplicationFactory : WebApplicationFactory<Program>, IAsyncLif
 
         _useK3sMode = testMode == "cloud" || testMode == "k3s";
         _useRustfsStorage = testMode is "cloud" or "rustfs";
+        _useRedis = testMode == "cloud";
 
         Console.WriteLine($@"[GZCTFApplicationFactory] Test mode: {testMode}");
 
@@ -83,6 +87,16 @@ public class GZCTFApplicationFactory : WebApplicationFactory<Program>, IAsyncLif
                 .WithCleanUp(true);
 
             _k3sContainer = builder.Build();
+        }
+
+        if (_useRedis)
+        {
+            Console.WriteLine(@"[GZCTFApplicationFactory] Creating Redis container...");
+            _redisContainer = new ContainerBuilder("redis:8-alpine")
+                .WithPortBinding(6379, true)
+                .WithWaitStrategy(Wait.ForUnixContainer().UntilCommandIsCompleted("redis-cli", "ping"))
+                .WithCleanUp(true)
+                .Build();
         }
     }
 
@@ -133,6 +147,12 @@ public class GZCTFApplicationFactory : WebApplicationFactory<Program>, IAsyncLif
                 ["Logging:LogLevel:Microsoft.EntityFrameworkCore"] = "Warning",
                 ["Server:MetricPort"] = "0"
             };
+
+            if (_useRedis && !string.IsNullOrEmpty(_redisConnectionString))
+            {
+                Console.WriteLine($@"[ConfigureWebHost] Setting Redis connection: {_redisConnectionString}");
+                configDict["ConnectionStrings:RedisCache"] = _redisConnectionString;
+            }
 
             // Add K3s-specific configuration if in K3s mode
             if (_useK3sMode && _k3sContainer is not null && !string.IsNullOrEmpty(_kubeConfigPath))
@@ -240,6 +260,15 @@ public class GZCTFApplicationFactory : WebApplicationFactory<Program>, IAsyncLif
             $"s3://bucket=gzctf-test;endpoint={rustfsEndpoint};accessKey={TestStorageCredential};secretKey={TestStorageCredential};forcePathStyle=true;useHttp=true;";
     }
 
+    private async Task InitializeRedisAsync()
+    {
+        if (_redisContainer is null)
+            throw new InvalidOperationException("Redis container is not initialized");
+
+        await _redisContainer.StartAsync();
+        _redisConnectionString = $"{_redisContainer.Hostname}:{_redisContainer.GetMappedPublicPort(6379)}";
+    }
+
     public async ValueTask InitializeAsync()
     {
         Console.WriteLine(@"[InitializeAsync] Starting container initialization...");
@@ -254,6 +283,10 @@ public class GZCTFApplicationFactory : WebApplicationFactory<Program>, IAsyncLif
         // Start RustFS container if in RustFS mode
         if (_useRustfsStorage && _rustfsContainer is not null)
             tasks.Add(InitializeRustfsAsync());
+
+        // Start Redis container in cloud mode
+        if (_useRedis && _redisContainer is not null)
+            tasks.Add(InitializeRedisAsync());
 
         // Start PostgresSQL container
         tasks.Add(InitializePostgresAsync());
@@ -279,6 +312,9 @@ public class GZCTFApplicationFactory : WebApplicationFactory<Program>, IAsyncLif
 
         if (_rustfsContainer is not null)
             await _rustfsContainer.DisposeAsync();
+
+        if (_redisContainer is not null)
+            await _redisContainer.DisposeAsync();
 
         if (_k3sContainer is not null)
             await _k3sContainer.DisposeAsync();
