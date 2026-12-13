@@ -182,6 +182,11 @@ public class CacheHelper(
 public static class CacheKey
 {
     /// <summary>
+    /// Prefix for shared cache keys
+    /// </summary>
+    public const string KeyPrefix = "GZCTF:";
+
+    /// <summary>
     /// Favicon
     /// </summary>
     public const string Favicon = "_Favicon";

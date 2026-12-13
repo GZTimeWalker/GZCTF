@@ -4,12 +4,11 @@ using GZCTF.Services.Cache;
 using GZCTF.Services.Container.Manager;
 using GZCTF.Services.Traffic;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Distributed;
 
 namespace GZCTF.Repositories;
 
 public class ContainerRepository(
-    IDistributedCache cache,
+    IAtomicCache cache,
     IContainerManager service,
     TrafficRecorderRegistry trafficRegistry,
     ILogger<ContainerRepository> logger,

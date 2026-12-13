@@ -10,7 +10,6 @@ using GZCTF.Repositories.Interface;
 using GZCTF.Services.Cache;
 using GZCTF.Services.Traffic;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 
@@ -23,14 +22,14 @@ namespace GZCTF.Controllers;
 [Route("api/[controller]")]
 public class ProxyController(
     ILogger<ProxyController> logger,
-    IDistributedCache cache,
+    IAtomicCache cache,
     IOptions<ContainerProvider> provider,
     IContainerRepository containerRepository,
     TrafficRecorderRegistry trafficRegistry,
     IStringLocalizer<Program> localizer) : ControllerBase
 {
     private const int BufferSize = 4096;
-    private const uint ConnectionLimit = 32;
+    private const int ConnectionLimit = 32;
 
     private static readonly JsonSerializerOptions JsonOptions =
         new()
@@ -40,11 +39,8 @@ public class ProxyController(
             TypeInfoResolver = new AppJsonSerializerContext()
         };
 
-    private static readonly DistributedCacheEntryOptions StoreOption =
-        new() { SlidingExpiration = TimeSpan.FromHours(10) };
-
-    private static readonly DistributedCacheEntryOptions ValidOption =
-        new() { SlidingExpiration = TimeSpan.FromMinutes(10) };
+    private static readonly TimeSpan StoreExpiry = TimeSpan.FromHours(10);
+    private static readonly TimeSpan ValidExpiry = TimeSpan.FromMinutes(10);
 
     private readonly bool _enablePlatformProxy =
         provider.Value.PortMappingType == ContainerPortMappingType.PlatformProxy;
@@ -317,15 +313,15 @@ public class ProxyController(
     private async Task<bool> ValidateContainer(Guid id, CancellationToken token = default)
     {
         var key = CacheKey.ConnectionCount(id);
-        var bytes = await cache.GetAsync(key, token);
+        var count = await cache.GetCounterAsync(key, token);
 
         // avoid DoS attack with cache -1
-        if (bytes is not null)
-            return BitConverter.ToInt32(bytes) >= 0;
+        if (count is not null)
+            return count.Value >= 0;
 
         var valid = await containerRepository.ValidateContainer(id, token);
 
-        await cache.SetAsync(key, BitConverter.GetBytes(valid ? 0 : -1), ValidOption, token);
+        await cache.SetCounterAsync(key, valid ? 0 : -1, ValidExpiry, token);
 
         return valid;
     }
@@ -337,19 +333,7 @@ public class ProxyController(
     /// <returns></returns>
     private async Task<bool> IncreaseConnectionCount(string key)
     {
-        var bytes = await cache.GetAsync(key);
-
-        if (bytes is null)
-            return false;
-
-        var count = BitConverter.ToInt32(bytes);
-
-        if (count > ConnectionLimit)
-            return false;
-
-        await cache.SetAsync(key, BitConverter.GetBytes(count + 1), StoreOption);
-
-        return true;
+        return await cache.TryIncrementCounterAsync(key, ConnectionLimit, StoreExpiry);
     }
 
     /// <summary>
@@ -359,16 +343,6 @@ public class ProxyController(
     /// <returns></returns>
     private async Task DecreaseConnectionCount(string key)
     {
-        var bytes = await cache.GetAsync(key);
-
-        if (bytes is null)
-            return;
-
-        var count = BitConverter.ToInt32(bytes);
-
-        if (count > 1)
-            await cache.SetAsync(key, BitConverter.GetBytes(count - 1), StoreOption);
-        else
-            await cache.SetAsync(key, BitConverter.GetBytes(0), ValidOption);
+        await cache.TryDecrementCounterAsync(key, StoreExpiry, ValidExpiry);
     }
 }

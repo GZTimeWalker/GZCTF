@@ -2,7 +2,6 @@
 using GZCTF.Models.Internal;
 using GZCTF.Models.Request.Info;
 using GZCTF.Services.Cache;
-using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Options;
 
 namespace GZCTF.Services;
@@ -75,10 +74,12 @@ public sealed class CloudflareTurnstile(IOptions<CaptchaConfig>? options) : Capt
     }
 }
 
-public sealed class HashPow(IOptions<CaptchaConfig>? options, IDistributedCache cache) :
+public sealed class HashPow(IOptions<CaptchaConfig>? options, IAtomicCache cache) :
     CaptchaServiceBase(options)
 {
+    private const int IdLength = 12;
     private const int AnswerLength = 8;
+    private const int ChallengeLength = IdLength + 1 + AnswerLength * 2;
 
     public override async Task<bool> VerifyAsync(ModelWithCaptcha model, HttpContext context,
         CancellationToken token = default)
@@ -86,35 +87,50 @@ public sealed class HashPow(IOptions<CaptchaConfig>? options, IDistributedCache 
         if (Config is null)
             return true;
 
-        if (string.IsNullOrWhiteSpace(model.Challenge))
+        if (string.IsNullOrWhiteSpace(model.Challenge) || model.Challenge.Length != ChallengeLength)
             return false;
 
-        var parts = model.Challenge.Split(':');
-        if (parts.Length != 2)
+        var separator = model.Challenge[IdLength];
+        if (separator != ':')
             return false;
 
-        var id = parts[0];
-        var ans = parts[1];
-        if (ans.Length != AnswerLength * 2)
-            return false;
+        var id = model.Challenge[..IdLength];
+        foreach (var c in id)
+            if (!char.IsAsciiHexDigit(c))
+                return false;
+
+        var ans = model.Challenge[(IdLength + 1)..];
+        var answer = new byte[AnswerLength];
+        for (var i = 0; i < AnswerLength; i++)
+        {
+            var high = HexValue(ans[i * 2]);
+            var low = HexValue(ans[i * 2 + 1]);
+            if (high < 0 || low < 0)
+                return false;
+            answer[i] = (byte)((high << 4) | low);
+        }
 
         var key = CacheKey.HashPow(id);
-        var challenge = await cache.GetAsync(key, token);
+        var challenge = await cache.GetAndDeleteAsync(key, token);
         if (challenge is null)
             return false;
 
         Span<byte> span = stackalloc byte[challenge.Length + AnswerLength];
         challenge.CopyTo(span);
-        Convert.FromHexString(ans).CopyTo(span[challenge.Length..]);
+        answer.CopyTo(span[challenge.Length..]);
 
         var leadingZeros = SHA256.HashData(span).LeadingZeros();
 
-        var result = leadingZeros >= Config.HashPow.Difficulty;
-        if (result)
-            await cache.RemoveAsync(key, token);
-
-        return result;
+        return leadingZeros >= Config.HashPow.Difficulty;
     }
+
+    private static int HexValue(char c) => c switch
+    {
+        >= '0' and <= '9' => c - '0',
+        >= 'a' and <= 'f' => c - 'a' + 10,
+        >= 'A' and <= 'F' => c - 'A' + 10,
+        _ => -1
+    };
 }
 
 public static class CaptchaServiceExtension

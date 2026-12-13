@@ -1,7 +1,6 @@
 ﻿using System.Reflection;
 using Cronos;
 using GZCTF.Services.Cache;
-using Microsoft.Extensions.Caching.Distributed;
 
 namespace GZCTF.Services.CronJob;
 
@@ -9,10 +8,13 @@ public delegate Task CronJob(AsyncServiceScope scope, ILogger<CronJobService> lo
 
 public record CronJobEntry(CronJob Job, CronExpression Expression);
 
-public class CronJobService(IDistributedCache cache, IServiceScopeFactory provider, ILogger<CronJobService> logger)
+public class CronJobService(IAtomicCache cache, IServiceScopeFactory provider, ILogger<CronJobService> logger)
     : IHostedService, IDisposable
 {
+    private static readonly TimeSpan LockExpiry = TimeSpan.FromMinutes(2);
+    private readonly byte[] _lockToken = Guid.NewGuid().ToByteArray();
     private readonly Dictionary<string, CronJobEntry> _jobs = [];
+    private readonly Lock _jobsLock = new();
     private bool _disposed;
     private bool _holdLock;
     private Timer? _timer;
@@ -51,7 +53,7 @@ public class CronJobService(IDistributedCache cache, IServiceScopeFactory provid
     /// </summary>
     public bool AddJob(CronJob job)
     {
-        lock (_jobs)
+        lock (_jobsLock)
         {
             var (name, entry) = job.ToEntry();
             if (!_jobs.TryAdd(name, entry))
@@ -67,7 +69,7 @@ public class CronJobService(IDistributedCache cache, IServiceScopeFactory provid
     /// <param name="job"></param>
     public bool RemoveJob(string job)
     {
-        lock (_jobs)
+        lock (_jobsLock)
         {
             if (!_jobs.Remove(job))
                 return false;
@@ -98,7 +100,7 @@ public class CronJobService(IDistributedCache cache, IServiceScopeFactory provid
     private void StopCronJob()
     {
         _timer?.Change(Timeout.Infinite, 0);
-        lock (_jobs)
+        lock (_jobsLock)
         {
             _jobs.Clear();
         }
@@ -112,14 +114,8 @@ public class CronJobService(IDistributedCache cache, IServiceScopeFactory provid
         if (_holdLock)
             return true;
 
-        var cronLock = await cache.GetAsync(CacheKey.CronJobLock);
-        if (cronLock is not null)
-            return false;
-
-        await cache.SetAsync(CacheKey.CronJobLock, [],
-            new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromMinutes(2) });
-        _holdLock = true;
-        return true;
+        _holdLock = await cache.TryAddAsync(CacheKey.CronJobLock, _lockToken, LockExpiry);
+        return _holdLock;
     }
 
     private async Task DropLock()
@@ -127,7 +123,7 @@ public class CronJobService(IDistributedCache cache, IServiceScopeFactory provid
         if (!_holdLock)
             return;
 
-        await cache.RemoveAsync(CacheKey.CronJobLock);
+        await cache.RemoveIfEqualAsync(CacheKey.CronJobLock, _lockToken);
         _holdLock = false;
     }
 
@@ -163,9 +159,14 @@ public class CronJobService(IDistributedCache cache, IServiceScopeFactory provid
         var last = now - TimeSpan.FromSeconds(30);
         List<Task> handles = [];
 
-        await cache.RefreshAsync(CacheKey.CronJobLock);
+        if (!await cache.RefreshIfEqualAsync(CacheKey.CronJobLock, _lockToken, LockExpiry))
+        {
+            _holdLock = false;
+            if (!await TryHoldLock())
+                return;
+        }
 
-        lock (_jobs)
+        lock (_jobsLock)
         {
             foreach (var (job, entry) in _jobs)
             {

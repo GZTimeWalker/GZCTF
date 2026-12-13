@@ -1,3 +1,4 @@
+using GZCTF.Services.Cache;
 using Microsoft.AspNetCore.SignalR.StackExchangeRedis;
 using Microsoft.Extensions.Caching.StackExchangeRedis;
 using Serilog;
@@ -63,6 +64,7 @@ internal static class AppBuilderExtensions
             if (string.IsNullOrWhiteSpace(connectionString))
             {
                 builder.Services.AddDistributedMemoryCache();
+                builder.Services.AddSingleton<IAtomicCache, MemoryAtomicCache>();
             }
             else
             {
@@ -76,7 +78,11 @@ internal static class AppBuilderExtensions
                     return ConnectionMultiplexer.Connect(options);
                 });
 
-                builder.Services.AddStackExchangeRedisCache(_ => { });
+                builder.Services.AddStackExchangeRedisCache(options =>
+                {
+                    options.InstanceName = CacheKey.KeyPrefix;
+                });
+                builder.Services.AddSingleton<IAtomicCache, RedisAtomicCache>();
                 builder.Services.AddOptions<RedisCacheOptions>()
                     .Configure<IConnectionMultiplexer>((options, redis) =>
                     {

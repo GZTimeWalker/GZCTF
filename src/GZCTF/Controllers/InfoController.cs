@@ -8,7 +8,6 @@ using GZCTF.Services;
 using GZCTF.Services.Cache;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 
@@ -21,7 +20,7 @@ namespace GZCTF.Controllers;
 [ApiController]
 public class InfoController(
     CacheHelper cacheHelper,
-    IDistributedCache cache,
+    IAtomicCache cache,
     ICaptchaService captcha,
     IPostRepository postRepository,
     IServiceProvider serviceProvider,
@@ -30,10 +29,7 @@ public class InfoController(
     IOptionsSnapshot<AccountPolicy> accountPolicy,
     IStringLocalizer<Program> localizer) : ControllerBase
 {
-    private static readonly DistributedCacheEntryOptions PowChallengeCacheOptions = new()
-    {
-        SlidingExpiration = TimeSpan.FromMinutes(5)
-    };
+    private static readonly TimeSpan PowChallengeExpiry = TimeSpan.FromMinutes(5);
 
     /// <summary>
     /// Get the latest posts
@@ -176,7 +172,7 @@ public class InfoController(
 
         var challenge = RandomNumberGenerator.GetBytes(8);
         var id = RandomNumberGenerator.GetHexString(12, true);
-        await cache.SetAsync(CacheKey.HashPow(id), challenge, PowChallengeCacheOptions, token);
+        await cache.SetAsync(CacheKey.HashPow(id), challenge, PowChallengeExpiry, token);
 
         return Ok(new HashPowChallenge
         {
