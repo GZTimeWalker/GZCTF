@@ -1,5 +1,4 @@
-using System.Globalization;
-using System.Text;
+using System.Buffers.Binary;
 using Microsoft.Extensions.Caching.Memory;
 
 namespace GZCTF.Services.Cache;
@@ -89,7 +88,7 @@ public sealed class MemoryAtomicCache(IMemoryCache memoryCache) : IAtomicCache
     {
         token.ThrowIfCancellationRequested();
         lock (_gate)
-            return Task.FromResult(ParseCounter(GetValue(key)));
+            return Task.FromResult(GetCounterValue(key));
     }
 
     public Task SetCounterAsync(string key, int value, TimeSpan expiry, CancellationToken token = default)
@@ -106,7 +105,7 @@ public sealed class MemoryAtomicCache(IMemoryCache memoryCache) : IAtomicCache
         token.ThrowIfCancellationRequested();
         lock (_gate)
         {
-            if (ParseCounter(GetValue(key)) is not { } count || count < 0 || count >= limit)
+            if (GetCounterValue(key) is not { } count || count < 0 || count >= limit)
                 return Task.FromResult(false);
 
             SetValue(key, EncodeCounter(count + 1), expiry);
@@ -120,7 +119,7 @@ public sealed class MemoryAtomicCache(IMemoryCache memoryCache) : IAtomicCache
         token.ThrowIfCancellationRequested();
         lock (_gate)
         {
-            if (ParseCounter(GetValue(key)) is not { } count || count <= 0)
+            if (GetCounterValue(key) is not { } count || count <= 0)
                 return Task.FromResult<int?>(null);
 
             var next = count - 1;
@@ -135,6 +134,11 @@ public sealed class MemoryAtomicCache(IMemoryCache memoryCache) : IAtomicCache
             return null;
         return value.ToArray();
     }
+
+    private int? GetCounterValue(string key) =>
+        memoryCache.TryGetValue<byte[]>(Key(key), out var value) && value is { Length: 4 }
+            ? BinaryPrimitives.ReadInt32BigEndian(value)
+            : null;
 
     private void SetValue(string key, byte[] value, TimeSpan expiry)
     {
@@ -152,13 +156,10 @@ public sealed class MemoryAtomicCache(IMemoryCache memoryCache) : IAtomicCache
 
     private static string Key(string key) => CacheKey.KeyPrefix + key;
 
-    private static byte[] EncodeCounter(int value) =>
-        Encoding.ASCII.GetBytes(value.ToString(CultureInfo.InvariantCulture));
-
-    private static int? ParseCounter(byte[]? value) =>
-        value is not null &&
-        int.TryParse(Encoding.ASCII.GetString(value), NumberStyles.Integer, CultureInfo.InvariantCulture,
-            out var count)
-            ? count
-            : null;
+    private static byte[] EncodeCounter(int value)
+    {
+        var bytes = new byte[4];
+        BinaryPrimitives.WriteInt32BigEndian(bytes, value);
+        return bytes;
+    }
 }
