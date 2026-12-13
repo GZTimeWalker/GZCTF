@@ -309,6 +309,8 @@ public class GZCTFApplicationFactory : WebApplicationFactory<Program>, IAsyncLif
 
     public override async ValueTask DisposeAsync()
     {
+        await base.DisposeAsync();
+
         // Dispose containers
         await _postgresContainer.DisposeAsync();
 
@@ -320,8 +322,6 @@ public class GZCTFApplicationFactory : WebApplicationFactory<Program>, IAsyncLif
 
         if (_k3sContainer is not null)
             await _k3sContainer.DisposeAsync();
-
-        await base.DisposeAsync();
 
         // Clean up test directory
         var testProjectDir = Path.Combine(Directory.GetCurrentDirectory(), $"test-{_testId}");
