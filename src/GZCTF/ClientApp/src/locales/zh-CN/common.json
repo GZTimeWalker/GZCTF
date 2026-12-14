@@ -77,6 +77,7 @@
   },
   "error": {
     "check_input": "请检查输入",
+    "copy_failed": "复制失败，请手动复制已选中的文本。",
     "empty": "内容不能为空",
     "encountered": "遇到了问题",
     "encryption_failed": {
