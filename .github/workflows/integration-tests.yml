@@ -30,7 +30,7 @@ jobs:
 
       - name: Install Aspire CLI
         run: |
-          dotnet tool install -g aspire.cli --version 17.0.1
+          dotnet tool install -g aspire.cli --version 17.0.2
           echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
 
       - uses: actions/setup-node@v7
@@ -124,7 +124,7 @@ jobs:
 
       - name: Install Aspire CLI
         run: |
-          dotnet tool install -g aspire.cli --version 17.0.1
+          dotnet tool install -g aspire.cli --version 17.0.2
           echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
 
       - uses: actions/setup-node@v7
