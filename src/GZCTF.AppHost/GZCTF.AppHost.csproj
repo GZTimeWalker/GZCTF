@@ -13,5 +13,7 @@
     <PackageReference Include="Aspire.Hosting.Dotnet" />
     <PackageReference Include="Aspire.Hosting.PostgreSQL" />
     <PackageReference Include="Aspire.Hosting.Redis" />
+    <!-- Aspire.Hosting transitively pulls a vulnerable YamlDotNet; pin a patched build -->
+    <PackageReference Include="YamlDotNet" />
   </ItemGroup>
 </Project>

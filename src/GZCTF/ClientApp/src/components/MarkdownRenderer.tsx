@@ -6,6 +6,49 @@ import { KatexExtension } from '@Utils/marked/KatexExtension'
 import { ShikiExtension } from '@Utils/marked/ShikiExtension'
 import classes from '@Styles/Typography.module.css'
 
+const MAX_RENDER_CACHE_ENTRIES = 64
+
+const markdownCache = new Map<string, string>()
+const inlineMarkdownCache = new Map<string, string>()
+
+const readCache = (cache: Map<string, string>, key: string) => {
+  const value = cache.get(key)
+  if (value === undefined) return undefined
+  cache.delete(key)
+  cache.set(key, value)
+  return value
+}
+
+const writeCache = (cache: Map<string, string>, key: string, value: string) => {
+  cache.delete(key)
+  cache.set(key, value)
+  if (cache.size > MAX_RENDER_CACHE_ENTRIES) {
+    const oldest = cache.keys().next().value
+    if (oldest !== undefined) cache.delete(oldest)
+  }
+}
+
+const markdownParser = new Marked().use(KatexExtension()).use(ShikiExtension()).setOptions({ silent: true })
+const inlineMarkdownParser = new Marked().use(KatexExtension()).setOptions({ silent: true })
+
+const renderMarkdown = (source: string) => {
+  const cached = readCache(markdownCache, source)
+  if (cached !== undefined) return cached
+  const parsed = markdownParser.parse(source)
+  const html = typeof parsed === 'string' ? parsed : ''
+  writeCache(markdownCache, source, html)
+  return html
+}
+
+const renderInlineMarkdown = (source: string) => {
+  const cached = readCache(inlineMarkdownCache, source)
+  if (cached !== undefined) return cached
+  const parsed = inlineMarkdownParser.parseInline(source)
+  const html = typeof parsed === 'string' ? parsed : ''
+  writeCache(inlineMarkdownCache, source, html)
+  return html
+}
+
 export interface MarkdownProps extends React.ComponentPropsWithoutRef<'div'> {
   source: string
 }
@@ -17,11 +60,7 @@ interface InlineMarkdownProps extends TextProps {
 export const InlineMarkdown = forwardRef<HTMLParagraphElement, InlineMarkdownProps>((props, ref) => {
   const { source, ...others } = props
 
-  const inlineMarked = useMemo(() => {
-    const instance = new Marked()
-    instance.use(KatexExtension()).setOptions({ silent: true })
-    return instance
-  }, [])
+  const html = useMemo(() => renderInlineMarkdown(source), [source])
 
   return (
     <Text
@@ -29,7 +68,7 @@ export const InlineMarkdown = forwardRef<HTMLParagraphElement, InlineMarkdownPro
       {...others}
       className={classes.inline}
       dangerouslySetInnerHTML={{
-        __html: inlineMarked.parseInline(source) ?? '',
+        __html: html,
       }}
     />
   )
@@ -51,15 +90,9 @@ export const ContentPlaceholder: FC = () => (
 const MarkdownRenderer: FC<Pick<MarkdownProps, 'source'>> = (props) => {
   const { source } = props
 
-  const marked = useMemo(() => {
-    const instance = new Marked()
-    instance.use(KatexExtension()).use(ShikiExtension()).setOptions({ silent: true })
-    return instance
-  }, [])
+  const html = useMemo(() => renderMarkdown(source), [source])
 
-  const html = useMemo(() => marked.parse(source), [marked, source])
-
-  return <div className={classes.root} dangerouslySetInnerHTML={{ __html: html ?? '' }} />
+  return <div className={classes.root} dangerouslySetInnerHTML={{ __html: html }} />
 }
 
 export const Markdown = forwardRef<HTMLDivElement, MarkdownProps>((props, ref) => {

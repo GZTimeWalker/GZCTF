@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
@@ -91,6 +91,8 @@
     <PackageReference Include="Microsoft.Bcl.Cryptography" />
     <!-- AWSSDK.Core's net11.0 assets reference System.IO.Hashing 11.x without declaring the package -->
     <PackageReference Include="System.IO.Hashing" />
+    <!-- KubernetesClient and NSwag transitively pull a vulnerable YamlDotNet; pin a patched build -->
+    <PackageReference Include="YamlDotNet" />
     <PackageReference Include="ZstdSharp.Port" />
   </ItemGroup>
 

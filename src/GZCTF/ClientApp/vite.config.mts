@@ -52,6 +52,27 @@ export default defineConfig(({ mode }) => {
           chunkFileNames: 'static/[hash].js',
           assetFileNames: 'static/[hash].[ext]',
           entryFileNames: 'static/[name].[hash].js',
+          codeSplitting: {
+            groups: [
+              {
+                name: 'markdown-shiki-langs',
+                test: /node_modules[\\/]@shikijs[\\/]langs-precompiled[\\/]/,
+                includeDependenciesRecursively: false,
+              },
+              {
+                name: 'markdown-shiki',
+                test: /node_modules[\\/](?:@shikijs|shiki|oniguruma-to-es)[\\/]/,
+              },
+              {
+                name: 'markdown-katex',
+                test: /node_modules[\\/]katex[\\/]/,
+              },
+              {
+                name: 'markdown-marked',
+                test: /node_modules[\\/]marked[\\/]/,
+              },
+            ],
+          },
         },
       },
     },

@@ -1,14 +1,15 @@
-import { Button, Center, Group, ScrollArea, Select, Stack, Text, Title } from '@mantine/core'
+import { Button, Center, Group, Loader, ScrollArea, Select, Stack, Text, Title } from '@mantine/core'
 import { mdiFolderDownloadOutline } from '@mdi/js'
 import { Icon } from '@mdi/react'
-import { FC, useState, useMemo } from 'react'
+import { FC, Suspense, lazy, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
-import { PDFViewer } from '@Components/admin/PDFViewer'
 import { TeamWriteupCard } from '@Components/admin/TeamWriteupCard'
 import { WithGameEditTab } from '@Components/admin/WithGameEditTab'
 import { OnceSWRConfig } from '@Hooks/useConfig'
 import api, { WriteupInfo } from '@Api'
+
+const PDFViewer = lazy(() => import('@Components/admin/PDFViewer').then((module) => ({ default: module.PDFViewer })))
 
 const GameWriteups: FC = () => {
   const { id } = useParams()
@@ -65,7 +66,15 @@ const GameWriteups: FC = () => {
           </Center>
         ) : (
           <Stack pos="relative" mt="-3rem" w="calc(100% - 120px)">
-            <PDFViewer url={selected?.url} height="calc(100vh - 110px)" />
+            <Suspense
+              fallback={
+                <Center h="calc(100vh - 110px)">
+                  <Loader />
+                </Center>
+              }
+            >
+              <PDFViewer url={selected?.url} height="calc(100vh - 110px)" />
+            </Suspense>
           </Stack>
         )}
         <Stack gap="sm" miw="15rem" maw="15rem" h="calc(100vh - 110px - 3rem)">
