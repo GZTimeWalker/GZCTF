@@ -1,6 +1,7 @@
 ﻿using System.Net.Mime;
 using System.Text.RegularExpressions;
 using GZCTF.Middlewares;
+using GZCTF.Models;
 using GZCTF.Models.Request.Info;
 using GZCTF.Repositories.Interface;
 using GZCTF.Services;
@@ -584,6 +585,9 @@ public partial class TeamController(
         // Token: <id>:<signature>
         // Data: $"GZCTF_TEAM_{team.Id}"
 
+        if (string.IsNullOrEmpty(model.PublicKey) || model.PublicKey.Length > Limits.GameKeyLength)
+            return BadRequest(new RequestResponse(localizer[nameof(Resources.Program.Signature_Invalid)]));
+
         var pk = Codec.Base64.DecodeToBytes(model.PublicKey);
 
         if (pk.Length != 32)
@@ -602,8 +606,15 @@ public partial class TeamController(
 
         Ed25519PublicKeyParameters publicKey = new(pk, 0);
 
-        if (CryptoUtils.VerifySignature($"GZCTF_TEAM_{id}", sign, publicKey, SignAlgorithm.Ed25519))
-            return Ok();
+        try
+        {
+            if (CryptoUtils.VerifySignature($"GZCTF_TEAM_{id}", sign, publicKey, SignAlgorithm.Ed25519))
+                return Ok();
+        }
+        catch (FormatException)
+        {
+            return BadRequest(new RequestResponse(localizer[nameof(Resources.Program.Signature_Invalid)]));
+        }
 
         return Unauthorized(new RequestResponse(localizer[nameof(Resources.Program.Signature_Invalid)]));
     }

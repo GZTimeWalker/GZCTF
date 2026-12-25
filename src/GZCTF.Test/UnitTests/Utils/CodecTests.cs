@@ -99,4 +99,13 @@ public class CodecTests
         // Assert
         Assert.Equal(expected, result);
     }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("not-valid-base64!")]
+    public void DecodeToBytes_ReturnsEmptyForMissingOrInvalidInput(string? input)
+    {
+        Assert.Empty(Codec.Base64.DecodeToBytes(input));
+    }
 }
