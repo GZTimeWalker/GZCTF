@@ -3,6 +3,19 @@
 All notable changes to [**GZCTF**](https://github.com/GZTimeWalker/GZCTF) will be documented in this file.
 
 ---
+## [1.10.2](https://github.com/GZTimeWalker/GZCTF/compare/v1.10.1..v1.10.2) - 2026-12-26
+
+### 🐛 Bug Fixes
+
+- **(challenge)** prevent stale data when switching modal - ([3476f4](https://github.com/GZTimeWalker/GZCTF/commit/3476f4)) by **GZTime**
+- **(team)** validate signature verification inputs - ([75dcfd](https://github.com/GZTimeWalker/GZCTF/commit/75dcfd)) by **GZTime**
+
+### 🔨 Refactor
+
+- **(deps)** refresh dependencies and optimize frontend - ([38f360](https://github.com/GZTimeWalker/GZCTF/commit/38f360)) by **GZTime**
+- **(deps)** refresh NuGet, frontend and CI dependencies - ([1ad74c](https://github.com/GZTimeWalker/GZCTF/commit/1ad74c)) by **GZTime**
+
+---
 ## [1.10.1](https://github.com/GZTimeWalker/GZCTF/compare/v1.10.0..v1.10.1) - 2026-12-13
 
 ### ⛰️ Features
