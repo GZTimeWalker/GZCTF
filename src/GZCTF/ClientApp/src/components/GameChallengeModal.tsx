@@ -31,6 +31,7 @@ export const GameChallengeModal: FC<GameChallengeModalProps> = (props) => {
 
   const { data: challenge, mutate } = api.game.useGameGetChallenge(gameId, challengeId, {
     refreshInterval: 120 * 1000,
+    keepPreviousData: false,
   })
 
   const { config } = useConfig()

@@ -274,6 +274,7 @@ export const ChallengePanel: FC = () => {
       )}
       {challenge?.id && (
         <GameChallengeModal
+          key={challenge.id}
           gameId={numId}
           gameTitle={game?.title ?? ''}
           opened={detailOpened}
