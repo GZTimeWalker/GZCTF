@@ -90,11 +90,7 @@ export const MobileScoreboardItemModal: FC<ScoreboardItemModalProps> = React.mem
                 </Badge>
               )}
             </Group>
-            <ScrollingText
-              text={item?.bio || t('team.placeholder.bio')}
-              size="sm"
-              textProps={{ fw: 400 }}
-            />
+            <ScrollingText text={item?.bio || t('team.placeholder.bio')} size="sm" textProps={{ fw: 400 }} />
           </Stack>
         </Group>
       }

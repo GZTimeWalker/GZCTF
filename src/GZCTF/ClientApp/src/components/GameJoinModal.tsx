@@ -5,12 +5,12 @@ import { Icon } from '@mdi/react'
 import { FC, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
+import { SelectOptionText } from '@Components/SelectOptionText'
 import { OnceSWRConfig } from '@Hooks/useConfig'
 import { useGame } from '@Hooks/useGame'
 import { useSyncOnChange } from '@Hooks/useSyncOnChange'
 import { useTeams } from '@Hooks/useUser'
 import api, { GameJoinModel, DetailedGameInfoModel } from '@Api'
-import { SelectOptionText } from '@Components/SelectOptionText'
 
 const defaultTeam = (teams?: { id?: number | null }[]) => (teams && teams.length >= 1 ? teams[0].id!.toString() : null)
 

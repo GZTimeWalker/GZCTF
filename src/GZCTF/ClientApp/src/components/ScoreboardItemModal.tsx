@@ -124,11 +124,7 @@ export const ScoreboardItemModal: FC<ScoreboardItemModalProps> = (props) => {
                 </Badge>
               )}
             </Group>
-            <ScrollingText
-              text={item?.bio || t('team.placeholder.bio')}
-              size="sm"
-              textProps={{ fw: 400 }}
-            />
+            <ScrollingText text={item?.bio || t('team.placeholder.bio')} size="sm" textProps={{ fw: 400 }} />
           </Stack>
         </Group>
       }
@@ -203,12 +199,7 @@ export const ScoreboardItemModal: FC<ScoreboardItemModalProps> = (props) => {
                       return (
                         <Table.Tr key={chal.id}>
                           <Table.Td fw="bold">
-                            <ScrollingText
-                              text={chal.userName ?? ''}
-                              size="sm"
-                              w="10rem"
-                              textProps={{ fw: 'bold' }}
-                            />
+                            <ScrollingText text={chal.userName ?? ''} size="sm" w="10rem" textProps={{ fw: 'bold' }} />
                           </Table.Td>
                           <Table.Td>
                             <ScrollingText text={info.title} miw="14rem" maw="20rem" />
