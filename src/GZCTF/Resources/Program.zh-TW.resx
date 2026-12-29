@@ -812,6 +812,9 @@
   <data name="Model_BioTooLong" xml:space="preserve">
     <value>描述過長</value>
   </data>
+  <data name="Model_BloodBonusOutOfRange" xml:space="preserve">
+    <value>一血、二血和三血獎勵都必須在 0 到 1000‰ 之間</value>
+  </data>
   <data name="Model_ContentRequired" xml:space="preserve">
     <value>內容是必需的</value>
   </data>
