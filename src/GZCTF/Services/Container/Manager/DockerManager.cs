@@ -437,8 +437,8 @@ public class DockerManager : IContainerManager
 
         try
         {
-            await _client.Images.CreateImageAsync(new ImagesCreateParameters { FromImage = image }, auth,
-                progress, token);
+            await _client.Images.CreateImageAsync(
+                new ImagesCreateParameters { FromImage = image, RegistryAuth = auth }, progress, token);
 
             return !progress.Failed;
         }
