@@ -29,8 +29,10 @@
     "duration": "{{hours}} giờ",
     "end_at": "Kết thúc lúc",
     "end_time": "Thời gian kết thúc",
+    "game_coming": "Sắp diễn ra",
     "game_ended": "Đã kết thúc",
     "game_lasts_long": "Trò chơi sẽ kéo dài lâu",
+    "game_ongoing": "Đang diễn ra",
     "hide_container_events": {
       "description": "Ẩn các sự kiện tạo/hủy container",
       "label": "Ẩn sự kiện container"
