@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261211184722_AddSubmissionQueryIndexes";
+    public override string LastMigrationId => "20261228152420_UpdateDisplayLimits";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -212,8 +212,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("Name")
                     .IsRequired()
-                    .HasMaxLength(31)
-                    .HasColumnType("character varying(31)");
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
 
                 b.HasKey("Id");
 
@@ -805,8 +805,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("UserName")
-                    .HasMaxLength(15)
-                    .HasColumnType("character varying(15)");
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
 
                 b.HasKey("Id");
 
@@ -882,8 +882,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("Title")
                     .IsRequired()
-                    .HasMaxLength(50)
-                    .HasColumnType("character varying(50)");
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
 
                 b.Property<DateTimeOffset>("UpdateTimeUtc")
                     .HasColumnType("timestamp with time zone");
@@ -959,8 +959,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(64)");
 
                 b.Property<string>("Bio")
-                    .HasMaxLength(72)
-                    .HasColumnType("character varying(72)");
+                    .HasMaxLength(128)
+                    .HasColumnType("character varying(128)");
 
                 b.Property<Guid>("CaptainId")
                     .HasColumnType("uuid");
@@ -975,8 +975,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("Name")
                     .IsRequired()
-                    .HasMaxLength(20)
-                    .HasColumnType("character varying(20)");
+                    .HasMaxLength(48)
+                    .HasColumnType("character varying(48)");
 
                 b.HasKey("Id");
 
@@ -1075,8 +1075,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("boolean");
 
                 b.Property<string>("UserName")
-                    .HasMaxLength(16)
-                    .HasColumnType("character varying(16)");
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
 
                 b.HasKey("Id");
 

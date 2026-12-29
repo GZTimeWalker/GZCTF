@@ -1,4 +1,5 @@
 using System;
+using GZCTF.Models;
 using GZCTF.Models.Transfer;
 using GZCTF.Utils;
 using Xunit;
@@ -262,7 +263,7 @@ public class TransferValidatorTest
     {
         var division = new TransferDivision
         {
-            Name = new string('a', 50) // Exceeds max 31 chars
+            Name = new string('a', Limits.MaxDivisionNameLength + 1)
         };
 
         var ex = Assert.Throws<InvalidOperationException>(() =>

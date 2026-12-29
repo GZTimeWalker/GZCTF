@@ -15,12 +15,12 @@ public static class Limits
     /// <summary>
     /// Maximum team name length
     /// </summary>
-    public const int MaxTeamNameLength = 20;
+    public const int MaxTeamNameLength = 48;
 
     /// <summary>
     /// Maximum team bio length (for frontend display)
     /// </summary>
-    public const int MaxTeamBioLength = 72;
+    public const int MaxTeamBioLength = 128;
 
     /// <summary>
     /// Maximum user data length (bio and real name)
@@ -40,7 +40,7 @@ public static class Limits
     /// <summary>
     /// Maximum user name length
     /// </summary>
-    public const int MaxUserNameLength = 15;
+    public const int MaxUserNameLength = 32;
 
     /// <summary>
     /// Minimum password length
@@ -85,7 +85,7 @@ public static class Limits
     /// <summary>
     /// Maximum post title length
     /// </summary>
-    public const int MaxPostTitleLength = 50;
+    public const int MaxPostTitleLength = 100;
 
     /// <summary>
     /// Maximum log level length
@@ -105,5 +105,5 @@ public static class Limits
     /// <summary>
     /// Maximum division name length
     /// </summary>
-    public const int MaxDivisionNameLength = 31;
+    public const int MaxDivisionNameLength = 64;
 }
