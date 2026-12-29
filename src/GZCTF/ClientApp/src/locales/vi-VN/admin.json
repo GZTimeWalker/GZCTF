@@ -364,7 +364,7 @@
         "title": "Chính sách tài khoản.",
         "use_captcha": {
           "description": "Xác minh khi đăng nhập, đăng ký và khôi phục.",
-          "label": "Bật CAPTCHA.\n\n"
+          "label": "Bật CAPTCHA"
         }
       },
       "container": {
