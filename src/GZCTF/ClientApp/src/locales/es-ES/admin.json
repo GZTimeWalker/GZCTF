@@ -169,7 +169,7 @@
           "description": "Puerto de servicios de contenedor",
           "label": "Puerto de servicio"
         },
-        "solve_count": "Resolves",
+        "solve_count": "Resueltos",
         "storage_limit": {
           "description": "Almacenamiento (incluida imagen)",
           "label": "Límite de almacenamiento (MB)"
@@ -322,7 +322,7 @@
           "joined": "Unido",
           "no_division": "Sin división",
           "not_joined": "No registrado",
-          "stats": "{{count}}/{{total}} unido",
+          "stats": "{{count}}/{{total}} unidos",
           "update": "¿Establecer el estado de este equipo a: \"{{status}}\"?"
         }
       },

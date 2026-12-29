@@ -16,7 +16,7 @@ import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useLanguage } from '@Utils/I18n'
-import { getGameStatus, toLimitTag } from '@Hooks/useGame'
+import { getGameStatus, getGameStatusLabel, toLimitTag } from '@Hooks/useGame'
 import { BasicGameInfoModel } from '@Api'
 import misc from '@Styles/Misc.module.css'
 
@@ -59,7 +59,7 @@ export const GameCard: FC<GameCardProps> = ({ game, ...others }) => {
           )}
           <Center pos="absolute" top={8} right={8}>
             <Badge color={color} size="sm" variant="filled">
-              {status}
+              {getGameStatusLabel(t, status)}
             </Badge>
           </Center>
         </BackgroundImage>

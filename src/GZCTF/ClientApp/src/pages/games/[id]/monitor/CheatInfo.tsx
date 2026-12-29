@@ -23,9 +23,9 @@ import dayjs from 'dayjs'
 import { FC, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
+import { ScrollingText } from '@Components/ScrollingText'
 import { WithGameMonitor } from '@Components/WithGameMonitor'
 import { RequireRole } from '@Components/WithRole'
-import { ScrollingText } from '@Components/ScrollingText'
 import { ParticipationStatusControl } from '@Components/admin/ParticipationStatusControl'
 import { SwitchLabel } from '@Components/admin/SwitchLabel'
 import { useLanguage } from '@Utils/I18n'
@@ -160,12 +160,7 @@ const CheatSubmissionInfo: FC<CheatSubmissionInfoProps> = (props) => {
           <Badge size="sm" color="indigo">
             {dayjs(submissionInfo.time).locale(locale).format('SL HH:mm:ss')}
           </Badge>
-          <ScrollingText
-            text={submissionInfo.relatedTeam ?? ''}
-            size="md"
-            w="12rem"
-            textProps={{ fw: 'bold' }}
-          />
+          <ScrollingText text={submissionInfo.relatedTeam ?? ''} size="md" w="12rem" textProps={{ fw: 'bold' }} />
         </Group>
         <ScrollingText text={submissionInfo.user ?? ''} size="sm" w="8rem" textProps={{ fw: 'bold' }} />
       </Group>
@@ -206,11 +201,7 @@ const CheatInfoItem: FC<CheatInfoItemProps> = (props) => {
               <Stack gap={0} miw={0} style={{ flex: 1 }}>
                 <Group gap={4} wrap="nowrap" miw={0}>
                   <ScrollingText
-                    text={
-                      !cheatTeamInfo.name
-                        ? t('admin.placeholder.games.participation.team')
-                        : cheatTeamInfo.name
-                    }
+                    text={!cheatTeamInfo.name ? t('admin.placeholder.games.participation.team') : cheatTeamInfo.name}
                     size="lg"
                     textProps={{ fw: 'bold' }}
                   />
@@ -225,8 +216,8 @@ const CheatInfoItem: FC<CheatInfoItemProps> = (props) => {
                 </Text>
               </Stack>
             </Group>
-            <Group w="12rem" gap={0} justify="space-between" wrap="nowrap">
-              <Box w="6rem" ta="center">
+            <Group miw="12rem" gap={0} justify="space-between" wrap="nowrap">
+              <Box miw="6rem" ta="center" style={{ flexShrink: 0 }}>
                 <Badge color={part.color}>{part.title}</Badge>
               </Box>
               {RequireRole(Role.Admin, userRole) && (
@@ -320,12 +311,7 @@ const CheatInfoTableView: FC<CheatInfoTableViewProps> = (props) => {
           </Badge>
         </Table.Td>
         <Table.Td>
-          <ScrollingText
-            text={item.ownedTeam?.team?.name ?? 'Team'}
-            size="sm"
-            w="12rem"
-            textProps={{ fw: 'bold' }}
-          />
+          <ScrollingText text={item.ownedTeam?.team?.name ?? 'Team'} size="sm" w="12rem" textProps={{ fw: 'bold' }} />
         </Table.Td>
         <Table.Td>
           <Badge size="sm" color="orange">
@@ -333,12 +319,7 @@ const CheatInfoTableView: FC<CheatInfoTableViewProps> = (props) => {
           </Badge>
         </Table.Td>
         <Table.Td>
-          <ScrollingText
-            text={item.submitTeam?.team?.name ?? 'Team'}
-            size="sm"
-            w="12rem"
-            textProps={{ fw: 'bold' }}
-          />
+          <ScrollingText text={item.submitTeam?.team?.name ?? 'Team'} size="sm" w="12rem" textProps={{ fw: 'bold' }} />
         </Table.Td>
         <Table.Td>
           <ScrollingText

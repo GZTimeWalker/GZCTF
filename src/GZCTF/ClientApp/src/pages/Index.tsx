@@ -76,7 +76,7 @@ const Home: FC = () => {
               <nav className={classes.wrapper}>
                 <div className={classes.inner}>
                   <Stack>
-                    <Group wrap="nowrap">
+                    <Group wrap="nowrap" gap="xs">
                       <Icon path={mdiFlagCheckered} size={1.5} color={theme.colors[theme.primaryColor][4]} />
                       <Title order={3}>{t('common.content.home.recent_games')}</Title>
                     </Group>

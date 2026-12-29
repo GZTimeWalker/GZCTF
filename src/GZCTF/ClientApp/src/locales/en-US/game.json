@@ -29,8 +29,10 @@
     "duration": "{{hours}} hour(s)",
     "end_at": "Ends at",
     "end_time": "End Time",
+    "game_coming": "Coming",
     "game_ended": "Ended",
     "game_lasts_long": "The game will last for a long time",
+    "game_ongoing": "Ongoing",
     "hide_container_events": {
       "description": "Hide container creation/destroying events",
       "label": "Hide container events"

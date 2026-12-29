@@ -33,7 +33,7 @@ import { AdminPage } from '@Components/admin/AdminPage'
 import { GameCreateModal } from '@Components/admin/GameCreateModal'
 import { showErrorMsg } from '@Utils/Shared'
 import { useArrayResponse } from '@Hooks/useArrayResponse'
-import { getGameStatus } from '@Hooks/useGame'
+import { getGameStatus, getGameStatusLabel } from '@Hooks/useGame'
 import api, { GameInfoModel } from '@Api'
 import misc from '@Styles/Misc.module.css'
 import tableClasses from '@Styles/Table.module.css'
@@ -232,7 +232,7 @@ const Games: FC = () => {
                               {game.title}
                             </Text>
                           </Group>
-                          <Badge color={color}>{status}</Badge>
+                          <Badge color={color}>{getGameStatusLabel(t, status)}</Badge>
                         </Group>
                       </Table.Td>
                       <Table.Td>

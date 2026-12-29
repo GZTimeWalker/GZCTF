@@ -198,10 +198,9 @@ const OneAttachmentWithFlags: FC<FlagEditProps> = ({ onDelete }) => {
             {(props) => (
               <Button
                 {...props}
-                fullWidth
                 className={uploadClasses.button}
                 disabled={type !== FileType.Local}
-                w="122px"
+                miw="122px"
                 color={progress !== 0 ? 'cyan' : theme.primaryColor}
               >
                 <div className={uploadClasses.label}>
@@ -221,7 +220,7 @@ const OneAttachmentWithFlags: FC<FlagEditProps> = ({ onDelete }) => {
             )}
           </FileButton>
         ) : (
-          <Button disabled={disabled} w="122px" onClick={onRemote}>
+          <Button disabled={disabled} miw="122px" onClick={onRemote}>
             {t('admin.button.challenges.attachment.save_url')}
           </Button>
         )}
@@ -281,7 +280,7 @@ const OneAttachmentWithFlags: FC<FlagEditProps> = ({ onDelete }) => {
             {t('admin.button.challenges.flag.save')}
           </Button>
         ) : (
-          <Button disabled={disabled} w="122px" onClick={() => setFlagCreateModalOpen(true)}>
+          <Button disabled={disabled} miw="122px" onClick={() => setFlagCreateModalOpen(true)}>
             {t('admin.button.challenges.flag.add.normal')}
           </Button>
         )}

@@ -29,8 +29,10 @@
     "duration": "{{hours}} jam",
     "end_at": "Berakhir pada",
     "end_time": "Waktu Berakhir",
+    "game_coming": "Akan datang",
     "game_ended": "Telah berakhir",
     "game_lasts_long": "Game ini akan berlangsung lama",
+    "game_ongoing": "Berlangsung",
     "hide_container_events": {
       "description": "Sembunyikan pembuatan/hapus container",
       "label": "Sembunyikan event container"

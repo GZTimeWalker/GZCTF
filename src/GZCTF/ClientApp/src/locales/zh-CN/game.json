@@ -29,8 +29,10 @@
     "duration": "{{hours}} 小时",
     "end_at": "结束于",
     "end_time": "结束时间",
+    "game_coming": "即将开始",
     "game_ended": "比赛已结束",
     "game_lasts_long": "比赛还会很久",
+    "game_ongoing": "进行中",
     "hide_container_events": {
       "description": "隐藏容器启动/销毁事件",
       "label": "隐藏容器事件"

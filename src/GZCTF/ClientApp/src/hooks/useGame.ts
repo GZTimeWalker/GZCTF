@@ -38,6 +38,12 @@ export const getGameStatus = (game?: { start?: number; end?: number }) => {
   }
 }
 
+export const getGameStatusLabel = (t: TFunction, status: GameStatus) => {
+  if (status === GameStatus.Coming) return t('game.content.game_coming')
+  if (status === GameStatus.OnGoing) return t('game.content.game_ongoing')
+  return t('game.content.game_ended')
+}
+
 export const toLimitTag = (t: TFunction, limit?: number) => {
   if (!limit || limit === 0) return t('game.tag.multiplayer')
   if (limit === 1) return t('game.tag.individual')

@@ -8,7 +8,7 @@ import { Link } from 'react-router'
 import { GameColorMap, GameStatus } from '@Components/GameCard'
 import { useLanguage } from '@Utils/I18n'
 import { useForeground } from '@Hooks/useForeground'
-import { getGameStatus } from '@Hooks/useGame'
+import { getGameStatus, getGameStatusLabel } from '@Hooks/useGame'
 import { BasicGameInfoModel } from '@Api'
 import misc from '@Styles/Misc.module.css'
 
@@ -47,7 +47,7 @@ export const RecentGame: FC<RecentGameProps> = ({ game, ...others }) => {
       <Card.Section inheritPadding pos="relative" mt={`calc(16px - ${POSTER_HEIGHT})`} className={misc.alignEnd}>
         <Group wrap="nowrap" gap="xs" justify="right">
           <Badge size="xs" color={color} variant="filled">
-            {status}
+            {getGameStatusLabel(t, status)}
           </Badge>
         </Group>
       </Card.Section>

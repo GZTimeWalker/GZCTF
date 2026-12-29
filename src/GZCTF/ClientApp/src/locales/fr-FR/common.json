@@ -3,7 +3,7 @@
     "save": "Sauvegarder l'avatar",
     "upload_failed": "Échec de la mise à jour de l'avatar",
     "uploaded": "Avatar mis à jour",
-    "uploading": "Téléchargement de l'avatar"
+    "uploading": "Téléversement de l'avatar"
   },
   "button": {
     "copy": "Copier dans le presse-papier",
@@ -11,7 +11,7 @@
     "retry": "Recommencer",
     "select_file": "Sélectionner un fichier",
     "try_again": "Réessayer",
-    "uploading": "Téléchargement en cours"
+    "uploading": "Téléversement en cours"
   },
   "content": {
     "404": {

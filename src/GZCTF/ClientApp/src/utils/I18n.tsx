@@ -1,8 +1,7 @@
-import { Anchor, Code, Divider, List, Text } from '@mantine/core'
 import { useLocalStorage } from '@mantine/hooks'
-import { modals } from '@mantine/modals'
 import dayjs from 'dayjs'
 import 'dayjs/locale/de'
+import 'dayjs/locale/es'
 import 'dayjs/locale/fr'
 import 'dayjs/locale/id'
 import 'dayjs/locale/ja'
@@ -26,9 +25,9 @@ export const LanguageMap = {
   'ko-KR': '🇰🇷 한국어',
   'ru-RU': '🇷🇺 Русский',
   'vi-VN': '🇻🇳 Tiếng việt',
-  'de-DE': '🇩🇪 Deutsch (MT)',
-  'fr-FR': '🇫🇷 Français (MT)',
-  'es-ES': '🇪🇸 Español (MT)',
+  'de-DE': '🇩🇪 Deutsch',
+  'fr-FR': '🇫🇷 Français',
+  'es-ES': '🇪🇸 Español',
 }
 
 interface ExtraLocalFormat {
@@ -105,53 +104,6 @@ export const LanguageProvider = ({ children }: PropsWithChildren) => {
       // check if language is supported
       if (supportedLanguages.includes(lang)) {
         setLanguageInner(lang)
-
-        const isMT = LanguageMap[lang].includes('(MT)')
-        const isWIP = LanguageMap[lang].includes('(WIP)')
-
-        if (!isMT && !isWIP) return
-
-        modals.openConfirmModal({
-          w: '30vw',
-          maw: '30rem',
-          title: <Text fw="bold">{isMT ? '🤖 Machine Translation' : '🚀 Incompleted Translation'}</Text>,
-          children: (
-            <>
-              <Text>
-                {isMT
-                  ? 'This translation is done by machine and AIs, it may not be accurate.'
-                  : 'This language is still in progress, some parts may not be translated.'}
-              </Text>
-              <Divider my={10} />
-              <Text>If you want to help with the translation:</Text>
-              <List>
-                <List.Item>
-                  <Text>
-                    Current Language: <Code>{lang}</Code>{' '}
-                    <Text span size="sm">
-                      {LanguageMap[lang]}
-                    </Text>
-                  </Text>
-                </List.Item>
-                <List.Item>
-                  Contact us on{' '}
-                  <Anchor href="https://github.com/GZTimeWalker/GZCTF" target="_blank" rel="noreferrer">
-                    GitHub
-                  </Anchor>
-                </List.Item>
-                <List.Item>
-                  Track the progress on{' '}
-                  <Anchor href="https://crowdin.com/project/gzctf" target="_blank" rel="noreferrer">
-                    Crowdin
-                  </Anchor>
-                </List.Item>
-              </List>
-            </>
-          ),
-          confirmProps: { color: undefined },
-          labels: { confirm: 'Confirm', cancel: 'Switch to English' },
-          onCancel: () => setLanguage('en-US'),
-        })
       } else {
         console.warn(`Language ${lang} is not supported, fallback to ${defaultLanguage}`)
         setLanguageInner(defaultLanguage)

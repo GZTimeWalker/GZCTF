@@ -1,8 +1,8 @@
 {
   "bonus": {
-    "first_blood": "primer sangre",
+    "first_blood": "primera sangre",
     "second_blood": "segunda sangre",
-    "third_blood": "tercer sangre"
+    "third_blood": "tercera sangre"
   },
   "button": {
     "download": {
@@ -43,7 +43,7 @@
       "remaining": "{{remaining}} intentos restantes, ¡sigue adelante!"
     },
     "deadline": {
-      "expired": "La fecha límite venció a las {{deadline}}, envíos deshabilitados",
+      "expired": "La fecha límite venció el {{deadline}}; los envíos están deshabilitados",
       "label": "Fecha límite",
       "remaining": "Tiempo restante"
     },
@@ -129,7 +129,7 @@
   "notification": {
     "flag": {
       "accepted": {
-        "ended": "El juego ha terminado, las presentaciones no serán puntuadas",
+        "ended": "El juego ha terminado, los envíos no se puntuarán",
         "message": "La tabla de posiciones se actualizará más tarde.",
         "title": "bandera correcta"
       },
@@ -139,7 +139,7 @@
         "title": "bandera enviada"
       },
       "unknown": {
-        "message": "Por favor contacte al administrador para confirmar la presentación: {{id}}",
+        "message": "Por favor, contacte al administrador para confirmar el envío: {{id}}",
         "title": "estado de bandera desconocido"
       },
       "wrong": "bandera incorrecta"

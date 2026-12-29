@@ -78,7 +78,7 @@
       "success": "Membre supprimé avec succès"
     },
     "leave": {
-      "success": "Quitter avec succès"
+      "success": "Vous avez quitté l'équipe avec succès"
     },
     "token": {
       "copied": "Token d'équipe copié dans le presse-papiers"

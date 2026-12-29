@@ -36,10 +36,10 @@ import cx from 'clsx'
 import { FC, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router'
-import { ParticipationDivisionEditModal } from '@Components/admin/ParticipationDivisionEditModal'
-import { ParticipationStatusControl } from '@Components/admin/ParticipationStatusControl'
 import { ScrollingText } from '@Components/ScrollingText'
 import { SelectOptionText } from '@Components/SelectOptionText'
+import { ParticipationDivisionEditModal } from '@Components/admin/ParticipationDivisionEditModal'
+import { ParticipationStatusControl } from '@Components/admin/ParticipationStatusControl'
 import { WithGameEditTab } from '@Components/admin/WithGameEditTab'
 import { showErrorMsg } from '@Utils/Shared'
 import { useParticipationStatusMap } from '@Utils/Shared'
@@ -169,9 +169,7 @@ const ParticipationItem: FC<ParticipationItemProps> = (props) => {
                 />
                 <ScrollingText
                   text={
-                    !participation.team?.bio
-                      ? t('admin.placeholder.games.participation.bio')
-                      : participation.team.bio
+                    !participation.team?.bio ? t('admin.placeholder.games.participation.bio') : participation.team.bio
                   }
                   size="sm"
                   textProps={{ c: 'dimmed', fw: 400 }}
@@ -202,7 +200,7 @@ const ParticipationItem: FC<ParticipationItemProps> = (props) => {
                   })}
                 </Text>
               </Box>
-              <Center miw="5.5em">
+              <Center miw="5.5em" style={{ flexShrink: 0 }}>
                 <Badge color={part.color}>{part.title}</Badge>
               </Center>
               <ParticipationStatusControl

@@ -6,11 +6,11 @@
     },
     "download": {
       "all_traffic": "Télécharger tout le trafic listé",
-      "scoreboard": "Tableau des scores",
+      "scoreboard": "Classement",
       "submissionsheet": "Soumissions"
     },
     "finished": "Jeu Terminé",
-    "hide_solved": "Masquer Résolu",
+    "hide_solved": "Masquer les défis résolus",
     "join": "Rejoindre",
     "leave": "Quitter le jeu",
     "login_required": "Veuillez vous connecter",
@@ -18,7 +18,7 @@
     "submit_writeup": "Writeup",
     "writeup": {
       "upload": "Soumettre",
-      "uploading": "Téléchargement..."
+      "uploading": "Téléversement..."
     }
   },
   "content": {
@@ -29,8 +29,10 @@
     "duration": "{{hours}} heure(s)",
     "end_at": "Se termine à",
     "end_time": "Heure de fin",
+    "game_coming": "À venir",
     "game_ended": "Terminé",
     "game_lasts_long": "Le jeu durera longtemps",
+    "game_ongoing": "En cours",
     "hide_container_events": {
       "description": "Masquer les événements de création/destruction de conteneur",
       "label": "Masquer les événements de conteneur"
@@ -95,16 +97,16 @@
       "deleted_all_confirm": "Supprimer tout le trafic listé ?"
     },
     "writeup": {
-      "current": "Rédaction actuelle",
+      "current": "Writeup actuel",
       "deadline_exceeded": "La date limite de soumission est dépassée",
       "instructions": {
         "additional": "Notes supplémentaires",
-        "deadline": "Veuillez soumettre la rédaction avant le <1>{{datetime}}</1>. Les soumissions tardives ou non soumises seront considérées comme un abandon des résultats de ce jeu.",
-        "file_format": "Veuillez organiser la rédaction de tous les défis résolus dans <1>un document PDF standard de moins de 20 Mo</1>.",
+        "deadline": "Veuillez soumettre le writeup avant le <1>{{datetime}}</1>. Les soumissions tardives ou l'absence de soumission seront considérées comme un abandon des résultats de ce jeu.",
+        "file_format": "Veuillez organiser les writeups de tous les défis résolus dans <1>un document PDF standard de moins de 20 Mo</1>.",
         "title": "Instructions de soumission"
       },
       "submitted": "Soumis avec succès",
-      "title": "Gestion du Writeup",
+      "title": "Gestion des writeups",
       "unsubmitted": "Pas encore soumis",
       "unsubmitted_note": "Votre équipe n'a pas encore soumis"
     }
@@ -137,7 +139,7 @@
       "game": "Avis"
     },
     "score": "Score",
-    "score_formatter": "{value} point",
+    "score_formatter": "{value} pts",
     "score_table": {
       "all_teams": "Toutes les équipes",
       "rank_division": "Rang",
@@ -179,7 +181,7 @@
       "deleted": "Le(s) fichier(s) de trafic a été supprimé"
     },
     "writeup": {
-      "submitted": "Le compte rendu a été soumis avec succès"
+      "submitted": "Le writeup a été soumis avec succès"
     }
   },
   "participation": {
@@ -197,7 +199,7 @@
         "title": "Jeu pas encore commencé"
       },
       "pending": {
-        "content": "Veuillez attendre les résultats de l'examen",
+        "content": "Veuillez attendre les résultats de la révision",
         "title": "Vous vous êtes enregistré avec succès en tant que membre de l'équipe {{team}}"
       },
       "rejected": {
@@ -238,7 +240,7 @@
   "tag": {
     "hidden": "Caché",
     "individual": "Personnel",
-    "limited": "{{count}} joueur",
+    "limited": "{{count}} joueur(s)",
     "multiplayer": "Équipe"
   },
   "title": {

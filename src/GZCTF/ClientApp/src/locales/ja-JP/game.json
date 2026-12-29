@@ -6,7 +6,7 @@
     },
     "download": {
       "all_traffic": "表示されたトラフィックをすべてダウンロード",
-      "scoreboard": "ランキングをダウンロード",
+      "scoreboard": "ランキング",
       "submissionsheet": "提出物をすべてダウンロード"
     },
     "finished": "ゲーム終了",
@@ -29,8 +29,10 @@
     "duration": "{{hours}} 時間",
     "end_at": "終了日時",
     "end_time": "終了日時",
+    "game_coming": "開催予定",
     "game_ended": "ゲーム終了",
     "game_lasts_long": "ゲームはまだ長く続くでしょう",
+    "game_ongoing": "開催中",
     "hide_container_events": {
       "description": "コンテナ開始/破棄イベントを非表示にする",
       "label": "コンテナイベントを非表示にする"
@@ -236,7 +238,7 @@
     "scoreboard": "ランキング"
   },
   "tag": {
-    "hidden": "ゲームは非表示になっています",
+    "hidden": "非表示",
     "individual": "ソロ戦",
     "limited": "{{count}}人戦",
     "multiplayer": "チーム戦"

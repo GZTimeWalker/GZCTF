@@ -99,7 +99,7 @@
     "unknown": "Unbekannter Fehler"
   },
   "label": {
-    "challenge": "Herausf.",
+    "challenge": "Challenge",
     "flag": "Flagge",
     "game": "Spiel",
     "ip": "IP",
@@ -128,9 +128,9 @@
     "post": "Beiträge",
     "team": "Team",
     "theme": {
-      "dark": "dark mode",
-      "light": "light mode",
-      "switch_to": "Switch to {{theme}}"
+      "dark": "Dunkelmodus",
+      "light": "Hellmodus",
+      "switch_to": "Zum {{theme}} wechseln"
     }
   },
   "title": {

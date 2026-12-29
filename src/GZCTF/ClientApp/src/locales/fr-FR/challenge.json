@@ -94,7 +94,7 @@
         "no_container": "Le conteneur de test ne fonctionne pas"
       }
     },
-    "solved": "<1>{{solved}}</1> RÉSOLUTIONS",
+    "solved": "<1>{{solved}}</1> RÉSOLUS",
     "wrong_flag_hints": [
       "Là où il y a une volonté, il y a un drapeau.",
       "Être ou ne pas être, ce n'est pas le drapeau.",
@@ -163,7 +163,7 @@
       "extend": {
         "note": {
           "message": "Veuillez prolonger la durée de vie ou détruire l'instance à temps",
-          "title": "L'instance est due"
+          "title": "L'instance expire bientôt"
         },
         "success": {
           "message": "Veuillez noter l'heure d'expiration de l'instance",

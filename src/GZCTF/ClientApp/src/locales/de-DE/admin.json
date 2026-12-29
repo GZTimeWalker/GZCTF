@@ -7,7 +7,7 @@
         "upload": "Hochladen",
         "uploading": "Hochladen..."
       },
-      "bonus": "Dreifaches Blutbonus",
+      "bonus": "Dreifacher Blutbonus",
       "delete": "Löschen",
       "disable": "Deaktivieren",
       "edit": "Challenge bearbeiten",
@@ -26,7 +26,7 @@
       "hint": {
         "add": "Hinweis hinzufügen"
       },
-      "new": "Neue Herausforderung",
+      "new": "Neue Challenge",
       "next": "Weiter",
       "preview": "Vorschau",
       "previous": "Zurück",
@@ -36,13 +36,13 @@
       }
     },
     "divisions": {
-      "edit": "Abteilung bearbeiten",
-      "new": "Neue Abteilung"
+      "edit": "Division bearbeiten",
+      "new": "Neue Division"
     },
     "games": {
       "challenges": {
         "attachment": {
-          "batch_add": "Stapel hinzufügen"
+          "batch_add": "Stapelweise hinzufügen"
         }
       },
       "copy_public_key": "Öffentlichen Schlüssel kopieren",
@@ -74,7 +74,7 @@
       "challenges": {
         "attachment": {
           "clear": {
-            "description": "Sind Sie sicher, dass Sie den Anhang dieser Herausforderung entfernen möchten?",
+            "description": "Sind Sie sicher, dass Sie den Anhang dieser Challenge entfernen möchten?",
             "title": "Anhang löschen"
           },
           "instruction": {
@@ -84,7 +84,7 @@
               "format": "Bitte verwenden Sie jedes Flag als Dateinamen für den entsprechenden Anhang."
             },
             "remote": {
-              "content": "Stapelweise entfernte Anhänge und entsprechende Flags setzen, mit einer Gruppe pro Zeile.",
+              "content": "Remote-Anhänge und die zugehörigen Flags stapelweise setzen, mit einer Gruppe pro Zeile.",
               "format": "Bitte trennen Sie das Flag und die URL durch ein Leerzeichen."
             }
           },
@@ -97,11 +97,11 @@
           "label": "Globaler Anhangsname"
         },
         "blood_bonus": {
-          "description": "Blutbonus für diese Herausforderung aktivieren",
+          "description": "Blutbonus für diese Challenge aktivieren",
           "label": "Blutbonus"
         },
         "bonus": {
-          "description": "Der Triple-Blut-Bonus bezieht sich auf die zusätzlichen Punkte, die vergeben werden, wenn eine Herausforderung von den ersten drei Teams gelöst wird. Jedes Team kann einen Punktebonus basierend auf den aktuellen Punkten der Herausforderung erhalten. Der Bonus wird in Form eines festen Prozentsatzes zur Punktzahl des Teams hinzugefügt.",
+          "description": "Der Triple-Blut-Bonus bezieht sich auf die zusätzlichen Punkte, die vergeben werden, wenn eine Challenge von den ersten drei Teams gelöst wird. Jedes Team kann einen Punktebonus basierend auf den aktuellen Punkten der Challenge erhalten. Der Bonus wird in Form eines festen Prozentsatzes zur Punktzahl des Teams hinzugefügt.",
           "first_blood": "First Blood Reward (%)",
           "second_blood": "Second Blood Reward (%)",
           "third_blood": "Third Blood Reward (%)"
@@ -116,17 +116,17 @@
           "label": "Abgabefrist",
           "placeholder": "Keine Frist"
         },
-        "delete": "Sind Sie sicher, dass Sie die Herausforderung {{name}} löschen möchten?",
+        "delete": "Sind Sie sicher, dass Sie die Challenge {{name}} löschen möchten?",
         "description": "Beschreibung",
         "difficulty": "Schwierigkeitsgrad",
-        "disable": "Sind Sie sicher, dass Sie die Herausforderung {{name}} deaktivieren möchten?",
+        "disable": "Sind Sie sicher, dass Sie die Challenge {{name}} deaktivieren möchten?",
         "empty": {
-          "description": "Klicken Sie oben rechts, um die erste Herausforderung zu erstellen",
-          "title": "Autsch! Dieses Spiel hat noch keine Herausforderung."
+          "description": "Klicken Sie oben rechts, um die erste Challenge zu erstellen",
+          "title": "Autsch! Dieses Spiel hat noch keine Challenge."
         },
-        "enable": "Sind Sie sicher, dass Sie die Herausforderung {{name}} aktivieren möchten?",
+        "enable": "Sind Sie sicher, dass Sie die Challenge {{name}} aktivieren möchten?",
         "flag": {
-          "create": "Erstellen Sie Flags. Mehrere Flags sollten durch Zeilen getrennt werden, ein Flag pro Zeile.<br/> Jede Herausforderung kann mehrere Flags haben. Alle konfigurierten Flags können akzeptiert werden.",
+          "create": "Erstellen Sie Flags. Mehrere Flags sollten durch Zeilen getrennt werden, ein Flag pro Zeile.<br/> Jede Challenge kann mehrere Flags haben. Alle konfigurierten Flags können akzeptiert werden.",
           "delete": "Sind Sie sicher, dass Sie dieses Flag löschen möchten?",
           "empty": {
             "description": "Bitte Flag über die obere rechte Ecke hinzufügen",
@@ -181,7 +181,7 @@
         },
         "title": "Titel",
         "traffic_capture": {
-          "description": "Erfassen des Traffics, wenn das Team Herausforderungen löst. Plattform-Proxy muss aktiviert sein",
+          "description": "Erfassen des Traffics, wenn das Team Challenges löst. Plattform-Proxy muss aktiviert sein",
           "label": "Traffic-Erfassung aktivieren"
         },
         "type": {
@@ -198,7 +198,7 @@
         },
         "form": {
           "challenge_overrides": {
-            "description": "Wählen Sie Herausforderungen aus, um Berechtigungen anzupassen",
+            "description": "Wählen Sie Challenges aus, um Berechtigungen anzupassen",
             "label": "Challenge-Überschreibungen",
             "placeholder": "Challenges mit Überschreibungen suchen"
           },
@@ -228,7 +228,7 @@
             "label": "Blood-Belohnungen"
           },
           "get_score": {
-            "description": "Erlaubt das Sammeln von Punkten für Herausforderungen",
+            "description": "Erlaubt das Sammeln von Punkten für Challenges",
             "label": "Punkte erhalten"
           },
           "join_game": {
@@ -252,7 +252,7 @@
             "label": "Challenges ansehen"
           }
         },
-        "unknown_challenge": "Herausforderung #{{id}}"
+        "unknown_challenge": "Challenge #{{id}}"
       },
       "info": {
         "accept_without_review": {
@@ -267,12 +267,12 @@
         "delete": "Sind Sie sicher, dass Sie das Spiel {{name}} löschen möchten?",
         "divisions": {
           "description": "Divisionen hinzufügen, um die Ergebnisliste zu gruppieren; leer lassen, um sie zu deaktivieren",
-          "label": "Liste der teilnehmenden Abteilungen"
+          "label": "Liste der teilnehmenden Divisionen"
         },
         "end_date": "Enddatum",
         "end_time": "Endzeit",
         "invite_code": {
-          "description": "Können von Abteilungen überschrieben werden",
+          "description": "Können von Divisionen überschrieben werden",
           "label": "Einladungscode",
           "placeholder": "Leer lassen zum Deaktivieren"
         },
@@ -282,7 +282,7 @@
         },
         "poster": "Poster",
         "practice_mode": {
-          "description": "Herausforderungen nach dem Spielende anzeigen",
+          "description": "Challenges nach dem Spielende anzeigen",
           "label": "Übungsmodus"
         },
         "start_date": "Startdatum",
@@ -306,10 +306,10 @@
         }
       },
       "notices": {
-        "delete": "Sind Sie sicher, dass Sie diese Benachrichtigung löschen möchten?",
+        "delete": "Sind Sie sicher, dass Sie diese Mitteilung löschen möchten?",
         "empty": {
-          "description": "Klicken Sie auf die Schaltfläche oben rechts, um eine neue Benachrichtigung zu erstellen",
-          "title": "Noch keine Benachrichtigung"
+          "description": "Klicken Sie auf die Schaltfläche oben rechts, um eine neue Mitteilung zu erstellen",
+          "title": "Noch keine Mitteilung"
         }
       },
       "review": {
@@ -520,9 +520,9 @@
       },
       "no_title_time": "Bitte geben Sie Titel und Zeit des Spiels ein",
       "notices": {
-        "created": "Hinweis erstellt",
-        "deleted": "Hinweis gelöscht",
-        "updated": "Hinweis aktualisiert"
+        "created": "Mitteilung erstellt",
+        "deleted": "Mitteilung gelöscht",
+        "updated": "Mitteilung aktualisiert"
       },
       "participation": {
         "updated": "Teamstatus wurde aktualisiert"
@@ -562,14 +562,14 @@
       },
       "divisions": "Divisionsnamen eingeben",
       "participation": {
-        "bio": "(kein Lebenslauf)",
+        "bio": "(keine Beschreibung)",
         "team": "(kein Name)"
       }
     },
     "instances": {
       "challenges": {
-        "not_found": "Keine Herausforderung gefunden",
-        "select": "Alle Herausforderungen"
+        "not_found": "Keine Challenge gefunden",
+        "select": "Alle Challenges"
       },
       "teams": {
         "not_found": "Team nicht gefunden",
@@ -595,7 +595,7 @@
   },
   "tab": {
     "games": {
-      "challenges": "Herausf.",
+      "challenges": "Challenges",
       "divisions": "Divisionen",
       "index": "Spiele",
       "info": "Informationen",
