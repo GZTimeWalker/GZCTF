@@ -79,9 +79,11 @@
   box-shadow: var(--mantine-shadow-sm);
   background-color: light-dark(var(--mantine-color-light-2), var(--mantine-color-gray-7));
   min-height: 100vh;
+  min-height: 100dvh;
 
   &[data-mobile] {
-    min-height: calc(100vh - 60pt);
+    min-height: calc(100vh - 60px);
+    min-height: calc(100dvh - 60px);
   }
 
   &[data-pb] {

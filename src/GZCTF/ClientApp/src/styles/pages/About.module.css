@@ -325,12 +325,12 @@
   }
 
   .mainIcon {
-    width: 3rem;
-    height: 3rem;
+    width: 2.5rem;
+    height: 2.5rem;
   }
 
   .mainTitle {
-    font-size: 2.5rem;
+    font-size: 2rem;
   }
 
   .slogan {
@@ -338,8 +338,8 @@
   }
 
   .iconGlow::before {
-    width: 6rem;
-    height: 6rem;
+    width: 5rem;
+    height: 5rem;
   }
 
   .cardHeader,

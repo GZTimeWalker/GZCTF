@@ -2,6 +2,34 @@
  * Base styles for the application
  */
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@supports (min-height: 100dvh) {
+  html,
+  body,
+  #root {
+    min-height: 100dvh;
+  }
+}
+
+@media (max-width: 48em) {
+  :root {
+    --mantine-h1-font-size: calc(1.75rem * var(--mantine-scale));
+    --mantine-h2-font-size: calc(1.375rem * var(--mantine-scale));
+    --mantine-h3-font-size: calc(1.125rem * var(--mantine-scale));
+    --mantine-h4-font-size: calc(1rem * var(--mantine-scale));
+  }
+
+  input.mantine-Input-input,
+  select.mantine-Input-input,
+  textarea.mantine-Input-input {
+    font-size: 16px;
+  }
+}
+
 body {
   padding: 0;
   margin: 0;

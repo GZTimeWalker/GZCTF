@@ -19,4 +19,8 @@
   color: var(--slide-title-color);
   margin-top: var(--mantine-spacing-xs);
   text-shadow: var(--mantine-shadow-md);
+
+  @mixin smaller-than $mantine-breakpoint-sm {
+    font-size: 1.25rem;
+  }
 }

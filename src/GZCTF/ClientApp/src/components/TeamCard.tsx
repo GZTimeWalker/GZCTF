@@ -29,7 +29,7 @@ export const TeamCard: FC<TeamCardProps> = (props) => {
       classNames={{ root: misc.hoverCard }}
     >
       <Group className={isMobile ? teamCardClasses.contentGroupMobile : teamCardClasses.contentGroup}>
-        <Avatar alt="avatar" size="xl" radius="xl" src={team.avatar}>
+        <Avatar alt="avatar" size={isMobile ? 'lg' : 'xl'} radius="xl" src={team.avatar}>
           {team.name?.slice(0, 1) ?? 'T'}
         </Avatar>
         <Stack gap={4} className={misc.flexGrow} miw={0}>
@@ -37,7 +37,7 @@ export const TeamCard: FC<TeamCardProps> = (props) => {
             <Title order={2} lineClamp={1} title={team.name ?? undefined} miw={0}>
               {team.name}
             </Title>
-            {isCaptain && <Icon path={mdiCrown} size={1} className={teamCardClasses.captainIcon} />}
+            {isCaptain && <Icon path={mdiCrown} size={isMobile ? 0.85 : 1} className={teamCardClasses.captainIcon} />}
           </Group>
           <Text size="sm" c="dimmed" lineClamp={1} title={team.bio || undefined}>
             {team.bio || t('team.placeholder.bio')}
@@ -55,7 +55,7 @@ export const TeamCard: FC<TeamCardProps> = (props) => {
                 </Tooltip>
               ))}
               {team.members && team.members.length > 6 && (
-                <Avatar radius="xl" size="lg">
+                <Avatar radius="xl" size={isMobile ? 'md' : 'lg'}>
                   +{team.members.length - 6}
                 </Avatar>
               )}
