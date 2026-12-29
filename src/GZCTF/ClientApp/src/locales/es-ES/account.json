@@ -63,7 +63,7 @@
       "success": "El correo electrónico ha sido verificado"
     },
     "login": {
-      "banned": "El usuario ha sido baneado",
+      "banned": "El usuario ha sido suspendido",
       "invalid": "Nombre de usuario o contraseña incorrectos",
       "success": {
         "message": "Redirigir a la página anterior antes de iniciar sesión",
@@ -119,7 +119,7 @@
   "passkey": {
     "failed": "No se pudo completar la solicitud de la llave de acceso.",
     "title": "Llaves de acceso",
-    "login": "Iniciar sesión con una llave de acceso",
+    "login": "Iniciar sesión con llave de acceso",
     "description": "Inicia sesión sin contraseña con tu huella, rostro, PIN del dispositivo o llave de seguridad.",
     "add": "Añadir llave de acceso",
     "rename": "Cambiar nombre",
