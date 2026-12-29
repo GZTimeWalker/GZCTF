@@ -41,7 +41,7 @@ import {
 } from '@shikijs/transformers'
 import type { MarkedExtension, Token } from 'marked'
 import { createHighlighterCoreSync, HighlighterCore } from 'shiki/core'
-import { createJavaScriptRawEngine } from 'shiki/engine/javascript'
+import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 import css from '@shikijs/langs-precompiled/css'
 
 let highlighter: HighlighterCore | null = null
@@ -64,7 +64,7 @@ const initHighlighter = (): HighlighterCore => {
         "json": "jsonc"
       },
       themes: [materialThemeDarker, materialThemeLighter],
-      engine: createJavaScriptRawEngine(),
+      engine: createJavaScriptRegexEngine(),
     })
     supportedLanguages = highlighter.getLoadedLanguages()
     supportedLanguages.push('text', 'plain', 'ansi')
