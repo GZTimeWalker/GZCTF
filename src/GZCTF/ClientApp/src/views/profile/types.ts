@@ -4,6 +4,7 @@ export interface ProfileContentProps {
   user?: UserInfoModel
   profile: ProfileUpdateModel
   disabled: boolean
+  avatarSize?: number
   onProfileChange: (profile: ProfileUpdateModel) => void
   onOpenDropzone: () => void
   onOpenMailEdit: () => void

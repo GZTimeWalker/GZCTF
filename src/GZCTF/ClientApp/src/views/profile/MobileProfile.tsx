@@ -5,7 +5,7 @@ import { ProfileContentProps } from './types'
 
 const MobileProfile: FC<ProfileContentProps> = (props) => (
   <Box mt="md" p="sm">
-    <ProfileContent {...props} />
+    <ProfileContent {...props} avatarSize={64} />
   </Box>
 )
 

@@ -6,7 +6,7 @@ import { ProfileContentProps } from './types'
 const DesktopProfile: FC<ProfileContentProps> = (props) => (
   <Center h="100vh">
     <Paper w="55%" maw={600} shadow="sm" p="5%">
-      <ProfileContent {...props} />
+      <ProfileContent {...props} avatarSize={80} />
     </Paper>
   </Center>
 )

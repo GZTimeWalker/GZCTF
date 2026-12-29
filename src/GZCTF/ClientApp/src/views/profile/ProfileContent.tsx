@@ -4,7 +4,6 @@ import {
   Button,
   Center,
   Divider,
-  Grid,
   Group,
   SimpleGrid,
   Stack,
@@ -21,6 +20,7 @@ export const ProfileContent: FC<ProfileContentProps> = ({
   user,
   profile,
   disabled,
+  avatarSize = 80,
   onProfileChange,
   onOpenDropzone,
   onOpenMailEdit,
@@ -46,12 +46,12 @@ export const ProfileContent: FC<ProfileContentProps> = ({
             onChange={(event) => onProfileChange({ ...profile, userName: event.target.value })}
           />
           <Center>
-            <Avatar alt="avatar" radius={40} size={80} src={user?.avatar} onClick={onOpenDropzone}>
+            <Avatar alt="avatar" radius={40} size={avatarSize} src={user?.avatar} onClick={onOpenDropzone}>
               {user?.userName?.slice(0, 1) ?? 'U'}
             </Avatar>
           </Center>
         </Group>
-        <SimpleGrid cols={2}>
+        <SimpleGrid cols={{ base: 1, sm: 2 }}>
           <TextInput
             label={t('account.label.email')}
             type="email"
@@ -99,23 +99,17 @@ export const ProfileContent: FC<ProfileContentProps> = ({
           onChange={(event) => onProfileChange({ ...profile, bio: event.target.value })}
         />
         <Box m="auto" w="100%">
-          <Grid grow>
-            <Grid.Col span={4}>
-              <Button fullWidth variant="outline" disabled={disabled} onClick={onOpenMailEdit}>
-                {t('account.button.update_email')}
-              </Button>
-            </Grid.Col>
-            <Grid.Col span={4}>
-              <Button fullWidth variant="outline" disabled={disabled} onClick={onOpenPasswordChange}>
-                {t('account.button.change_password')}
-              </Button>
-            </Grid.Col>
-            <Grid.Col span={4}>
-              <Button fullWidth disabled={disabled} onClick={onSaveProfile}>
-                {t('account.button.save_profile')}
-              </Button>
-            </Grid.Col>
-          </Grid>
+          <SimpleGrid cols={{ base: 1, sm: 3 }}>
+            <Button fullWidth variant="outline" disabled={disabled} onClick={onOpenMailEdit}>
+              {t('account.button.update_email')}
+            </Button>
+            <Button fullWidth variant="outline" disabled={disabled} onClick={onOpenPasswordChange}>
+              {t('account.button.change_password')}
+            </Button>
+            <Button fullWidth disabled={disabled} onClick={onSaveProfile}>
+              {t('account.button.save_profile')}
+            </Button>
+          </SimpleGrid>
           <Button fullWidth mt="sm" variant="light" onClick={onOpenPasskeys}>
             {t('account.passkey.title')}
           </Button>
