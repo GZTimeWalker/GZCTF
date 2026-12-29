@@ -4,8 +4,8 @@
     "challenges": {
       "attachment": {
         "save_url": "Enregistrer le lien",
-        "upload": "Télécharger",
-        "uploading": "Téléchargement..."
+        "upload": "Téléverser",
+        "uploading": "Téléversement..."
       },
       "bonus": "Triple Bonus de Sang",
       "delete": "Supprimer",
@@ -15,9 +15,9 @@
       "enable": "Activer",
       "flag": {
         "add": {
-          "dynamic": "Télécharger les pièces jointes",
+          "dynamic": "Téléverser les pièces jointes",
           "normal": "Ajouter un drapeau",
-          "remote": "Ajouter à distance"
+          "remote": "Ajouter un lien distant"
         },
         "delete": "Supprimer",
         "save": "Enregistrer le modèle"
@@ -78,9 +78,9 @@
             "title": "Effacer la pièce jointe"
           },
           "instruction": {
-            "amount_double": "Il est recommandé de télécharger des pièces jointes dynamiques qui sont le double du nombre attendu d'équipes participantes.",
+            "amount_double": "Il est recommandé de téléverser des pièces jointes dynamiques qui sont le double du nombre attendu d'équipes participantes.",
             "dynamic": {
-              "content": "Téléchargement par lot de pièces jointes dynamiques, toutes seront distribuées avec le même nom de fichier.",
+              "content": "Téléversement par lot de pièces jointes dynamiques, toutes seront distribuées avec le même nom de fichier.",
               "format": "Veuillez utiliser chaque drapeau comme nom de fichier pour la pièce jointe correspondante."
             },
             "remote": {
@@ -272,7 +272,7 @@
         "end_date": "Date de fin",
         "end_time": "Heure de fin",
         "invite_code": {
-          "description": "Peuvent être remplacés par les divisions",
+          "description": "Peut être remplacé par les divisions",
           "label": "Code d'invitation",
           "placeholder": "Laissez vide pour désactiver"
         },
@@ -296,13 +296,13 @@
           "label": "Titre"
         },
         "writeup_deadline": {
-          "description": "Heures pour soumettre les rapports après la fin du jeu",
-          "label": "Date limite de soumission du rapport"
+          "description": "Heures pour soumettre les writeups après la fin du jeu",
+          "label": "Date limite de soumission des writeups"
         },
-        "writeup_instruction": "Instructions de rédaction",
+        "writeup_instruction": "Instructions pour les writeups",
         "writeup_required": {
-          "description": "Activer la soumission du rapport",
-          "label": "Rédaction requise"
+          "description": "Activer la soumission des writeups",
+          "label": "Writeup requis"
         }
       },
       "notices": {
@@ -507,9 +507,9 @@
         "deleted": "Jeu supprimé",
         "info_updated": "Jeu mis à jour",
         "poster": {
-          "upload_failed": "Échec du téléchargement de l'affiche",
-          "uploaded": "Affiche téléchargée avec succès",
-          "uploading": "Téléchargement de l'affiche..."
+          "upload_failed": "Échec du téléversement de l'affiche",
+          "uploaded": "Affiche téléversée avec succès",
+          "uploading": "Téléversement de l'affiche..."
         },
         "public_key_copied": "Clé publique copiée dans le presse-papiers",
         "scoreboard_flushed": "Cache du classement actualisé"
