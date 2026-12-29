@@ -4,7 +4,7 @@ import { Icon } from '@mdi/react'
 import * as signalR from '@microsoft/signalr'
 import dayjs from 'dayjs'
 import { TFunction } from 'i18next'
-import { FC, useEffect, useState } from 'react'
+import { FC, useEffect, useEffectEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 import { Empty } from '@Components/Empty'
@@ -97,48 +97,55 @@ export const GameNoticePanel: FC = () => {
 
   const { data: notices } = api.game.useGameNotices(numId, {}, OnceSWRConfig)
 
-  useEffect(() => {
-    if (id) {
-      const connection = new signalR.HubConnectionBuilder()
-        .withUrl(`/hub/user?game=${numId}`)
-        .withHubProtocol(new signalR.JsonHubProtocol())
-        .withAutomaticReconnect()
-        .configureLogging(signalR.LogLevel.None)
-        .build()
+  // read the latest notices, translation and theme when a hub message arrives,
+  // without adding them to the connection effect dependencies
+  const onNotice = useEffectEvent((message: GameNotice) => {
+    setBuffer((prev) => ({ base: notices, items: [message, ...(prev.base === notices ? prev.items : [])] }))
 
-      connection.serverTimeoutInMilliseconds = 60 * 1000 * 60 * 2
-
-      connection.on('ReceivedGameNotice', (message: GameNotice) => {
-        setBuffer((prev) => ({ base: notices, items: [message, ...(prev.base === notices ? prev.items : [])] }))
-
-        if (message.type === NoticeType.NewChallenge || message.type === NoticeType.NewHint) {
-          showNotification({
-            color: 'yellow',
-            message: formatNotice(t, message),
-            autoClose: 5000,
-          })
-        }
-
-        if (message.type === NoticeType.Normal) {
-          showNotification({
-            color: theme.primaryColor,
-            message: formatNotice(t, message),
-            autoClose: 5000,
-          })
-        }
+    if (message.type === NoticeType.NewChallenge || message.type === NoticeType.NewHint) {
+      showNotification({
+        color: 'yellow',
+        message: formatNotice(t, message),
+        autoClose: 5000,
       })
+    }
 
-      connection.start().catch((error) => {
-        console.error(error)
+    if (message.type === NoticeType.Normal) {
+      showNotification({
+        color: theme.primaryColor,
+        message: formatNotice(t, message),
+        autoClose: 5000,
       })
-
-      return () => {
-        connection.stop().catch((err) => {
-          console.error(err)
-        })
-      }
     }
   })
+
+  useEffect(() => {
+    if (!id) return
+
+    let disposed = false
+    const connection = new signalR.HubConnectionBuilder()
+      .withUrl(`/hub/user?game=${numId}`)
+      .withHubProtocol(new signalR.JsonHubProtocol())
+      .withAutomaticReconnect()
+      .configureLogging(signalR.LogLevel.None)
+      .build()
+
+    connection.serverTimeoutInMilliseconds = 60 * 1000 * 60 * 2
+
+    connection.on('ReceivedGameNotice', (message: GameNotice) => onNotice(message))
+
+    connection.start().catch((error) => {
+      // stopping the connection during negotiation is expected when leaving the page
+      if (!disposed) console.error(error)
+    })
+
+    return () => {
+      disposed = true
+      connection.stop().catch((err) => {
+        console.error(err)
+      })
+    }
+  }, [id, numId])
 
   const newNotices = buffer.base === notices ? buffer.items : []
   const allNotices = [...newNotices, ...(notices ?? [])]

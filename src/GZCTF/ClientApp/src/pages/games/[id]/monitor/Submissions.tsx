@@ -28,11 +28,11 @@ import { Icon } from '@mdi/react'
 import * as signalR from '@microsoft/signalr'
 import cx from 'clsx'
 import dayjs from 'dayjs'
-import { FC, useEffect, useRef, useState } from 'react'
+import { FC, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
-import { WithGameMonitor } from '@Components/WithGameMonitor'
 import { ScrollingText } from '@Components/ScrollingText'
+import { WithGameMonitor } from '@Components/WithGameMonitor'
 import { downloadBlob, handleAxiosError } from '@Utils/ApiHelper'
 import { useLanguage } from '@Utils/I18n'
 import { useDisplayInputStyles } from '@Utils/ThemeOverride'
@@ -116,8 +116,19 @@ const Submissions: FC = () => {
     fetchSubmissions()
   }, [activePage, type, numId, t])
 
+  const gameEnd = game?.end
+
+  const onConnected = useEffectEvent(() => {
+    showNotification({
+      color: 'teal',
+      message: t('game.notification.connected.submission'),
+      icon: <Icon path={mdiCheck} size={1} />,
+    })
+  })
+
   useEffect(() => {
-    if (game?.end && new Date() < new Date(game.end)) {
+    if (gameEnd && new Date() < new Date(gameEnd)) {
+      let disposed = false
       const connection = new signalR.HubConnectionBuilder()
         .withUrl(`/hub/monitor?game=${numId}`)
         .withHubProtocol(new signalR.JsonHubProtocol())
@@ -128,32 +139,29 @@ const Submissions: FC = () => {
       connection.serverTimeoutInMilliseconds = 60 * 1000 * 60 * 2
 
       connection.on('ReceivedSubmissions', (message: Submission) => {
-        console.log(message)
         setNewSubmissions((prev) => [message, ...prev])
       })
 
       const startConnection = async () => {
         try {
           await connection.start()
-          showNotification({
-            color: 'teal',
-            message: t('game.notification.connected.submission'),
-            icon: <Icon path={mdiCheck} size={1} />,
-          })
+          if (!disposed) onConnected()
         } catch (err) {
-          console.error(err)
+          // stopping the connection during negotiation is expected when leaving the page
+          if (!disposed) console.error(err)
         }
       }
 
       startConnection()
 
       return () => {
+        disposed = true
         connection.stop().catch((err) => {
           console.error(err)
         })
       }
     }
-  }, [game, numId, t])
+  }, [gameEnd, numId])
 
   const filteredSubs = newSubmissions.filter((item) => type === 'All' || item.status === type)
 
@@ -174,12 +182,7 @@ const Submissions: FC = () => {
         <ScrollingText text={item.team ?? 'Team'} size="sm" w="12rem" textProps={{ fw: 'bold' }} />
       </Table.Td>
       <Table.Td>
-        <ScrollingText
-          text={item.user ?? 'User'}
-          size="sm"
-          w="10rem"
-          textProps={{ ff: 'monospace', fw: 'bold' }}
-        />
+        <ScrollingText text={item.user ?? 'User'} size="sm" w="10rem" textProps={{ ff: 'monospace', fw: 'bold' }} />
       </Table.Td>
       <Table.Td>{item.challenge ?? 'Challenge'}</Table.Td>
       <Table.Td w="36vw" maw="100%" p="0">

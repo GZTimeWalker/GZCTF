@@ -15,10 +15,10 @@ import { Icon } from '@mdi/react'
 import * as signalR from '@microsoft/signalr'
 import cx from 'clsx'
 import dayjs from 'dayjs'
-import { FC, useEffect, useRef, useState } from 'react'
+import { FC, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AdminPage } from '@Components/admin/AdminPage'
 import { ScrollingText } from '@Components/ScrollingText'
+import { AdminPage } from '@Components/admin/AdminPage'
 import { handleAxiosError } from '@Utils/ApiHelper'
 import { useLanguage } from '@Utils/I18n'
 import { TaskStatusColorMap } from '@Utils/Shared'
@@ -77,7 +77,16 @@ const Logs: FC = () => {
     fetchLogs()
   }, [activePage, level])
 
+  const onConnected = useEffectEvent(() => {
+    showNotification({
+      color: 'teal',
+      message: t('admin.notification.logs.connected'),
+      icon: <Icon path={mdiCheck} size={1} />,
+    })
+  })
+
   useEffect(() => {
+    let disposed = false
     const connection = new signalR.HubConnectionBuilder()
       .withUrl('/hub/admin')
       .withHubProtocol(new signalR.JsonHubProtocol())
@@ -88,26 +97,23 @@ const Logs: FC = () => {
     connection.serverTimeoutInMilliseconds = 60 * 1000 * 60 * 24
 
     connection.on('ReceivedLog', (message: LogMessageModel) => {
-      console.log(message)
       setNewLogs((prev) => [message, ...prev])
     })
 
     const startConnection = async () => {
       try {
         await connection.start()
-        showNotification({
-          color: 'teal',
-          message: t('admin.notification.logs.connected'),
-          icon: <Icon path={mdiCheck} size={1} />,
-        })
+        if (!disposed) onConnected()
       } catch (err) {
-        console.error(err)
+        // stopping the connection during negotiation is expected when leaving the page
+        if (!disposed) console.error(err)
       }
     }
 
     startConnection()
 
     return () => {
+      disposed = true
       connection.stop().catch((err) => {
         console.error(err)
       })
@@ -134,12 +140,7 @@ const Logs: FC = () => {
           </Text>
         </Table.Td>
         <Table.Td>
-          <ScrollingText
-            text={item.name || ''}
-            size="sm"
-            w="100%"
-            textProps={{ ff: 'monospace', fw: 'bold' }}
-          />
+          <ScrollingText text={item.name || ''} size="sm" w="100%" textProps={{ ff: 'monospace', fw: 'bold' }} />
         </Table.Td>
         <Table.Td>
           <ScrollingText text={item.msg || ''} size="sm" w="100%" textProps={{ fw: 400 }} />

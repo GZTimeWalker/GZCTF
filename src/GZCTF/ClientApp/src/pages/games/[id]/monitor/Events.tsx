@@ -31,11 +31,11 @@ import * as signalR from '@microsoft/signalr'
 import cx from 'clsx'
 import dayjs from 'dayjs'
 import { TFunction } from 'i18next'
-import { FC, useEffect, useMemo, useRef, useState } from 'react'
+import { FC, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
-import { WithGameMonitor } from '@Components/WithGameMonitor'
 import { ScrollingText } from '@Components/ScrollingText'
+import { WithGameMonitor } from '@Components/WithGameMonitor'
 import { SwitchLabel } from '@Components/admin/SwitchLabel'
 import { handleAxiosError } from '@Utils/ApiHelper'
 import { useLanguage } from '@Utils/I18n'
@@ -180,8 +180,19 @@ const Events: FC = () => {
     fetchEvents()
   }, [activePage, hideContainerEvents, numId, t])
 
+  const gameEnd = game?.end
+
+  const onConnected = useEffectEvent(() => {
+    showNotification({
+      color: 'teal',
+      message: t('game.notification.connected.event'),
+      icon: <Icon path={mdiCheck} size={1} />,
+    })
+  })
+
   useEffect(() => {
-    if (game?.end && new Date() < new Date(game.end)) {
+    if (gameEnd && new Date() < new Date(gameEnd)) {
+      let disposed = false
       const connection = new signalR.HubConnectionBuilder()
         .withUrl(`/hub/monitor?game=${numId}`)
         .withHubProtocol(new signalR.JsonHubProtocol())
@@ -192,32 +203,29 @@ const Events: FC = () => {
       connection.serverTimeoutInMilliseconds = 60 * 1000 * 60 * 2
 
       connection.on('ReceivedGameEvent', (message: GameEvent) => {
-        console.log(message)
         setNewEvents((prev) => [message, ...prev])
       })
 
       const startConnection = async () => {
         try {
           await connection.start()
-          showNotification({
-            color: 'teal',
-            message: t('game.notification.connected.event'),
-            icon: <Icon path={mdiCheck} size={1} />,
-          })
+          if (!disposed) onConnected()
         } catch (err) {
-          console.error(err)
+          // stopping the connection during negotiation is expected when leaving the page
+          if (!disposed) console.error(err)
         }
       }
 
       startConnection()
 
       return () => {
+        disposed = true
         connection.stop().catch((err) => {
           console.error(err)
         })
       }
     }
-  }, [game, numId, t])
+  }, [gameEnd, numId])
 
   const filteredEvents = newEvents.filter(
     (e) => !hideContainerEvents || (e.type !== EventType.ContainerStart && e.type !== EventType.ContainerDestroy)
