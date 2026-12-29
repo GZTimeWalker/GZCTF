@@ -239,7 +239,7 @@ export type RegisterModel = ModelWithCaptcha & {
   /**
    * Username
    * @minLength 3
-   * @maxLength 15
+   * @maxLength 32
    */
   userName: string;
   /**
@@ -322,7 +322,7 @@ export interface ProfileUpdateModel {
   /**
    * Username
    * @minLength 3
-   * @maxLength 15
+   * @maxLength 32
    */
   userName?: string | null;
   /**
@@ -540,7 +540,7 @@ export interface UserCreateModel {
   /**
    * Username
    * @minLength 3
-   * @maxLength 15
+   * @maxLength 32
    */
   userName: string;
   /**
@@ -571,7 +571,7 @@ export interface UserCreateModel {
   phone?: string | null;
   /**
    * Team the user joins
-   * @maxLength 20
+   * @maxLength 48
    */
   teamName?: string | null;
 }
@@ -632,12 +632,12 @@ export interface TeamUserInfoModel {
 export interface AdminTeamModel {
   /**
    * Team name
-   * @maxLength 20
+   * @maxLength 48
    */
   name?: string | null;
   /**
    * Team bio
-   * @maxLength 72
+   * @maxLength 128
    */
   bio?: string | null;
   /** Is locked */
@@ -649,7 +649,7 @@ export interface AdminUserInfoModel {
   /**
    * Username
    * @minLength 3
-   * @maxLength 15
+   * @maxLength 32
    */
   userName?: string | null;
   /**
@@ -920,7 +920,7 @@ export interface ProblemDetails {
 export interface PostEditModel {
   /**
    * Post title
-   * @maxLength 50
+   * @maxLength 100
    */
   title?: string | null;
   /** Post summary */
@@ -1090,7 +1090,7 @@ export interface Division {
   /**
    * The name of the division.
    * @minLength 1
-   * @maxLength 31
+   * @maxLength 64
    */
   name: string;
   /**
@@ -1115,7 +1115,7 @@ export interface DivisionCreateModel {
   /**
    * The name of the division.
    * @minLength 1
-   * @maxLength 31
+   * @maxLength 64
    */
   name: string;
   /**
@@ -1142,7 +1142,7 @@ export interface DivisionChallengeConfigModel {
 export interface DivisionEditModel {
   /**
    * The name of the division.
-   * @maxLength 31
+   * @maxLength 64
    */
   name?: string | null;
   /**
@@ -2191,12 +2191,12 @@ export interface HashPowChallenge {
 export interface TeamUpdateModel {
   /**
    * Team name
-   * @maxLength 20
+   * @maxLength 48
    */
   name?: string | null;
   /**
    * Team bio
-   * @maxLength 72
+   * @maxLength 128
    */
   bio?: string | null;
 }

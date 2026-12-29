@@ -25,6 +25,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { PasskeyModal } from '@Components/PasskeyModal'
 import { PasswordChangeModal } from '@Components/PasswordChangeModal'
 import { WithNavBar } from '@Components/WithNavbar'
+import { MaxStdNumberLength, MaxUserDataLength, MaxUserNameLength } from '@Utils/Limits'
 import { showErrorMsg, tryGetErrorMsg } from '@Utils/Shared'
 import { IMAGE_MIME_TYPES } from '@Utils/Shared'
 import { useIsMobile } from '@Utils/ThemeOverride'
@@ -160,6 +161,7 @@ const Profile: FC = () => {
             label={t('account.label.username')}
             type="text"
             w="100%"
+            maxLength={MaxUserNameLength}
             value={profile.userName ?? 'ctfer'}
             disabled={disabled}
             onChange={(event) => setProfile({ ...profile, userName: event.target.value })}
@@ -191,6 +193,7 @@ const Profile: FC = () => {
             label={t('account.label.student_id')}
             type="text"
             w="100%"
+            maxLength={MaxStdNumberLength}
             value={profile.stdNumber ?? ''}
             disabled={disabled}
             onChange={(event) => setProfile({ ...profile, stdNumber: event.target.value })}
@@ -199,6 +202,7 @@ const Profile: FC = () => {
             label={t('account.label.real_name')}
             type="text"
             w="100%"
+            maxLength={MaxUserDataLength}
             value={profile.realName ?? ''}
             disabled={disabled}
             onChange={(event) => setProfile({ ...profile, realName: event.target.value })}
@@ -212,6 +216,7 @@ const Profile: FC = () => {
           autosize
           minRows={2}
           maxRows={4}
+          maxLength={MaxUserDataLength}
           onChange={(event) => setProfile({ ...profile, bio: event.target.value })}
         />
         <Box m="auto" w="100%">

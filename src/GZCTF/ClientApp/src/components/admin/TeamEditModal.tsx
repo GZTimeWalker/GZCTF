@@ -18,6 +18,8 @@ import { mdiCheck, mdiLockOutline, mdiStar } from '@mdi/js'
 import { Icon } from '@mdi/react'
 import { FC, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ScrollingText } from '@Components/ScrollingText'
+import { MaxTeamBioLength, MaxTeamNameLength } from '@Utils/Limits'
 import { showErrorMsg } from '@Utils/Shared'
 import { useSyncOnChange } from '@Hooks/useSyncOnChange'
 import api, { AdminTeamModel, TeamInfoModel } from '@Api'
@@ -80,6 +82,7 @@ export const TeamEditModal: FC<TeamEditModalProps> = (props) => {
               }
               type="text"
               w="100%"
+              maxLength={MaxTeamNameLength}
               value={teamInfo.name ?? 'team'}
               disabled={disabled}
               onChange={(event) => setTeamInfo({ ...teamInfo, name: event.target.value })}
@@ -102,6 +105,7 @@ export const TeamEditModal: FC<TeamEditModalProps> = (props) => {
           autosize
           minRows={2}
           maxRows={4}
+          maxLength={MaxTeamBioLength}
           onChange={(event) => setTeamInfo({ ...teamInfo, bio: event.target.value })}
         />
 
@@ -112,13 +116,13 @@ export const TeamEditModal: FC<TeamEditModalProps> = (props) => {
         <ScrollArea h={165} offsetScrollbars>
           <Stack gap="xs">
             {activeTeam.members?.map((user) => (
-              <Group key={user.id} justify="space-between">
-                <Group justify="left">
+              <Group key={user.id} justify="space-between" miw={0}>
+                <Group justify="left" miw={0} style={{ flex: 1 }}>
                   <Avatar alt="avatar" src={user.avatar} radius="xl">
                     {user.userName?.slice(0, 1) ?? 'U'}
                   </Avatar>
-                  <Stack gap={0}>
-                    <Text fw={500}>{user.userName}</Text>
+                  <Stack gap={0} miw={0} style={{ flex: 1 }}>
+                    <ScrollingText text={user.userName ?? ''} size="md" textProps={{ fw: 500 }} />
                     <Text size="xs" c="dimmed">{`#${user.id?.substring(28)}`}</Text>
                   </Stack>
                 </Group>

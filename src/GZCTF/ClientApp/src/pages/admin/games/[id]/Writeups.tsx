@@ -4,6 +4,7 @@ import { Icon } from '@mdi/react'
 import { FC, Suspense, lazy, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
+import { SelectOptionText } from '@Components/SelectOptionText'
 import { TeamWriteupCard } from '@Components/admin/TeamWriteupCard'
 import { WithGameEditTab } from '@Components/admin/WithGameEditTab'
 import { OnceSWRConfig } from '@Hooks/useConfig'
@@ -80,6 +81,7 @@ const GameWriteups: FC = () => {
         <Stack gap="sm" miw="15rem" maw="15rem" h="calc(100vh - 110px - 3rem)">
           <Select
             data={divisionOptions}
+            renderOption={({ option }) => <SelectOptionText label={option.label} />}
             value={selectedDivision}
             onChange={(value) => setSelectedDivision(value ?? '')}
           />

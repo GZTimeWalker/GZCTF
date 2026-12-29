@@ -26,6 +26,7 @@ import { mdiCheck, mdiClose, mdiRefresh, mdiStar } from '@mdi/js'
 import { Icon } from '@mdi/react'
 import { FC, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { MaxTeamBioLength, MaxTeamNameLength } from '@Utils/Limits'
 import { showErrorMsg, tryGetErrorMsg } from '@Utils/Shared'
 import { IMAGE_MIME_TYPES } from '@Utils/Shared'
 import { useSyncOnChange } from '@Hooks/useSyncOnChange'
@@ -61,11 +62,11 @@ const TeamMemberInfo: FC<TeamMemberInfoProps> = (props) => {
       onMouseLeave={() => setShowBtns(false)}
       onClick={() => setShowBtns(!showBtns)}
     >
-      <Group justify="left">
+      <Group justify="left" miw={0}>
         <Avatar alt="avatar" src={user.avatar} radius="xl" size="md">
           {user.userName?.slice(0, 1) ?? 'U'}
         </Avatar>
-        <Text fw={500} size="sm">
+        <Text fw={500} size="sm" truncate title={user.userName ?? ''}>
           {user.userName}
         </Text>
       </Group>
@@ -329,6 +330,7 @@ export const TeamEditModal: FC<TeamEditModalProps> = (props) => {
               type="text"
               placeholder={team?.name ?? 'ctfteam'}
               w="100%"
+              maxLength={MaxTeamNameLength}
               value={teamInfo?.name ?? 'team'}
               disabled={!isCaptain}
               onChange={(event) => setTeamInfo({ ...teamInfo, name: event.target.value })}
@@ -382,6 +384,7 @@ export const TeamEditModal: FC<TeamEditModalProps> = (props) => {
           autosize
           minRows={2}
           maxRows={4}
+          maxLength={MaxTeamBioLength}
           onChange={(event) => setTeamInfo({ ...teamInfo, bio: event.target.value })}
         />
         <Text fw={500} size="sm">
@@ -391,11 +394,11 @@ export const TeamEditModal: FC<TeamEditModalProps> = (props) => {
           <Stack gap="xs">
             {captain && (
               <Group justify="space-between" p="xs" className={styles.captainGroup}>
-                <Group justify="left">
+                <Group justify="left" miw={0}>
                   <Avatar alt="avatar" src={captain.avatar} radius="xl" size="md">
                     {captain.userName?.slice(0, 1) ?? 'C'}
                   </Avatar>
-                  <Text fw={500} size="sm">
+                  <Text fw={500} size="sm" truncate title={captain.userName ?? ''}>
                     {captain.userName}
                   </Text>
                 </Group>

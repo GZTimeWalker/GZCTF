@@ -47,7 +47,7 @@ export const PostCard: FC<PostCardProps> = ({ post, onTogglePinned }) => {
         <Stack gap="xs" w="calc(100% - 3rem)">
           {RequireRole(Role.Admin, role) ? (
             <Group justify="space-between" wrap="nowrap">
-              <Title order={3}>
+              <Title order={3} lineClamp={2} title={post.title} miw={0}>
                 {post.isPinned && (
                   <Text fw="bold" fz="h3" span c={theme.primaryColor}>
                     {t('post.content.pinned')}&nbsp;&nbsp;
@@ -67,7 +67,7 @@ export const PostCard: FC<PostCardProps> = ({ post, onTogglePinned }) => {
               </Group>
             </Group>
           ) : (
-            <Title order={3}>
+            <Title order={3} lineClamp={2} title={post.title}>
               {post.isPinned && (
                 <Text fw="bold" fz="h3" span c={theme.primaryColor}>
                   {`${t('post.content.pinned')} `}

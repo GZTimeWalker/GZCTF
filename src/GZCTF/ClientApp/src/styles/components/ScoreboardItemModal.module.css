@@ -32,27 +32,6 @@
   overflow: hidden;
 }
 
-.teamName {
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  display: block;
-  font-weight: bold;
-}
-
 .divisionBadge {
   flex: 0 0 auto;
-}
-
-.bioText {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  display: block;
-  word-break: break-all;
-  font-size: var(--mantine-font-size-sm);
 }

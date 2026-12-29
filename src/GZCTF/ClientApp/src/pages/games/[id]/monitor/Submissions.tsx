@@ -7,7 +7,6 @@ import {
   ScrollArea,
   SegmentedControl,
   Table,
-  Text,
   Tooltip,
   useMantineColorScheme,
   useMantineTheme,
@@ -33,6 +32,7 @@ import { FC, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 import { WithGameMonitor } from '@Components/WithGameMonitor'
+import { ScrollingText } from '@Components/ScrollingText'
 import { downloadBlob, handleAxiosError } from '@Utils/ApiHelper'
 import { useLanguage } from '@Utils/I18n'
 import { useDisplayInputStyles } from '@Utils/ThemeOverride'
@@ -171,14 +171,15 @@ const Submissions: FC = () => {
         </Badge>
       </Table.Td>
       <Table.Td>
-        <Text size="sm" fw="bold">
-          {item.team ?? 'Team'}
-        </Text>
+        <ScrollingText text={item.team ?? 'Team'} size="sm" w="12rem" textProps={{ fw: 'bold' }} />
       </Table.Td>
       <Table.Td>
-        <Text ff="monospace" size="sm" fw="bold">
-          {item.user ?? 'User'}
-        </Text>
+        <ScrollingText
+          text={item.user ?? 'User'}
+          size="sm"
+          w="10rem"
+          textProps={{ ff: 'monospace', fw: 'bold' }}
+        />
       </Table.Td>
       <Table.Td>{item.challenge ?? 'Challenge'}</Table.Td>
       <Table.Td w="36vw" maw="100%" p="0">

@@ -1,6 +1,7 @@
 import {
   Avatar,
   Badge,
+  Box,
   Card,
   CardProps,
   Group,
@@ -72,22 +73,24 @@ export const TeamRank: FC<CardProps> = (props) => {
   return (
     <Card {...props} shadow="sm">
       <Stack gap="xs">
-        <Group gap="sm" wrap="nowrap">
+        <Group gap="sm" wrap="nowrap" miw={0}>
           <Avatar alt="avatar" size={50} radius="md" src={rank?.avatar}>
             {rank?.name?.slice(0, 1) ?? 'T'}
           </Avatar>
-          <Skeleton visible={!rank}>
-            <Stack gap={2} align="flex-start">
-              <Title order={3} lineClamp={1}>
-                {rank?.name ?? 'Team'}
-              </Title>
-              {division && (
-                <Badge size="xs" variant="outline">
-                  {division}
-                </Badge>
-              )}
-            </Stack>
-          </Skeleton>
+          <Box miw={0} style={{ flex: 1 }}>
+            <Skeleton visible={!rank}>
+              <Stack gap={2} align="flex-start" miw={0}>
+                <Title order={3} lineClamp={1} title={rank?.name ?? 'Team'} miw={0} maw="100%">
+                  {rank?.name ?? 'Team'}
+                </Title>
+                {division && (
+                  <Badge size="xs" variant="outline" maw="100%" title={division}>
+                    {division}
+                  </Badge>
+                )}
+              </Stack>
+            </Skeleton>
+          </Box>
         </Group>
         <Group grow ta="center">
           {item(t('game.label.score_table.rank_total'), rank?.rank || '-')}

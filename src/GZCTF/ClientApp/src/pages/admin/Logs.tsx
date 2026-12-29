@@ -18,6 +18,7 @@ import dayjs from 'dayjs'
 import { FC, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AdminPage } from '@Components/admin/AdminPage'
+import { ScrollingText } from '@Components/ScrollingText'
 import { handleAxiosError } from '@Utils/ApiHelper'
 import { useLanguage } from '@Utils/I18n'
 import { TaskStatusColorMap } from '@Utils/Shared'
@@ -128,19 +129,20 @@ const Logs: FC = () => {
           </Badge>
         </Table.Td>
         <Table.Td>
-          <Text ff="monospace" size="sm" fw={500} className={tableClasses.overflow}>
+          <Text ff="monospace" size="sm" fw={500} className={tableClasses.overflow} title={item.ip ?? ''}>
             {item.ip || ''}
           </Text>
         </Table.Td>
         <Table.Td>
-          <Text ff="monospace" size="sm" fw="bold" className={tableClasses.overflow}>
-            {item.name || ''}
-          </Text>
+          <ScrollingText
+            text={item.name || ''}
+            size="sm"
+            w="100%"
+            textProps={{ ff: 'monospace', fw: 'bold' }}
+          />
         </Table.Td>
         <Table.Td>
-          <Text size="sm" className={tableClasses.overflow}>
-            {item.msg || ''}
-          </Text>
+          <ScrollingText text={item.msg || ''} size="sm" w="100%" textProps={{ fw: 400 }} />
         </Table.Td>
         <Table.Td ff="monospace">
           {item.status && (

@@ -29,6 +29,7 @@ import { FC, useMemo, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { ActionIconWithConfirm } from '@Components/ActionIconWithConfirm'
 import { AdminPage } from '@Components/admin/AdminPage'
+import { ScrollingText } from '@Components/ScrollingText'
 import { useLanguage } from '@Utils/I18n'
 import { showErrorMsg } from '@Utils/Shared'
 import { useChallengeCategoryLabelMap, getProxyUrl } from '@Utils/Shared'
@@ -44,8 +45,8 @@ const SelectTeamItem: SelectProps['renderOption'] = ({ option }) => {
   const { name, id, ...others } = option as SelectTeamItemProps
 
   return (
-    <Group {...others} gap={0} wrap="nowrap">
-      <Text fw={500} size="sm" lineClamp={1} className={misc.wordBreakAll}>
+    <Group {...others} gap={0} wrap="nowrap" miw={0}>
+      <Text fw={500} size="sm" lineClamp={1} className={misc.wordBreakAll} title={name}>
         <Text span c="dimmed">
           {`#${id} `}
         </Text>
@@ -216,9 +217,12 @@ const Instances: FC = () => {
                   return (
                     <Table.Tr key={inst.containerGuid}>
                       <Table.Td>
-                        <Box w="100%" h="100%">
-                          <Input variant="unstyled" value={inst.team?.name ?? 'Team'} readOnly classNames={classes} />
-                        </Box>
+                        <ScrollingText
+                          text={inst.team?.name ?? 'Team'}
+                          size="sm"
+                          w="16rem"
+                          textProps={{ fw: 'bold' }}
+                        />
                       </Table.Td>
                       <Table.Td>
                         <Box w="100%" h="100%">

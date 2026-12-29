@@ -1,6 +1,7 @@
 import { ModalProps, Modal, Stack, Select, Button } from '@mantine/core'
 import { FC, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { SelectOptionText } from '@Components/SelectOptionText'
 import { useSyncOnChange } from '@Hooks/useSyncOnChange'
 import { Division, ParticipationEditModel } from '@Api'
 
@@ -49,6 +50,7 @@ export const ParticipationDivisionEditModal: FC<ParticipationDivisionEditModalPr
         <Select
           label={t('game.content.join.division.label')}
           data={options}
+          renderOption={({ option }) => <SelectOptionText label={option.label} />}
           clearable
           disabled={disabled}
           value={divisionId}

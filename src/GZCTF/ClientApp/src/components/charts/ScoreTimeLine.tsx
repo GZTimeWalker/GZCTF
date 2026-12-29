@@ -174,6 +174,7 @@ export const ScoreTimeLine: FC<TimeLineProps> = ({ divisionId }) => {
         backgroundColor: backgroundColor,
       },
       legend: {
+        type: 'scroll',
         orient: 'horizontal',
         top: 420,
         textStyle: {

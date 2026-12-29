@@ -187,7 +187,12 @@ export const AppNavbar: FC<AppControlProps> = ({ openColorModal }) => {
             <Menu.Dropdown>
               {loggedIn && (
                 <>
-                  <Menu.Label>{user?.userName}</Menu.Label>
+                  <Menu.Label
+                    title={user?.userName ?? ''}
+                    style={{ maxWidth: '16rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                  >
+                    {user?.userName}
+                  </Menu.Label>
                   <Menu.Item
                     component={Link}
                     to="/account/profile"

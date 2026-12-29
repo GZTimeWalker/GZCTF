@@ -10,7 +10,6 @@ import {
   Stack,
   Table,
   Text,
-  Title,
 } from '@mantine/core'
 import dayjs from 'dayjs'
 import { FC, useMemo } from 'react'
@@ -112,23 +111,24 @@ export const ScoreboardItemModal: FC<ScoreboardItemModalProps> = (props) => {
           </Avatar>
           <Stack gap={0} className={modalClasses.infoWrap}>
             <Group gap={4} wrap="nowrap" className={modalClasses.nameRow}>
-              <Title order={4} lineClamp={1} className={modalClasses.teamName} title={item?.name ?? 'Team'}>
-                {item?.name ?? 'Team'}
-              </Title>
+              <ScrollingText text={item?.name ?? 'Team'} size="lg" textProps={{ fw: 'bold' }} />
               {item?.divisionId && (
-                <Badge size="sm" variant="outline" className={modalClasses.divisionBadge}>
+                <Badge
+                  size="sm"
+                  variant="outline"
+                  className={modalClasses.divisionBadge}
+                  maw="40%"
+                  title={divisionMap.get(item.divisionId) ?? 'Unknown'}
+                >
                   {divisionMap.get(item.divisionId) ?? 'Unknown'}
                 </Badge>
               )}
             </Group>
-            <Text
+            <ScrollingText
+              text={item?.bio || t('team.placeholder.bio')}
               size="sm"
-              lineClamp={1}
-              className={modalClasses.bioText}
-              title={item?.bio || t('team.placeholder.bio')}
-            >
-              {item?.bio || t('team.placeholder.bio')}
-            </Text>
+              textProps={{ fw: 400 }}
+            />
           </Stack>
         </Group>
       }
@@ -202,7 +202,14 @@ export const ScoreboardItemModal: FC<ScoreboardItemModalProps> = (props) => {
                       const info = challengeIdMap.get(chal.id!)!
                       return (
                         <Table.Tr key={chal.id}>
-                          <Table.Td fw="bold">{chal.userName}</Table.Td>
+                          <Table.Td fw="bold">
+                            <ScrollingText
+                              text={chal.userName ?? ''}
+                              size="sm"
+                              w="10rem"
+                              textProps={{ fw: 'bold' }}
+                            />
+                          </Table.Td>
                           <Table.Td>
                             <ScrollingText text={info.title} miw="14rem" maw="20rem" />
                           </Table.Td>

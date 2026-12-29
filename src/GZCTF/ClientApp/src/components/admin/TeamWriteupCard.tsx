@@ -48,12 +48,12 @@ export const TeamWriteupCard: FC<TeamWriteupCardProps> = ({ writeup, selected, d
             {writeup.team?.name?.slice(0, 1)}
           </Avatar>
           <Stack gap={0} justify="space-between" maw="calc(100% - 3rem)">
-            <Group gap="xs">
-              <Text size="0.8rem" lineClamp={1} c="dimmed">
+            <Group gap="xs" wrap="nowrap">
+              <Text size="0.8rem" lineClamp={1} c="dimmed" style={{ flexShrink: 0 }}>
                 #{writeup.team?.id}
               </Text>
               {divisionName && (
-                <Badge size="xs" variant="light">
+                <Badge size="xs" variant="light" maw="calc(100% - 2rem)" miw={0} title={divisionName}>
                   {divisionName}
                 </Badge>
               )}

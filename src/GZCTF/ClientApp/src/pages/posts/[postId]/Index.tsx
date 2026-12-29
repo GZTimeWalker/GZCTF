@@ -63,7 +63,7 @@ const Post: FC = () => {
     <WithNavBar width="100%" isLoading={!post} minWidth={0} withFooter>
       <div ref={targetRef} className={classes.root}>
         <Stack gap={6} align="center" w="100%" p={`0 ${theme.spacing.xs}`} className={classes.container}>
-          <Title order={2} pb="1.5rem" fz={36} className={classes.title}>
+          <Title order={2} pb="1.5rem" fz={36} className={classes.title} style={{ overflowWrap: 'anywhere' }}>
             {post?.title}
           </Title>
           <Avatar alt="avatar" src={post?.authorAvatar} color={theme.primaryColor} radius="xl" size="lg">

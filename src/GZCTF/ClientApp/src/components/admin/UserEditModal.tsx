@@ -19,6 +19,7 @@ import { Icon } from '@mdi/react'
 import dayjs from 'dayjs'
 import { FC, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { MaxStdNumberLength, MaxUserDataLength, MaxUserNameLength } from '@Utils/Limits'
 import { showErrorMsg } from '@Utils/Shared'
 import { useSyncOnChange } from '@Hooks/useSyncOnChange'
 import { useUser } from '@Hooks/useUser'
@@ -79,6 +80,7 @@ export const UserEditModal: FC<UserEditModalProps> = (props) => {
               label={t('account.label.username')}
               type="text"
               w="100%"
+              maxLength={MaxUserNameLength}
               value={profile.userName ?? 'ctfer'}
               disabled={disabled}
               onChange={(event) => setProfile({ ...profile, userName: event.target.value })}
@@ -136,6 +138,7 @@ export const UserEditModal: FC<UserEditModalProps> = (props) => {
             label={t('account.label.student_id')}
             type="text"
             w="100%"
+            maxLength={MaxStdNumberLength}
             value={profile.stdNumber ?? ''}
             disabled={disabled}
             onChange={(event) => setProfile({ ...profile, stdNumber: event.target.value })}
@@ -144,6 +147,7 @@ export const UserEditModal: FC<UserEditModalProps> = (props) => {
             label={t('account.label.real_name')}
             type="text"
             w="100%"
+            maxLength={MaxUserDataLength}
             value={profile.realName ?? ''}
             disabled={disabled}
             onChange={(event) => setProfile({ ...profile, realName: event.target.value })}
@@ -157,6 +161,7 @@ export const UserEditModal: FC<UserEditModalProps> = (props) => {
           autosize
           minRows={2}
           maxRows={4}
+          maxLength={MaxUserDataLength}
           onChange={(event) => setProfile({ ...profile, bio: event.target.value })}
         />
 

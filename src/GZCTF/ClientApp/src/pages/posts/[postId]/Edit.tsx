@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router'
 import { WithNavBar } from '@Components/WithNavbar'
 import { WithRole } from '@Components/WithRole'
+import { MaxPostTitleLength } from '@Utils/Limits'
 import { showErrorMsg } from '@Utils/Shared'
 import { useIsMobile } from '@Utils/ThemeOverride'
 import { useSyncOnChange } from '@Hooks/useSyncOnChange'
@@ -152,6 +153,7 @@ const PostEdit: FC = () => {
     <>
       <TextInput
         label={t('post.label.title')}
+        maxLength={MaxPostTitleLength}
         value={post.title ?? ''}
         onChange={(e) => setPost({ ...post, title: e.currentTarget.value })}
       />

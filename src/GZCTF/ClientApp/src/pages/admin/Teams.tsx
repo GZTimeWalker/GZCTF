@@ -2,9 +2,9 @@ import {
   ActionIcon,
   Avatar,
   Badge,
+  Box,
   Code,
   Group,
-  Input,
   Paper,
   ScrollArea,
   Table,
@@ -26,10 +26,10 @@ import {
   mdiPencilOutline,
 } from '@mdi/js'
 import { Icon } from '@mdi/react'
-import cx from 'clsx'
 import React, { FC, useEffect, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { ActionIconWithConfirm } from '@Components/ActionIconWithConfirm'
+import { ScrollingText } from '@Components/ScrollingText'
 import { AdminPage } from '@Components/admin/AdminPage'
 import { TeamEditModal } from '@Components/admin/TeamEditModal'
 import { showErrorMsg } from '@Utils/Shared'
@@ -219,15 +219,15 @@ const Teams: FC = () => {
                             <Avatar alt="avatar" src={team.avatar} radius="xl">
                               {team.name?.slice(0, 1)}
                             </Avatar>
-                            <Input
-                              variant="unstyled"
-                              value={team.name ?? 'team'}
-                              readOnly
-                              classNames={{
-                                wrapper: misc.teamNameWrapper,
-                                input: cx(misc.w100, misc.fwBold, misc.noUserSelect),
-                              }}
-                            />
+                            <Box className={misc.teamNameWrapper} miw={0}>
+                              <ScrollingText
+                                text={team.name ?? 'team'}
+                                size="sm"
+                                // keep hover scrolling from changing the auto-layout table width
+                                style={{ contain: 'inline-size' }}
+                                textProps={{ fw: 'bold' }}
+                              />
+                            </Box>
                           </Group>
                           <Badge size="md" color={team.locked ? 'yellow' : 'gray'}>
                             {team.locked ? t('admin.content.teams.locked') : t('admin.content.teams.unlocked')}
@@ -266,9 +266,12 @@ const Teams: FC = () => {
                         </Tooltip.Group>
                       </Table.Td>
                       <Table.Td>
-                        <Text lineClamp={1} truncate size="sm">
-                          {team.bio ?? t('team.placeholder.bio')}
-                        </Text>
+                        <ScrollingText
+                          text={team.bio ?? t('team.placeholder.bio')}
+                          size="sm"
+                          w="20rem"
+                          textProps={{ fw: 400 }}
+                        />
                       </Table.Td>
                       <Table.Td align="right">
                         <Group wrap="nowrap" gap="sm" justify="right">

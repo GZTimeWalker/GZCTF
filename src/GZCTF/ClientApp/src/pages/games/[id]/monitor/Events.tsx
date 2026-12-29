@@ -35,6 +35,7 @@ import { FC, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 import { WithGameMonitor } from '@Components/WithGameMonitor'
+import { ScrollingText } from '@Components/ScrollingText'
 import { SwitchLabel } from '@Components/admin/SwitchLabel'
 import { handleAxiosError } from '@Utils/ApiHelper'
 import { useLanguage } from '@Utils/I18n'
@@ -117,11 +118,9 @@ interface IconBadgeProps {
 
 const IconBadge: FC<IconBadgeProps> = ({ path, content }) => {
   return (
-    <Group gap={3} wrap="nowrap">
+    <Group gap={3} wrap="nowrap" miw={0}>
       <Icon path={path} size={0.75} color="var(--mantine-color-dimmed)" />
-      <Text size="sm" fw={500} c="dimmed">
-        {content}
-      </Text>
+      <ScrollingText text={content ?? ''} size="sm" w="10rem" textProps={{ c: 'dimmed', fw: 500 }} />
     </Group>
   )
 }
@@ -271,7 +270,7 @@ const Events: FC = () => {
                     classNames={inputClasses}
                   />
                   <Group wrap="nowrap" justify="space-between">
-                    <Group gap="sm" wrap="nowrap">
+                    <Group gap="sm" wrap="nowrap" miw={0}>
                       <IconBadge path={mdiAccountOutline} content={event.user} />
                       <IconBadge path={mdiAccountGroupOutline} content={event.team} />
                     </Group>

@@ -32,14 +32,14 @@ export const TeamCard: FC<TeamCardProps> = (props) => {
         <Avatar alt="avatar" size="xl" radius="xl" src={team.avatar}>
           {team.name?.slice(0, 1) ?? 'T'}
         </Avatar>
-        <Stack gap={4} className={misc.flexGrow}>
+        <Stack gap={4} className={misc.flexGrow} miw={0}>
           <Group justify="space-between" align="center">
-            <Title order={2} lineClamp={1}>
+            <Title order={2} lineClamp={1} title={team.name ?? undefined} miw={0}>
               {team.name}
             </Title>
             {isCaptain && <Icon path={mdiCrown} size={1} className={teamCardClasses.captainIcon} />}
           </Group>
-          <Text size="sm" c="dimmed" lineClamp={1}>
+          <Text size="sm" c="dimmed" lineClamp={1} title={team.bio || undefined}>
             {team.bio || t('team.placeholder.bio')}
           </Text>
           <Group justify="space-between" align="center">

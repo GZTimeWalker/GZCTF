@@ -10,6 +10,7 @@ import { AccountView } from '@Components/AccountView'
 import { Captcha, useCaptchaRef } from '@Components/Captcha'
 import { StrengthPasswordInput } from '@Components/StrengthPasswordInput'
 import { encryptApiData } from '@Utils/Crypto'
+import { MaxUserNameLength } from '@Utils/Limits'
 import { tryGetClientError } from '@Utils/Shared'
 import { useConfig } from '@Hooks/useConfig'
 import { usePageTitle } from '@Hooks/usePageTitle'
@@ -152,6 +153,7 @@ const Register: FC = () => {
         type="text"
         placeholder="ctfer"
         w="100%"
+        maxLength={MaxUserNameLength}
         value={uname}
         disabled={disabled}
         onChange={(event) => setUname(event.currentTarget.value)}

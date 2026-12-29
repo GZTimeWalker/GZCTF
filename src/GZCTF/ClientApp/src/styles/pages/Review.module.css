@@ -13,6 +13,7 @@
   box-sizing: border-box;
   padding: 0 var(--mantine-spacing-xs);
   height: 1.5rem;
+  min-width: 0;
 }
 
 .input {

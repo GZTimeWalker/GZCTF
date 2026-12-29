@@ -32,6 +32,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { ActionIconWithConfirm } from '@Components/ActionIconWithConfirm'
 import { AdminPage } from '@Components/admin/AdminPage'
 import { UserEditModal, RoleColorMap } from '@Components/admin/UserEditModal'
+import { ScrollingText } from '@Components/ScrollingText'
 import { showErrorMsg } from '@Utils/Shared'
 import { useArrayResponse } from '@Hooks/useArrayResponse'
 import { useUser } from '@Hooks/useUser'
@@ -257,14 +258,17 @@ const Users: FC = () => {
                       />
                     </Table.Td>
                     <Table.Td>
-                      <Group wrap="nowrap" justify="space-between" gap="xs">
-                        <Group wrap="nowrap" justify="left">
+                      <Group wrap="nowrap" justify="space-between" gap="xs" miw={0}>
+                        <Group wrap="nowrap" justify="left" miw={0}>
                           <Avatar alt="avatar" src={user.avatar} radius="xl">
                             {user.userName?.slice(0, 1) ?? 'U'}
                           </Avatar>
-                          <Text ff="monospace" size="sm" fw="bold" lineClamp={1}>
-                            {user.userName}
-                          </Text>
+                          <ScrollingText
+                            text={user.userName ?? ''}
+                            size="sm"
+                            w="12rem"
+                            textProps={{ ff: 'monospace', fw: 'bold' }}
+                          />
                         </Group>
                         <Badge size="sm" color={RoleColorMap.get(user.role ?? Role.User)}>
                           {user.role}
@@ -272,18 +276,22 @@ const Users: FC = () => {
                       </Group>
                     </Table.Td>
                     <Table.Td>
-                      <Text size="sm" lineClamp={1}>
+                      <Text size="sm" truncate maw="14rem" title={user.email ?? undefined}>
                         {user.email}
                       </Text>
                     </Table.Td>
                     <Table.Td>
-                      <Text lineClamp={1} size="sm" ff="monospace">
+                      <Text truncate maw="8rem" size="sm" ff="monospace" title={user.ip ?? undefined}>
                         {user.ip}
                       </Text>
                     </Table.Td>
-                    <Table.Td>{user.realName ?? t('admin.placeholder.users.real_name')}</Table.Td>
                     <Table.Td>
-                      <Text size="sm" ff="monospace">
+                      <Text truncate maw="10rem" size="sm" title={user.realName || undefined}>
+                        {user.realName ?? t('admin.placeholder.users.real_name')}
+                      </Text>
+                    </Table.Td>
+                    <Table.Td>
+                      <Text truncate maw="8rem" size="sm" ff="monospace" title={user.stdNumber ?? undefined}>
                         {user.stdNumber ?? t('admin.placeholder.users.student_id')}
                       </Text>
                     </Table.Td>

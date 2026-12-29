@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 import { ScoreboardProps } from '@Components/ScoreboardTable'
 import { ScrollingText } from '@Components/ScrollingText'
+import { SelectOptionText } from '@Components/SelectOptionText'
 import { MobileScoreboardItemModal } from '@Components/mobile/ScoreboardItemModal'
 import { BloodBonus, useBonusLabels } from '@Utils/Shared'
 import { useGameScoreboard } from '@Hooks/useGame'
@@ -118,6 +119,7 @@ export const MobileScoreboardTable: FC<ScoreboardProps> = ({ divisionId, setDivi
           <Select
             defaultValue="all"
             data={[{ value: 'all', label: t('game.label.score_table.all_teams') }, ...divisionOptions]}
+            renderOption={({ option }) => <SelectOptionText label={option.label} />}
             value={selectValue}
             onChange={(div) => {
               if (!div || div === 'all') {

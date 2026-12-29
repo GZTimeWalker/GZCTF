@@ -15,6 +15,7 @@ import { mdiCheck, mdiCloseCircle } from '@mdi/js'
 import { Icon } from '@mdi/react'
 import { FC, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
+import { MaxTeamBioLength, MaxTeamNameLength } from '@Utils/Limits'
 import { showErrorMsg } from '@Utils/Shared'
 import api, { TeamUpdateModel } from '@Api'
 
@@ -72,6 +73,7 @@ export const TeamCreateModal: FC<TeamEditModalProps> = (props) => {
             type="text"
             placeholder="team"
             w="100%"
+            maxLength={MaxTeamNameLength}
             disabled={disabled}
             value={createTeam?.name ?? ''}
             onChange={(event) => setCreateTeam({ ...createTeam, name: event.currentTarget.value })}
@@ -84,6 +86,7 @@ export const TeamCreateModal: FC<TeamEditModalProps> = (props) => {
             autosize
             minRows={2}
             maxRows={4}
+            maxLength={MaxTeamBioLength}
             disabled={disabled}
             onChange={(event) => setCreateTeam({ ...createTeam, bio: event.currentTarget.value })}
           />

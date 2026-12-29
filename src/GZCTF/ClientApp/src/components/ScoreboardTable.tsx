@@ -26,6 +26,7 @@ import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 import { ScoreboardItemModal } from '@Components/ScoreboardItemModal'
 import { ScrollingText } from '@Components/ScrollingText'
+import { SelectOptionText } from '@Components/SelectOptionText'
 import { useLanguage } from '@Utils/I18n'
 import {
   BloodBonus,
@@ -183,7 +184,7 @@ const TableRow: FC<{
           <Stack gap={0} h="2.5rem" justify="center" w={Widths[2] - 45}>
             <ScrollingText size="sm" text={item.name || ''} onClick={onOpenDetail} />
             {!!divisionName && (
-              <Text size="xs" c="dimmed" ta="start" truncate className={classes.text}>
+              <Text size="xs" c="dimmed" ta="start" truncate className={classes.text} title={divisionName}>
                 {divisionName}
               </Text>
             )}
@@ -332,6 +333,7 @@ export const ScoreboardTable: FC<ScoreboardProps> = ({ divisionId, setDivisionId
             <Select
               defaultValue="all"
               data={[{ value: 'all', label: t('game.label.score_table.all_teams') }, ...divisionOptions]}
+              renderOption={({ option }) => <SelectOptionText label={option.label} />}
               value={selectValue}
               readOnly={!hasDivisionFilter}
               onChange={(div) => {

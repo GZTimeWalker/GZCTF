@@ -40,6 +40,7 @@ export const MemberContributionPie: FC<MemberContributionPieProps> = ({ data }) 
           backgroundColor: backgroundColor,
         },
         legend: {
+          type: 'scroll',
           orient: 'horizontal',
           left: 'center',
           top: 'bottom',

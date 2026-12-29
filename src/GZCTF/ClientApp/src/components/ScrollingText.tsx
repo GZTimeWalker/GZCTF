@@ -1,31 +1,39 @@
-import { Box, BoxProps, Text, type MantineSize } from '@mantine/core'
+import { Box, BoxProps, Text, type MantineSize, type TextProps } from '@mantine/core'
 import cx from 'clsx'
-import { FC, useRef, useState, useCallback } from 'react'
+import { FC, useRef, useState, useCallback, type MouseEventHandler } from 'react'
 import { useSyncOnChange } from '@Hooks/useSyncOnChange'
 import classes from '@Styles/ScrollingText.module.css'
 
 interface ScrollingTextProps extends BoxProps {
   text: string
   onClick?: () => void
+  onMouseEnter?: MouseEventHandler<HTMLDivElement>
   size?: MantineSize
   speedCharPerSec?: number
+  textProps?: TextProps
 }
 
-export const ScrollingText: FC<ScrollingTextProps> = ({ text, onClick, size, speedCharPerSec = 3.2, ...boxProps }) => {
+export const ScrollingText: FC<ScrollingTextProps> = ({
+  text,
+  onClick,
+  size,
+  speedCharPerSec = 3.2,
+  className,
+  textProps,
+  onMouseEnter,
+  ...boxProps
+}) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const textRef = useRef<HTMLDivElement>(null)
   const [overflow, setOverflow] = useState(false)
-  const [measured, setMeasured] = useState(false)
   const [duration, setDuration] = useState(4)
+  const { className: textClassName, ...restTextProps } = textProps ?? {}
 
   useSyncOnChange([text], () => {
-    setMeasured(false)
     setOverflow(false)
   })
 
   const handleMeasure = useCallback(() => {
-    if (measured) return
-
     const c = containerRef.current
     const t = textRef.current
     if (!c || !t) return
@@ -39,26 +47,30 @@ export const ScrollingText: FC<ScrollingTextProps> = ({ text, onClick, size, spe
       const duration = textWidth / (speedCharPerSec * fontSize)
       setDuration(Math.max(3, duration))
       setOverflow(true)
+    } else {
+      setOverflow(false)
     }
-    setMeasured(true)
-  }, [measured, speedCharPerSec])
+  }, [speedCharPerSec])
 
   return (
     <Box
       ref={containerRef}
-      className={classes.container}
+      className={cx(classes.container, className)}
       onClick={onClick}
-      onMouseEnter={handleMeasure}
+      onMouseEnter={(event) => {
+        handleMeasure()
+        onMouseEnter?.(event)
+      }}
       data-scroll={overflow || undefined}
       __vars={{ '--scroll-time': `${duration}s` }}
       {...boxProps}
     >
       <div className={classes.textWrapper}>
-        <Text ref={textRef} className={classes.text} title={text} fz={size}>
+        <Text ref={textRef} className={cx(classes.text, textClassName)} {...restTextProps} title={text} fz={size}>
           {text}
         </Text>
         {overflow && (
-          <Text className={cx(classes.text, classes.clone)} fz={size} aria-hidden>
+          <Text className={cx(classes.text, classes.clone, textClassName)} {...restTextProps} fz={size} aria-hidden>
             {text}
           </Text>
         )}

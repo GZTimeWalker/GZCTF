@@ -25,6 +25,7 @@ import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 import { WithGameMonitor } from '@Components/WithGameMonitor'
 import { RequireRole } from '@Components/WithRole'
+import { ScrollingText } from '@Components/ScrollingText'
 import { ParticipationStatusControl } from '@Components/admin/ParticipationStatusControl'
 import { SwitchLabel } from '@Components/admin/SwitchLabel'
 import { useLanguage } from '@Utils/I18n'
@@ -153,22 +154,23 @@ const CheatSubmissionInfo: FC<CheatSubmissionInfoProps> = (props) => {
 
   return (
     <Group justify="space-between" w="100%" gap={0}>
-      <Group justify="space-between" w="60%" pr="2rem">
-        <Group justify="left">
+      <Group justify="space-between" w="60%" pr="2rem" miw={0}>
+        <Group justify="left" miw={0} style={{ flex: 1 }}>
           <Icon path={type.iconPath} size={1} color={theme.colors[type.color][6]} />
           <Badge size="sm" color="indigo">
             {dayjs(submissionInfo.time).locale(locale).format('SL HH:mm:ss')}
           </Badge>
-          <Text lineClamp={1} fw="bold">
-            {submissionInfo.relatedTeam}
-          </Text>
+          <ScrollingText
+            text={submissionInfo.relatedTeam ?? ''}
+            size="md"
+            w="12rem"
+            textProps={{ fw: 'bold' }}
+          />
         </Group>
-        <Text size="sm" lineClamp={1} fw="bold">
-          {submissionInfo.user}
-        </Text>
+        <ScrollingText text={submissionInfo.user ?? ''} size="sm" w="8rem" textProps={{ fw: 'bold' }} />
       </Group>
       <Stack gap={0} w="40%">
-        <Text fw="bold" size="xs" lineClamp={1}>
+        <Text fw="bold" size="xs" lineClamp={1} title={submissionInfo.challenge ?? undefined}>
           {submissionInfo.challenge}
         </Text>
         <Input variant="unstyled" value={submissionInfo.answer} readOnly size="xs" classNames={classes} />
@@ -196,18 +198,24 @@ const CheatInfoItem: FC<CheatInfoItemProps> = (props) => {
     <Accordion.Item value={cheatTeamInfo.participateId!.toString()}>
       <Box display="flex" className={misc.alignCenter}>
         <Accordion.Control>
-          <Group justify="space-between">
-            <Group justify="left">
+          <Group justify="space-between" wrap="nowrap">
+            <Group justify="left" miw={0} style={{ flex: 1 }}>
               <Avatar alt="avatar" src={cheatTeamInfo.avatar}>
                 {!cheatTeamInfo.name ? 'T' : cheatTeamInfo.name.slice(0, 1)}
               </Avatar>
-              <Stack gap={0}>
-                <Group gap={4}>
-                  <Title order={4} lineClamp={1} fw="bold">
-                    {!cheatTeamInfo.name ? t('admin.placeholder.games.participation.team') : cheatTeamInfo.name}
-                  </Title>
+              <Stack gap={0} miw={0} style={{ flex: 1 }}>
+                <Group gap={4} wrap="nowrap" miw={0}>
+                  <ScrollingText
+                    text={
+                      !cheatTeamInfo.name
+                        ? t('admin.placeholder.games.participation.team')
+                        : cheatTeamInfo.name
+                    }
+                    size="lg"
+                    textProps={{ fw: 'bold' }}
+                  />
                   {cheatTeamInfo?.division && (
-                    <Badge size="sm" variant="outline">
+                    <Badge size="sm" variant="outline" maw="40%" title={cheatTeamInfo.division}>
                       {cheatTeamInfo.division}
                     </Badge>
                   )}
@@ -312,9 +320,12 @@ const CheatInfoTableView: FC<CheatInfoTableViewProps> = (props) => {
           </Badge>
         </Table.Td>
         <Table.Td>
-          <Text size="sm" fw="bold">
-            {item.ownedTeam?.team?.name ?? 'Team'}
-          </Text>
+          <ScrollingText
+            text={item.ownedTeam?.team?.name ?? 'Team'}
+            size="sm"
+            w="12rem"
+            textProps={{ fw: 'bold' }}
+          />
         </Table.Td>
         <Table.Td>
           <Badge size="sm" color="orange">
@@ -322,14 +333,20 @@ const CheatInfoTableView: FC<CheatInfoTableViewProps> = (props) => {
           </Badge>
         </Table.Td>
         <Table.Td>
-          <Text size="sm" fw="bold">
-            {item.submitTeam?.team?.name ?? 'Team'}
-          </Text>
+          <ScrollingText
+            text={item.submitTeam?.team?.name ?? 'Team'}
+            size="sm"
+            w="12rem"
+            textProps={{ fw: 'bold' }}
+          />
         </Table.Td>
         <Table.Td>
-          <Text ff="monospace" size="sm" fw="bold">
-            {item.submission?.user ?? 'User'}
-          </Text>
+          <ScrollingText
+            text={item.submission?.user ?? 'User'}
+            size="sm"
+            w="10rem"
+            textProps={{ ff: 'monospace', fw: 'bold' }}
+          />
         </Table.Td>
         <Table.Td>{item.submission?.challenge ?? 'Challenge'}</Table.Td>
         <Table.Td p="0" w="24vw">

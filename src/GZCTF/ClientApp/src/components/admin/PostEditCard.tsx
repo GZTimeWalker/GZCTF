@@ -18,9 +18,11 @@ export const PostEditCard: FC<PostEditCardProps> = ({ post, onDelete, onEdit, on
     <Card {...props} shadow="sm" p="lg">
       <Stack>
         <Group justify="space-between">
-          <Group justify="left">
+          <Group justify="left" miw={0}>
             {post.isPinned && <Icon color={theme.colors.orange[4]} path={mdiPinOutline} size={1} />}
-            <Title order={3}>{post.title}</Title>
+            <Title order={3} lineClamp={2} title={post.title} miw={0}>
+              {post.title}
+            </Title>
           </Group>
           <Group justify="right">
             <ActionIcon onClick={onPin}>

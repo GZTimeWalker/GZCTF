@@ -38,6 +38,8 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router'
 import { ParticipationDivisionEditModal } from '@Components/admin/ParticipationDivisionEditModal'
 import { ParticipationStatusControl } from '@Components/admin/ParticipationStatusControl'
+import { ScrollingText } from '@Components/ScrollingText'
+import { SelectOptionText } from '@Components/SelectOptionText'
 import { WithGameEditTab } from '@Components/admin/WithGameEditTab'
 import { showErrorMsg } from '@Utils/Shared'
 import { useParticipationStatusMap } from '@Utils/Shared'
@@ -73,9 +75,12 @@ const MemberItem: FC<MemberItemProps> = (props) => {
         <Grid className={reviewClasses.root}>
           <Grid.Col span={3} className={reviewClasses.col}>
             <Icon path={mdiIdentifier} {...iconProps} />
-            <Text fw="bold" lineClamp={1}>
-              {user.userName}
-            </Text>
+            <ScrollingText
+              text={user.userName ?? ''}
+              size="md"
+              style={{ contain: 'inline-size' }}
+              textProps={{ fw: 'bold' }}
+            />
           </Grid.Col>
           <Grid.Col span={3} className={reviewClasses.col}>
             <Icon path={mdiBadgeAccountHorizontalOutline} {...iconProps} />
@@ -88,7 +93,9 @@ const MemberItem: FC<MemberItemProps> = (props) => {
           </Grid.Col>
           <Grid.Col span={6} className={reviewClasses.col}>
             <Icon path={mdiEmailOutline} {...iconProps} />
-            <Text>{user.email || t('admin.placeholder.empty')}</Text>
+            <Text truncate title={user.email || undefined}>
+              {user.email || t('admin.placeholder.empty')}
+            </Text>
           </Grid.Col>
           <Grid.Col span={6} className={reviewClasses.col}>
             <Icon path={mdiAccountOutline} {...iconProps} />
@@ -101,7 +108,9 @@ const MemberItem: FC<MemberItemProps> = (props) => {
           </Grid.Col>
           <Grid.Col span={6} className={reviewClasses.col}>
             <Icon path={mdiPhoneOutline} {...iconProps} />
-            <Text>{user.phone || t('admin.placeholder.empty')}</Text>
+            <Text truncate title={user.phone || undefined}>
+              {user.phone || t('admin.placeholder.empty')}
+            </Text>
           </Grid.Col>
         </Grid>
       </Group>
@@ -144,26 +153,41 @@ const ParticipationItem: FC<ParticipationItemProps> = (props) => {
       <Box className={misc.alignCenter} display="flex">
         <Accordion.Control>
           <Group justify="space-between" wrap="nowrap">
-            <Group wrap="nowrap" miw={0}>
+            <Group wrap="nowrap" miw={0} style={{ flex: 1 }}>
               <Avatar alt="avatar" src={participation.team?.avatar}>
                 {!participation.team?.name ? 'T' : participation.team.name.slice(0, 1)}
               </Avatar>
-              <Box>
-                <Text fw={500}>
-                  {!participation.team?.name
-                    ? t('admin.placeholder.games.participation.team')
-                    : participation.team.name}
-                </Text>
-                <Text lineClamp={1} size="sm" c="dimmed">
-                  {!participation.team?.bio ? t('admin.placeholder.games.participation.bio') : participation.team.bio}
-                </Text>
+              <Box miw={0} style={{ flex: 1 }}>
+                <ScrollingText
+                  text={
+                    !participation.team?.name
+                      ? t('admin.placeholder.games.participation.team')
+                      : participation.team.name
+                  }
+                  size="md"
+                  textProps={{ fw: 500 }}
+                />
+                <ScrollingText
+                  text={
+                    !participation.team?.bio
+                      ? t('admin.placeholder.games.participation.bio')
+                      : participation.team.bio
+                  }
+                  size="sm"
+                  textProps={{ c: 'dimmed', fw: 400 }}
+                />
               </Box>
             </Group>
             <Group wrap="nowrap" justify="space-between" w="35%" miw="370px">
               <Box w="10em">
                 {hasDivisions && participation.status !== ParticipationStatus.Rejected && (
                   <Group gap={0} wrap="nowrap">
-                    <Text fz="sm" fw="bold" truncate>
+                    <Text
+                      fz="sm"
+                      fw="bold"
+                      truncate
+                      title={divisionName ?? t('admin.content.games.review.participation.no_division')}
+                    >
                       {divisionName ?? t('admin.content.games.review.participation.no_division')}
                     </Text>
                     <ActionIcon size="sm" onClick={onEditDiv} disabled={disabled}>
@@ -358,6 +382,7 @@ const GameTeamReview: FC = () => {
                 placeholder={t('admin.content.show_all')}
                 clearable
                 data={divisionSelectOptions}
+                renderOption={({ option }) => <SelectOptionText label={option.label} />}
                 value={selectedDivisionId}
                 onChange={(value) => {
                   setSelectedDivisionId(value)

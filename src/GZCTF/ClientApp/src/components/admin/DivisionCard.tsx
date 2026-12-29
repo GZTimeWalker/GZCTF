@@ -50,10 +50,10 @@ export const DivisionCard: FC<DivisionCardProps> = ({
   return (
     <Card withBorder shadow="sm" padding="md" {...cardProps}>
       <Stack gap="xs">
-        <Group justify="space-between" align="flex-start">
-          <Group gap="sm">
-            <Icon path={mdiTagOutline} size={0.8} />
-            <Title order={4} lineClamp={1}>
+        <Group justify="space-between" align="flex-start" wrap="nowrap">
+          <Group gap="sm" miw={0} wrap="nowrap">
+            <Icon path={mdiTagOutline} size={0.8} style={{ flexShrink: 0 }} />
+            <Title order={4} lineClamp={1} title={division.name} miw={0}>
               {division.name}
             </Title>
           </Group>

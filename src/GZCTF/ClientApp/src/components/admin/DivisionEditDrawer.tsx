@@ -19,6 +19,7 @@ import { FC, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ScrollingText } from '@Components/ScrollingText'
 import { PermissionDot, PermissionSelector } from '@Components/admin/PermissionSelector'
+import { MaxDivisionNameLength } from '@Utils/Limits'
 import { PERMISSION_DEFINITIONS, permissionMaskToArray } from '@Utils/Permission'
 import { randomInviteCode, showErrorMsg } from '@Utils/Shared'
 import { useSyncOnChange } from '@Hooks/useSyncOnChange'
@@ -241,6 +242,7 @@ export const DivisionEditDrawer: FC<DivisionEditDrawerProps> = ({
             description={t('admin.content.games.divisions.form.name.description')}
             placeholder={t('admin.placeholder.games.divisions')}
             withAsterisk
+            maxLength={MaxDivisionNameLength}
             disabled={loading}
             value={name}
             onChange={(event) => setName(event.currentTarget.value)}

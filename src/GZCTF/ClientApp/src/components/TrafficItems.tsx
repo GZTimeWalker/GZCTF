@@ -58,7 +58,7 @@ export const TeamItem: SelectableItemComponent<TeamTrafficModel> = (itemProps) =
           <Stack gap={0} align="flex-start" miw={0} flex={1}>
             <ScrollingText text={item.name ?? ''} w="100%" />
             {item.division && (
-              <Badge size="xs" variant="outline">
+              <Badge size="xs" variant="outline" maw="100%" title={item.division}>
                 {item.division}
               </Badge>
             )}

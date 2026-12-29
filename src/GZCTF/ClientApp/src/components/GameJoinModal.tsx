@@ -10,6 +10,7 @@ import { useGame } from '@Hooks/useGame'
 import { useSyncOnChange } from '@Hooks/useSyncOnChange'
 import { useTeams } from '@Hooks/useUser'
 import api, { GameJoinModel, DetailedGameInfoModel } from '@Api'
+import { SelectOptionText } from '@Components/SelectOptionText'
 
 const defaultTeam = (teams?: { id?: number | null }[]) => (teams && teams.length >= 1 ? teams[0].id!.toString() : null)
 
@@ -151,6 +152,7 @@ export const GameJoinModal: FC<GameJoinModalProps> = (props) => {
           label={t('game.content.join.team.label')}
           description={t('game.content.join.team.description')}
           data={teamsData}
+          renderOption={({ option }) => <SelectOptionText label={option.label} />}
           disabled={disabled}
           value={team}
           onChange={(e) => e && setTeam(e)}
@@ -162,6 +164,7 @@ export const GameJoinModal: FC<GameJoinModalProps> = (props) => {
             description={t('game.content.join.division.description')}
             readOnly={!canSelectDivision}
             data={divisionOptions}
+            renderOption={({ option }) => <SelectOptionText label={option.label} />}
             disabled={disabled}
             value={divisionId}
             onChange={(e) => setDivisionId(e ?? '')}
@@ -180,6 +183,7 @@ export const GameJoinModal: FC<GameJoinModalProps> = (props) => {
                 value: joinedDivision.id!.toString(),
               },
             ]}
+            renderOption={({ option }) => <SelectOptionText label={option.label} />}
             value={joinedDivision.id!.toString()}
           />
         )}
