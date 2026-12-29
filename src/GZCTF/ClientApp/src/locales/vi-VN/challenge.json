@@ -94,7 +94,7 @@
         "no_container": "Container thử nghiệm không hoạt động"
       }
     },
-    "solved": "{{solved}} SOLVES",
+    "solved": "<1>{{solved}}</1> LƯỢT GIẢI",
     "wrong_flag_hints": [
       "Có chí thì có flag.",
       "Tồn tại hay không tồn tại, đó không phải là flag.",
