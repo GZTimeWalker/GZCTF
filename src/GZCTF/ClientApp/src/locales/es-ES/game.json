@@ -18,7 +18,7 @@
     "submit_writeup": "Enviar Writeup",
     "writeup": {
       "upload": "Enviar Writeup",
-      "uploading": "Cargando..."
+      "uploading": "Subiendo..."
     }
   },
   "content": {
@@ -27,10 +27,12 @@
       "title": "¡Todos los desafíos fueron resueltos!"
     },
     "duration": "{{hours}} hora(s)",
-    "end_at": "Finaliza a las",
+    "end_at": "Finaliza el",
     "end_time": "Hora de finalización",
+    "game_coming": "Próximamente",
     "game_ended": "Finalizado",
     "game_lasts_long": "El juego durará mucho tiempo",
+    "game_ongoing": "En curso",
     "hide_container_events": {
       "description": "Ocultar eventos de creación/destrucción de contenedores",
       "label": "Ocultar eventos de contenedores"
@@ -82,7 +84,7 @@
     },
     "scoreboard_note": "Nota: en caso de empate, se clasifica por tiempo de envío.",
     "scoreboard_tip": "Consejo: ¡Desplázate por la lista de desafíos con las flechas izquierda y derecha!",
-    "start_at": "Comienza en",
+    "start_at": "Comienza el",
     "start_time": "Hora de inicio",
     "team_view": {
       "description": "Mostrar información de trampas por equipos",
@@ -95,13 +97,13 @@
       "deleted_all_confirm": "¿Eliminar todo el tráfico listado?"
     },
     "writeup": {
-      "current": "Presentación Actual",
+      "current": "Informe actual",
       "deadline_exceeded": "El plazo de entrega ha pasado",
       "instructions": {
         "additional": "Notas Adicionales",
-        "deadline": "Por favor, envíe el informe antes de <1>{{datetime}}</1>, las entregas tardías o las no presentaciones se considerarán como renuncia a los resultados de este juego.",
+        "deadline": "Por favor, envíe el informe antes de <1>{{datetime}}</1>; las entregas tardías o la falta de envío se considerarán como renuncia a los resultados de este juego.",
         "file_format": "Por favor, organice el informe de todos los desafíos resueltos en <1>un documento PDF estándar de menos de 20MB</1>.",
-        "title": "Instrucciones de Presentación"
+        "title": "Instrucciones para el informe"
       },
       "submitted": "Enviado con éxito",
       "title": "Gestión de Writeup",
@@ -117,7 +119,7 @@
       "submitted": "Enviado con éxito",
       "wrong": "Bandera incorrecta"
     },
-    "cheat_detected": "Cheat detectado en el desafío {{chal}}, el equipo {{team}} utilizó la bandera de {{steam}}.",
+    "cheat_detected": "Se detectó una trampa en el desafío {{chal}}: el equipo {{team}} utilizó la bandera de {{steam}}.",
     "container": {
       "destroy": "Instancia de desafío destruida para {{chal}}#{{id}}",
       "start": "Instancia de desafío creada para {{chal}}#{{id}}"
@@ -126,7 +128,7 @@
   },
   "label": {
     "cheat_info": {
-      "owned_team": "Equipo Source",
+      "owned_team": "Equipo de origen",
       "submit_team": "Equipo de envío",
       "submit_user": "Usuario de envío"
     },
@@ -144,14 +146,14 @@
       "rank_total": "General",
       "score": "Puntaje",
       "score_total": "Puntaje",
-      "solved_count": "Hecho",
+      "solved_count": "Resueltos",
       "team": "Equipo",
       "type": "Tipo"
     },
     "traffic": "Tráfico"
   },
   "notice": {
-    "blood": "Felicitaciones a {{team}} por el {{blood}} en {{chal}}.",
+    "blood": "Felicitaciones a {{team}} por conseguir la {{blood}} en {{chal}}.",
     "new_challenge": "Nuevo desafío [{{title}}] ha sido lanzado.",
     "new_hint": "Las pistas para [{{title}}] han sido actualizadas."
   },
@@ -174,7 +176,7 @@
     "not_joined": "Aún no te has unido al juego",
     "not_started": "El juego aún no ha comenzado",
     "select_chal_and_part": "Por favor seleccione primero desafíos y equipos",
-    "suspended": "Has sido prohibido",
+    "suspended": "Tu cuenta ha sido suspendida",
     "traffic": {
       "deleted": "El(los) archivo(s) de tráfico ha(n) sido eliminado(s)"
     },
@@ -187,7 +189,7 @@
       "accepted": "Aprobado",
       "pending": "Revisión pendiente",
       "rejected": "Vuelve a registrarte",
-      "suspended": "Prohibido",
+      "suspended": "Suspendido",
       "unsubmitted": "Unirse al juego"
     },
     "alert": {
