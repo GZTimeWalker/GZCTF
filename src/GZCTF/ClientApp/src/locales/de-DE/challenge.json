@@ -1,8 +1,8 @@
 {
   "bonus": {
-    "first_blood": "Erstes Blut",
-    "second_blood": "Zweites Blut",
-    "third_blood": "Drittes Blut"
+    "first_blood": "First Blood",
+    "second_blood": "Second Blood",
+    "third_blood": "Third Blood"
   },
   "button": {
     "download": {
@@ -17,7 +17,7 @@
         "proxied": "Wechseln zu lokaler Proxy-Eingabe"
       }
     },
-    "submit_flag": "Flag einreichen"
+    "submit_flag": "Flagge einreichen"
   },
   "category": {
     "ai": "KI-Sicherheit",
@@ -35,7 +35,7 @@
     "web": "Web-Sicherheit"
   },
   "content": {
-    "already_solved": "Diese Herausforderung wurde gelöst",
+    "already_solved": "Diese Challenge wurde gelöst",
     "attempts": {
       "count": "Du hast bereits {{count}} Mal versucht!",
       "exhausted": "Ups, alle Versuche aufgebraucht!",
@@ -131,12 +131,12 @@
       "accepted": {
         "ended": "Das Spiel ist zu Ende, Einsendungen werden nicht gewertet",
         "message": "Die Bestenliste wird später aktualisiert.",
-        "title": "Flag korrekt"
+        "title": "Flagge korrekt"
       },
       "empty": "Die Flagge darf nicht leer sein",
       "submitted": {
         "message": "Bitte warten Sie auf die Flaggenprüfung...",
-        "title": "Flag eingereicht"
+        "title": "Flagge eingereicht"
       },
       "unknown": {
         "message": "Bitte kontaktieren Sie den Administrator, um die Einreichung zu bestätigen: {{id}}",
