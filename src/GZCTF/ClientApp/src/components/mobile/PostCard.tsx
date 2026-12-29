@@ -8,6 +8,7 @@ import { Link, useNavigate } from 'react-router'
 import { Markdown } from '@Components/MarkdownRenderer'
 import { PostCardProps } from '@Components/PostCard'
 import { RequireRole } from '@Components/WithRole'
+import { useLanguage } from '@Utils/I18n'
 import { useUserRole } from '@Hooks/useUser'
 import { Role } from '@Api'
 
@@ -16,6 +17,7 @@ export const MobilePostCard: FC<PostCardProps> = ({ post, onTogglePinned }) => {
   const [disabled, setDisabled] = useState(false)
 
   const { t } = useTranslation()
+  const { locale } = useLanguage()
   const navigate = useNavigate()
   const theme = useMantineTheme()
 
@@ -61,7 +63,7 @@ export const MobilePostCard: FC<PostCardProps> = ({ post, onTogglePinned }) => {
           <Text fw={500} size="sm">
             {t('post.content.metadata', {
               author: post.authorName ?? 'Anonym',
-              date: dayjs(post.time).format('lll'),
+              date: dayjs(post.time).locale(locale).format('lll'),
             })}
           </Text>
         </Group>

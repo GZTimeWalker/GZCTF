@@ -19,12 +19,13 @@ import { Link } from 'react-router'
 import { Markdown } from '@Components/MarkdownRenderer'
 import { RequireRole } from '@Components/WithRole'
 import { useLanguage } from '@Utils/I18n'
+import type { TogglePinnedPostHandler } from '@Hooks/usePost'
 import { useUserRole } from '@Hooks/useUser'
 import { PostInfoModel, Role } from '@Api'
 
 export interface PostCardProps {
   post: PostInfoModel
-  onTogglePinned?: (post: PostInfoModel, setDisabled: (value: boolean) => void) => void
+  onTogglePinned?: TogglePinnedPostHandler
 }
 
 export const PostCard: FC<PostCardProps> = ({ post, onTogglePinned }) => {

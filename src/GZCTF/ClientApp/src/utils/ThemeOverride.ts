@@ -279,7 +279,11 @@ export const useCustomTheme = () => {
 
 export const useIsMobile = (limit?: number) => {
   const theme = useMantineTheme()
-  const isMobile = useMediaQuery(`(max-width: ${limit ? `${limit}px` : theme.breakpoints.sm})`)
+  // Client-only app: resolve the initial value synchronously so platform views
+  // render at the correct breakpoint on first paint and lazy chunks load once.
+  const isMobile = useMediaQuery(`(max-width: ${limit ? `${limit}px` : theme.breakpoints.sm})`, undefined, {
+    getInitialValueInEffect: false,
+  })
   return isMobile
 }
 
