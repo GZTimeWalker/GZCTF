@@ -7,6 +7,8 @@ namespace GZCTF.Extensions;
 
 public static class UserMetadataExtension
 {
+    private const long MillisecondsPerDay = 86_400_000L;
+
     extension(UserMetadataFieldType type)
     {
         public UserMetadataFieldValueType GetFieldValueType() =>
@@ -30,14 +32,11 @@ public static class UserMetadataExtension
     extension(UserMetadataField field)
     {
         public bool Validate(JsonDocument? value, IStringLocalizer<Program> localizer,
-            // Only set error when validation fails, so MaybeNullWhen(true)
             [MaybeNullWhen(true)] out string error) =>
             ValidateValue(field, value, localizer, enforceRequired: true, out error);
 
         /// <summary>
-        /// Validate a candidate default value. Unlike <see cref="Validate"/>, an
-        /// empty value is always accepted regardless of the required flag, since
-        /// a field may be required without providing a default.
+        /// Validate a default value; empty values are valid even for required fields.
         /// </summary>
         public bool ValidateDefaultValue(JsonDocument? value, IStringLocalizer<Program> localizer,
             [MaybeNullWhen(true)] out string error) =>
@@ -46,13 +45,11 @@ public static class UserMetadataExtension
 
     private static bool ValidateValue(UserMetadataField field, JsonDocument? value,
         IStringLocalizer<Program> localizer, bool enforceRequired,
-        // Only set error when validation fails, so MaybeNullWhen(true)
         [MaybeNullWhen(true)] out string error)
     {
         error = null;
         var required = enforceRequired && field.Required;
 
-        // Handle null/undefined
         if (value is null or { RootElement.ValueKind: JsonValueKind.Null or JsonValueKind.Undefined })
         {
             if (!required)
@@ -64,7 +61,6 @@ public static class UserMetadataExtension
 
         var root = value.RootElement;
 
-        // Type validation
         switch (field.Type)
         {
             case UserMetadataFieldType.Text:
@@ -192,10 +188,20 @@ public static class UserMetadataExtension
                 break;
 
             case UserMetadataFieldType.DateTime:
-            case UserMetadataFieldType.Date:
                 if (root.ValueKind != JsonValueKind.Number || !root.TryGetInt64(out long _))
                 {
                     error = localizer[nameof(Resources.Program.Model_ValueMustBeDateTime)];
+                    return false;
+                }
+
+                break;
+
+            case UserMetadataFieldType.Date:
+                // Date-only values must be UTC midnight timestamps.
+                if (root.ValueKind != JsonValueKind.Number || !root.TryGetInt64(out long dateValue) ||
+                    dateValue % MillisecondsPerDay != 0)
+                {
+                    error = localizer[nameof(Resources.Program.Model_ValueMustBeDate)];
                     return false;
                 }
 
@@ -227,11 +233,9 @@ public static class UserMetadataExtension
 
             foreach ((var key, JsonDocument? value) in metadata)
             {
-                // Skip fields that are locked or not defined
                 if (!fieldDefs.TryGetValue(key, out var field) || field.Locked)
                     continue;
 
-                // Validate field value
                 if (!field.Validate(value, localizer, out var error))
                 {
                     errorResponse = localizer[nameof(Resources.Program.Model_FieldValidationFailed),
@@ -246,16 +250,13 @@ public static class UserMetadataExtension
             {
                 foreach ((var key, JsonDocument? value) in user.Metadata)
                 {
-                    // Preserve locked fields
                     if (fieldDefs.TryGetValue(key, out var field) && field.Locked)
                         newMetadata[key] = value;
                 }
             }
 
-            // The user update replaces the whole metadata store, so every
-            // required field that the user is allowed to edit must be present
-            // in the final result. Locked fields keep their previous values and
-            // are validated by the privileged flows that may change them.
+            // The store is replaced, so every editable required field must be present
+            // in the final result; locked fields are left to privileged flows.
             foreach ((var key, var field) in fieldDefs)
             {
                 if (!field.Required || field.Locked)
@@ -292,11 +293,9 @@ public static class UserMetadataExtension
 
             foreach ((var key, JsonDocument? value) in metadata)
             {
-                // Skip fields that are locked or not defined
                 if (!fieldDefs.TryGetValue(key, out var field))
                     continue;
 
-                // Validate field value
                 if (!field.Validate(value, localizer, out var error))
                 {
                     errorResponse = localizer[nameof(Resources.Program.Model_FieldValidationFailed),
@@ -311,7 +310,6 @@ public static class UserMetadataExtension
             {
                 foreach ((var key, JsonDocument? value) in user.Metadata)
                 {
-                    // Preserve old fields that are not being updated
                     if (!newMetadata.ContainsKey(key) && fieldDefs.ContainsKey(key))
                         newMetadata[key] = value;
                 }

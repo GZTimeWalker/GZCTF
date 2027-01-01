@@ -283,6 +283,74 @@ public class UserMetadataFieldValidationTests
         Assert.Null(validError);
     }
 
+    [Fact]
+    public void Validate_DateField_UtcMidnight_ReturnsTrue()
+    {
+        var field = new UserMetadataField { Key = "test", Type = UserMetadataFieldType.Date };
+        using var value = JsonSerializer.SerializeToDocument(1704067200000L);
+
+        Assert.True(field.Validate(value, _localizer, out var error));
+        Assert.Null(error);
+    }
+
+    [Fact]
+    public void Validate_DateField_NonMidnight_ReturnsFalse()
+    {
+        var field = new UserMetadataField { Key = "test", Type = UserMetadataFieldType.Date };
+        using var value = JsonSerializer.SerializeToDocument(1767283200000L);
+
+        Assert.False(field.Validate(value, _localizer, out var error));
+        Assert.Equal("Value must be a date at UTC midnight", error);
+    }
+
+    [Fact]
+    public void Validate_DateField_NonIntegerNumber_ReturnsFalse()
+    {
+        var field = new UserMetadataField { Key = "test", Type = UserMetadataFieldType.Date };
+        using var value = JsonDocument.Parse("1.5");
+
+        Assert.False(field.Validate(value, _localizer, out var error));
+        Assert.Equal("Value must be a date at UTC midnight", error);
+    }
+
+    [Fact]
+    public void Validate_DateTimeField_AcceptsArbitraryTimestamp()
+    {
+        var field = new UserMetadataField { Key = "test", Type = UserMetadataFieldType.DateTime };
+        using var value = JsonSerializer.SerializeToDocument(1767283200000L);
+
+        Assert.True(field.Validate(value, _localizer, out var error));
+        Assert.Null(error);
+    }
+
+    [Fact]
+    public void ValidateDefaultValue_DateField_RequiresUtcMidnight()
+    {
+        var dateField = new UserMetadataField
+        {
+            Key = "test",
+            Type = UserMetadataFieldType.Date,
+            Required = true
+        };
+        var dateTimeField = new UserMetadataField
+        {
+            Key = "test",
+            Type = UserMetadataFieldType.DateTime,
+            Required = true
+        };
+        using var midnight = JsonSerializer.SerializeToDocument(1704067200000L);
+        using var nonMidnight = JsonSerializer.SerializeToDocument(1767283200000L);
+
+        Assert.True(dateField.ValidateDefaultValue(null, _localizer, out var nullError));
+        Assert.Null(nullError);
+        Assert.True(dateField.ValidateDefaultValue(midnight, _localizer, out var midnightError));
+        Assert.Null(midnightError);
+        Assert.False(dateField.ValidateDefaultValue(nonMidnight, _localizer, out var nonMidnightError));
+        Assert.Equal("Value must be a date at UTC midnight", nonMidnightError);
+        Assert.True(dateTimeField.ValidateDefaultValue(nonMidnight, _localizer, out var dateTimeError));
+        Assert.Null(dateTimeError);
+    }
+
     [Theory]
     [InlineData("realName")]
     [InlineData("stdNumber")]

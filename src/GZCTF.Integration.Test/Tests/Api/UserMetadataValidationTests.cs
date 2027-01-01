@@ -14,9 +14,6 @@ using Xunit;
 
 namespace GZCTF.Integration.Test.Tests.Api;
 
-/// <summary>
-/// Integration tests for user metadata validation and update flows
-/// </summary>
 [Collection(nameof(IntegrationTestCollection))]
 public class UserMetadataValidationTests(GZCTFApplicationFactory factory)
 {
@@ -128,12 +125,9 @@ public class UserMetadataValidationTests(GZCTFApplicationFactory factory)
             using var client = factory.CreateClient();
             await LoginAsync(client, user.UserName, ct);
 
-            // A profile update without metadata is still valid.
             (await client.PutAsJsonAsync("/api/Account/Update", new ProfileUpdateModel(), ct))
                 .EnsureSuccessStatusCode();
 
-            // An optional field accepts JSON null when the required field is
-            // provided in the same update.
             (await UpdateProfileAsync(client, ct,
                     (textKey, (JsonDocument?)null),
                     (requiredKey, Doc("ok"))))
@@ -416,12 +410,10 @@ public class UserMetadataValidationTests(GZCTFApplicationFactory factory)
 
             var target = await CreateUserAsync(ct);
 
-            // An admin update without metadata only touches account fields.
             var accountOnlyResponse = await adminClient.PutAsJsonAsync($"/api/admin/users/{target.Id}",
                 new AdminUserInfoModel { EmailConfirmed = true }, ct);
             accountOnlyResponse.EnsureSuccessStatusCode();
 
-            // Required fields are validated for admin updates as well.
             var invalidResponse = await AdminUpdateMetadataAsync(adminClient, target.Id, ct,
                 (textKey, Doc("")));
             Assert.Equal(HttpStatusCode.BadRequest, invalidResponse.StatusCode);
@@ -437,7 +429,6 @@ public class UserMetadataValidationTests(GZCTFApplicationFactory factory)
             Assert.Equal("bio", GetString(metadata, bioKey));
             Assert.Equal("locked", GetString(metadata, lockedKey));
 
-            // Fields omitted from an admin update keep their stored values.
             var partialResponse = await AdminUpdateMetadataAsync(adminClient, target.Id, ct,
                 (bioKey, Doc("new-bio")));
             partialResponse.EnsureSuccessStatusCode();
@@ -447,7 +438,6 @@ public class UserMetadataValidationTests(GZCTFApplicationFactory factory)
             Assert.Equal("new-bio", GetString(metadata, bioKey));
             Assert.Equal("locked", GetString(metadata, lockedKey));
 
-            // Unknown keys are ignored and existing fields are preserved.
             var unknownResponse = await AdminUpdateMetadataAsync(adminClient, target.Id, ct,
                 (unknownKey, Doc("ignored")));
             unknownResponse.EnsureSuccessStatusCode();
@@ -458,7 +448,6 @@ public class UserMetadataValidationTests(GZCTFApplicationFactory factory)
             Assert.Equal("new-bio", GetString(metadata, bioKey));
             Assert.Equal("locked", GetString(metadata, lockedKey));
 
-            // An invalid admin update must not change stored metadata.
             var tooLongResponse = await AdminUpdateMetadataAsync(adminClient, target.Id, ct,
                 (textKey, Doc(new string('x', 21))));
             Assert.Equal(HttpStatusCode.BadRequest, tooLongResponse.StatusCode);
@@ -502,8 +491,6 @@ public class UserMetadataValidationTests(GZCTFApplicationFactory factory)
             using var client = factory.CreateClient();
             await LoginAsync(client, user.UserName, ct);
 
-            // The user update replaces the whole metadata store, so omitting a
-            // required field must be rejected even when other fields are valid.
             var missingResponse = await UpdateProfileAsync(client, ct, (optionalKey, Doc("value")));
             Assert.Equal(HttpStatusCode.BadRequest, missingResponse.StatusCode);
 
@@ -557,8 +544,6 @@ public class UserMetadataValidationTests(GZCTFApplicationFactory factory)
             using var client = factory.CreateClient();
             await LoginAsync(client, user.UserName, ct);
 
-            // Locked required fields cannot be edited by the user, so omitting
-            // them must not block the update.
             (await UpdateProfileAsync(client, ct, (openKey, Doc("updated")))).EnsureSuccessStatusCode();
 
             var metadata = await GetUserMetadataFromDbAsync(user.Id, ct);
@@ -641,6 +626,139 @@ public class UserMetadataValidationTests(GZCTFApplicationFactory factory)
         finally
         {
             await DeleteFieldsAsync(ct, key);
+        }
+    }
+
+    [Fact]
+    public async Task ProfileUpdate_DateFieldRequiresUtcMidnight()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var dateKey = NewKey("date");
+
+        await CreateFieldsAsync(ct,
+            new UserMetadataField
+            {
+                Key = dateKey,
+                DisplayName = "Date Field",
+                Type = UserMetadataFieldType.Date,
+                Order = 50
+            });
+
+        try
+        {
+            var user = await CreateUserAsync(ct);
+            using var client = factory.CreateClient();
+            await LoginAsync(client, user.UserName, ct);
+
+            var invalidResponse = await UpdateProfileAsync(client, ct, (dateKey, Doc(1767283200000L)));
+            Assert.Equal(HttpStatusCode.BadRequest, invalidResponse.StatusCode);
+
+            var metadata = await GetUserMetadataFromDbAsync(user.Id, ct);
+            Assert.False(metadata.ContainsKey(dateKey));
+
+            (await UpdateProfileAsync(client, ct, (dateKey, Doc(1704067200000L)))).EnsureSuccessStatusCode();
+
+            metadata = await GetUserMetadataFromDbAsync(user.Id, ct);
+            Assert.Equal(1704067200000L, metadata[dateKey]?.RootElement.GetInt64());
+        }
+        finally
+        {
+            await DeleteFieldsAsync(ct, dateKey);
+        }
+    }
+
+    [Fact]
+    public async Task AdminUpdateUser_DateFieldRequiresUtcMidnight()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var dateKey = NewKey("adate");
+
+        await CreateFieldsAsync(ct,
+            new UserMetadataField
+            {
+                Key = dateKey,
+                DisplayName = "Admin Date Field",
+                Type = UserMetadataFieldType.Date,
+                Order = 50
+            });
+
+        try
+        {
+            var admin = await CreateUserAsync(ct, Role.Admin);
+            using var adminClient = factory.CreateClient();
+            await LoginAsync(adminClient, admin.UserName, ct);
+
+            var target = await CreateUserAsync(ct);
+
+            (await AdminUpdateMetadataAsync(adminClient, target.Id, ct,
+                    (dateKey, Doc(1704067200000L))))
+                .EnsureSuccessStatusCode();
+
+            var invalidResponse = await AdminUpdateMetadataAsync(adminClient, target.Id, ct,
+                (dateKey, Doc(1767283200000L)));
+            Assert.Equal(HttpStatusCode.BadRequest, invalidResponse.StatusCode);
+
+            var metadata = await GetUserMetadataFromDbAsync(target.Id, ct);
+            Assert.Equal(1704067200000L, metadata[dateKey]?.RootElement.GetInt64());
+        }
+        finally
+        {
+            await DeleteFieldsAsync(ct, dateKey);
+        }
+    }
+
+    [Fact]
+    public async Task BatchImport_NonMidnightDate_ReturnsBadRequestAndCreatesNoUsers()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var dateKey = NewKey("bdate");
+
+        await CreateFieldsAsync(ct,
+            new UserMetadataField
+            {
+                Key = dateKey,
+                DisplayName = "Batch Date Field",
+                Type = UserMetadataFieldType.Date,
+                Order = 50
+            });
+
+        try
+        {
+            var admin = await CreateUserAsync(ct, Role.Admin);
+            using var adminClient = factory.CreateClient();
+            await LoginAsync(adminClient, admin.UserName, ct);
+
+            var validName = $"bdv{Guid.NewGuid():N}"[..20];
+            var invalidName = $"bdi{Guid.NewGuid():N}"[..20];
+            var models = new[]
+            {
+                new UserCreateModel
+                {
+                    UserName = validName,
+                    Password = Password,
+                    Email = $"{validName}@example.com",
+                    Metadata = ToMetadata((dateKey, Doc(1704067200000L)))
+                },
+                new UserCreateModel
+                {
+                    UserName = invalidName,
+                    Password = Password,
+                    Email = $"{invalidName}@example.com",
+                    Metadata = ToMetadata((dateKey, Doc(1767283200000L)))
+                }
+            };
+
+            var response = await adminClient.PostAsJsonAsync("/api/admin/users", models, ct);
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+            using var scope = factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            Assert.False(await db.Users.AnyAsync(
+                user => user.UserName == validName || user.UserName == invalidName, ct));
+        }
+        finally
+        {
+            await DeleteFieldsAsync(ct, dateKey);
         }
     }
 }

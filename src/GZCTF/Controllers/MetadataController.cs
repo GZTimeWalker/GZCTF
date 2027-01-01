@@ -73,9 +73,7 @@ public class MetadataController(IUserMetadataFieldRepository metadataRepository,
         if (existing == null)
             return NotFound();
 
-        // The field source is fixed once the field is created. Custom fields
-        // must never become bound account attributes, and built-in fields keep
-        // their original binding.
+        // Source is immutable after creation.
         field.Source = existing.Source;
 
         if (existing.Source != UserMetadataFieldSource.Custom)
@@ -119,12 +117,17 @@ public class MetadataController(IUserMetadataFieldRepository metadataRepository,
         return Ok();
     }
 
-    /// <summary>
-    /// Validate the stored definition of a field: the pattern must compile and
-    /// the default value must satisfy the field constraints.
-    /// </summary>
     private IActionResult? ValidateFieldDefinition(UserMetadataField field)
     {
+        if (field.Type == UserMetadataFieldType.Number &&
+            field.MinValue.HasValue && field.MaxValue.HasValue &&
+            field.MinValue.Value > field.MaxValue.Value)
+            return BadRequest(new RequestResponse(localizer[nameof(Resources.Program.Model_FieldRangeInvalid)]));
+
+        if (field.Type is UserMetadataFieldType.Select or UserMetadataFieldType.MultiSelect &&
+            (field.Options is not { } options || !options.Any(option => !string.IsNullOrWhiteSpace(option))))
+            return BadRequest(new RequestResponse(localizer[nameof(Resources.Program.Model_FieldOptionsRequired)]));
+
         if (!string.IsNullOrWhiteSpace(field.Pattern) && RegexHelper.GetCompiledRegex(field.Pattern) is null)
             return BadRequest(new RequestResponse(localizer[nameof(Resources.Program.Model_FieldPatternInvalid)]));
 

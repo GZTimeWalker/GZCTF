@@ -11,9 +11,6 @@ using Xunit;
 
 namespace GZCTF.Integration.Test.Tests.Api;
 
-/// <summary>
-/// Integration tests for admin metadata field management and public metadata endpoints
-/// </summary>
 [Collection(nameof(IntegrationTestCollection))]
 public class MetadataFieldManagementTests(GZCTFApplicationFactory factory)
 {
@@ -63,8 +60,7 @@ public class MetadataFieldManagementTests(GZCTFApplicationFactory factory)
             Hidden = false,
             Locked = false,
             Order = 50,
-            // Only built-in fields may bind to account attributes; creation must
-            // force the field back to a custom source.
+            // Creation forces the source back to Custom.
             Source = UserMetadataFieldSource.Email,
             Options = ["A", "B"],
             DefaultValue = JsonSerializer.SerializeToDocument("A")
@@ -143,7 +139,6 @@ public class MetadataFieldManagementTests(GZCTFApplicationFactory factory)
             fields = await GetAdminFieldsAsync(client, ct);
             Assert.DoesNotContain(fields, field => field.Key == key);
 
-            // Deleting an unknown custom field is a no-op.
             var missingDeleteResponse = await client.DeleteAsync($"/api/admin/metadata/{missingKey}", ct);
             missingDeleteResponse.EnsureSuccessStatusCode();
         }
@@ -429,6 +424,252 @@ public class MetadataFieldManagementTests(GZCTFApplicationFactory factory)
         {
             await DeleteFieldAsync(blankPatternKey, ct);
             await DeleteFieldAsync(requiredDefaultKey, ct);
+        }
+    }
+
+    [Fact]
+    public async Task Metadata_RejectsInvalidConstraintDefinitions()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var client = await CreateAdminClientAsync(ct);
+
+        var rangeKey = $"range_{Guid.NewGuid():N}";
+        var selectKey = $"sel_{Guid.NewGuid():N}";
+        var multiKey = $"multi_{Guid.NewGuid():N}";
+        var dateKey = $"datedef_{Guid.NewGuid():N}";
+
+        try
+        {
+            var rangeResponse = await client.PostAsJsonAsync("/api/admin/metadata",
+                new UserMetadataField
+                {
+                    Key = rangeKey,
+                    DisplayName = "Invalid Range",
+                    Type = UserMetadataFieldType.Number,
+                    MinValue = 10,
+                    MaxValue = 5
+                }, ct);
+            Assert.Equal(HttpStatusCode.BadRequest, rangeResponse.StatusCode);
+
+            UserMetadataField[] invalidOptions =
+            [
+                new()
+                {
+                    Key = selectKey,
+                    DisplayName = "Select Without Options",
+                    Type = UserMetadataFieldType.Select
+                },
+                new()
+                {
+                    Key = selectKey,
+                    DisplayName = "Select With Blank Options",
+                    Type = UserMetadataFieldType.Select,
+                    Options = ["", "   "]
+                },
+                new()
+                {
+                    Key = multiKey,
+                    DisplayName = "Multi Without Options",
+                    Type = UserMetadataFieldType.MultiSelect
+                },
+                new()
+                {
+                    Key = multiKey,
+                    DisplayName = "Multi With Blank Options",
+                    Type = UserMetadataFieldType.MultiSelect,
+                    Options = ["   "]
+                }
+            ];
+
+            foreach (var field in invalidOptions)
+            {
+                using (field)
+                {
+                    var response = await client.PostAsJsonAsync("/api/admin/metadata", field, ct);
+                    Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+                }
+            }
+
+            using var nonMidnightDate = JsonSerializer.SerializeToDocument(1767283200000L);
+            var dateResponse = await client.PostAsJsonAsync("/api/admin/metadata",
+                new UserMetadataField
+                {
+                    Key = dateKey,
+                    DisplayName = "Invalid Date Default",
+                    Type = UserMetadataFieldType.Date,
+                    DefaultValue = nonMidnightDate
+                }, ct);
+            Assert.Equal(HttpStatusCode.BadRequest, dateResponse.StatusCode);
+
+            var fields = await GetAdminFieldsAsync(client, ct);
+            Assert.DoesNotContain(fields, field => field.Key == rangeKey);
+            Assert.DoesNotContain(fields, field => field.Key == selectKey);
+            Assert.DoesNotContain(fields, field => field.Key == multiKey);
+            Assert.DoesNotContain(fields, field => field.Key == dateKey);
+        }
+        finally
+        {
+            await DeleteFieldAsync(rangeKey, ct);
+            await DeleteFieldAsync(selectKey, ct);
+            await DeleteFieldAsync(multiKey, ct);
+            await DeleteFieldAsync(dateKey, ct);
+        }
+    }
+
+    [Fact]
+    public async Task Metadata_UpdateRejectsInvalidConstraintDefinitions()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var client = await CreateAdminClientAsync(ct);
+
+        var numberKey = $"updnum_{Guid.NewGuid():N}";
+        var selectKey = $"upsel_{Guid.NewGuid():N}";
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var repository = scope.ServiceProvider.GetRequiredService<IUserMetadataFieldRepository>();
+            await repository.CreateAsync(new UserMetadataField
+            {
+                Key = numberKey,
+                DisplayName = "Number Field",
+                Type = UserMetadataFieldType.Number,
+                MinValue = 1,
+                MaxValue = 10,
+                Order = 50
+            }, ct);
+            await repository.CreateAsync(new UserMetadataField
+            {
+                Key = selectKey,
+                DisplayName = "Select Field",
+                Type = UserMetadataFieldType.Select,
+                Options = ["A", "B"],
+                Order = 51
+            }, ct);
+        }
+
+        try
+        {
+            var invalidRangeResponse = await client.PutAsJsonAsync($"/api/admin/metadata/{numberKey}",
+                new UserMetadataField
+                {
+                    Key = numberKey,
+                    DisplayName = "Invalid Range",
+                    Type = UserMetadataFieldType.Number,
+                    MinValue = 10,
+                    MaxValue = 5
+                }, ct);
+            Assert.Equal(HttpStatusCode.BadRequest, invalidRangeResponse.StatusCode);
+
+            var invalidOptionsResponse = await client.PutAsJsonAsync($"/api/admin/metadata/{selectKey}",
+                new UserMetadataField
+                {
+                    Key = selectKey,
+                    DisplayName = "Invalid Options",
+                    Type = UserMetadataFieldType.Select,
+                    Options = []
+                }, ct);
+            Assert.Equal(HttpStatusCode.BadRequest, invalidOptionsResponse.StatusCode);
+
+            var fields = await GetAdminFieldsAsync(client, ct);
+            var numberField = Assert.Single(fields, field => field.Key == numberKey);
+            Assert.Equal("Number Field", numberField.DisplayName);
+            Assert.Equal(1, numberField.MinValue);
+            Assert.Equal(10, numberField.MaxValue);
+
+            var selectField = Assert.Single(fields, field => field.Key == selectKey);
+            Assert.Equal("Select Field", selectField.DisplayName);
+            Assert.Equal(["A", "B"], selectField.Options!.ToArray());
+        }
+        finally
+        {
+            await DeleteFieldAsync(numberKey, ct);
+            await DeleteFieldAsync(selectKey, ct);
+        }
+    }
+
+    [Fact]
+    public async Task Metadata_AcceptsValidConstraintDefinitions()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var client = await CreateAdminClientAsync(ct);
+
+        var rangeKey = $"okrange_{Guid.NewGuid():N}";
+        var equalRangeKey = $"okeq_{Guid.NewGuid():N}";
+        var selectKey = $"oksel_{Guid.NewGuid():N}";
+        var multiKey = $"okmulti_{Guid.NewGuid():N}";
+        var dateKey = $"okdate_{Guid.NewGuid():N}";
+
+        try
+        {
+            var rangeResponse = await client.PostAsJsonAsync("/api/admin/metadata",
+                new UserMetadataField
+                {
+                    Key = rangeKey,
+                    DisplayName = "Valid Range",
+                    Type = UserMetadataFieldType.Number,
+                    MinValue = 1,
+                    MaxValue = 10
+                }, ct);
+            rangeResponse.EnsureSuccessStatusCode();
+
+            var equalRangeResponse = await client.PostAsJsonAsync("/api/admin/metadata",
+                new UserMetadataField
+                {
+                    Key = equalRangeKey,
+                    DisplayName = "Equal Range",
+                    Type = UserMetadataFieldType.Number,
+                    MinValue = 5,
+                    MaxValue = 5
+                }, ct);
+            equalRangeResponse.EnsureSuccessStatusCode();
+
+            var selectResponse = await client.PostAsJsonAsync("/api/admin/metadata",
+                new UserMetadataField
+                {
+                    Key = selectKey,
+                    DisplayName = "Valid Select",
+                    Type = UserMetadataFieldType.Select,
+                    Options = ["A", "  "]
+                }, ct);
+            selectResponse.EnsureSuccessStatusCode();
+
+            using var multiDefault = JsonSerializer.SerializeToDocument(new[] { "X" });
+            var multiResponse = await client.PostAsJsonAsync("/api/admin/metadata",
+                new UserMetadataField
+                {
+                    Key = multiKey,
+                    DisplayName = "Valid Multi Select",
+                    Type = UserMetadataFieldType.MultiSelect,
+                    Options = ["X", "Y"],
+                    DefaultValue = multiDefault
+                }, ct);
+            multiResponse.EnsureSuccessStatusCode();
+
+            using var midnightDate = JsonSerializer.SerializeToDocument(1704067200000L);
+            var dateResponse = await client.PostAsJsonAsync("/api/admin/metadata",
+                new UserMetadataField
+                {
+                    Key = dateKey,
+                    DisplayName = "Valid Date Default",
+                    Type = UserMetadataFieldType.Date,
+                    DefaultValue = midnightDate
+                }, ct);
+            dateResponse.EnsureSuccessStatusCode();
+
+            var fields = await GetAdminFieldsAsync(client, ct);
+            Assert.Contains(fields, field => field.Key == rangeKey);
+            Assert.Contains(fields, field => field.Key == equalRangeKey);
+            Assert.Contains(fields, field => field.Key == selectKey);
+            Assert.Contains(fields, field => field.Key == multiKey);
+            Assert.Contains(fields, field => field.Key == dateKey);
+        }
+        finally
+        {
+            await DeleteFieldAsync(rangeKey, ct);
+            await DeleteFieldAsync(equalRangeKey, ct);
+            await DeleteFieldAsync(selectKey, ct);
+            await DeleteFieldAsync(multiKey, ct);
+            await DeleteFieldAsync(dateKey, ct);
         }
     }
 }
