@@ -1,4 +1,4 @@
-﻿using System.Text.Json.Serialization;
+using System.Text.Json.Serialization;
 
 namespace GZCTF.Models.Request.Info;
 
@@ -50,12 +50,9 @@ public class TeamInfoModel
                 ? team.Members.Select(m => new TeamUserInfoModel
                 {
                     Id = m.Id,
-                    Bio = m.Bio,
                     UserName = m.UserName,
                     Avatar = m.AvatarUrl,
-                    Captain = m.Id == team.CaptainId,
-                    RealName = m.RealName,
-                    StudentNumber = m.StdNumber
+                    Captain = m.Id == team.CaptainId
                 }).ToList()
                 : null
         };
@@ -73,12 +70,9 @@ public class TeamInfoModel
                 .Select(m => new TeamUserInfoModel
                 {
                     Id = m.Id,
-                    Bio = m.Bio,
                     UserName = m.UserName,
                     Avatar = m.AvatarUrl,
-                    Captain = m.Id == part.Team.CaptainId,
-                    RealName = m.RealName,
-                    StudentNumber = m.StdNumber
+                    Captain = m.Id == part.Team.CaptainId
                 }).ToList()
         };
 }

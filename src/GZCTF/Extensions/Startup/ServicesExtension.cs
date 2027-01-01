@@ -1,4 +1,4 @@
-﻿using System.Net.Mime;
+using System.Net.Mime;
 using GZCTF.Middlewares;
 using GZCTF.Models.Internal;
 using GZCTF.Repositories;
@@ -69,6 +69,7 @@ internal static class ServicesExtension
             builder.Services.AddScoped<IPostRepository, PostRepository>();
             builder.Services.AddScoped<IGameRepository, GameRepository>();
             builder.Services.AddScoped<ITeamRepository, TeamRepository>();
+            builder.Services.AddScoped<IDivisionRepository, DivisionRepository>();
             builder.Services.AddScoped<IApiTokenRepository, ApiTokenRepository>();
             builder.Services.AddScoped<IContainerRepository, ContainerRepository>();
             builder.Services.AddScoped<IGameEventRepository, GameEventRepository>();
@@ -78,7 +79,8 @@ internal static class ServicesExtension
             builder.Services.AddScoped<IGameInstanceRepository, GameInstanceRepository>();
             builder.Services.AddScoped<IGameChallengeRepository, GameChallengeRepository>();
             builder.Services.AddScoped<IParticipationRepository, ParticipationRepository>();
-            builder.Services.AddScoped<IDivisionRepository, DivisionRepository>();
+            builder.Services.AddScoped<IUserMetadataFieldRepository, UserMetadataFieldRepository>();
+            builder.Services.AddScoped<IUserSearchRepository, UserSearchRepository>();
 
             builder.Services.AddScoped<ExcelHelper>();
             builder.Services.AddScoped<CurrentUserAccessor>();
@@ -144,6 +146,7 @@ internal static class ServicesExtension
                 settings.UseControllerSummaryAsTagDescription = true;
                 settings.SchemaSettings.TypeMappers.Add(new OpenApiDateTimeOffsetToUIntMapper());
                 settings.SchemaSettings.TypeMappers.Add(new OpenApiIPAddressToStringMapper());
+                settings.SchemaSettings.TypeMappers.Add(new OpenApiMetadataStoreToObjectMapper());
                 settings.SchemaSettings.ReflectionService = new GenericsSystemTextJsonReflectionService();
             });
         }

@@ -12,6 +12,8 @@
   cursor: pointer;
   border: 0;
   display: block;
+  flex-shrink: 0;
+  white-space: nowrap;
   background-color: transparent;
 
   @mixin smaller-than $mantine-breakpoint-xs {
@@ -58,6 +60,7 @@
 
 .label {
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .icon {
@@ -78,11 +81,44 @@
   }
 }
 
+.logo {
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+.logo h1 {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.root[data-with-icon] .panes {
+  flex-shrink: 0;
+}
+
+@media (max-width: 1279px) {
+  .hidable {
+    display: none;
+  }
+
+  .root[data-with-icon] .panes {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 1365px) {
+  .default {
+    padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  }
+}
+
 .panes {
   display: flex;
   gap: calc(var(--mantine-spacing-xs) / 2);
   justify-content: right;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
 
   @mixin smaller-than $mantine-breakpoint-xs {
     width: 100%;

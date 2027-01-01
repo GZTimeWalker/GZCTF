@@ -5,9 +5,7 @@ import {
   Badge,
   Box,
   Center,
-  Grid,
   Group,
-  Input,
   Pagination,
   ScrollArea,
   Select,
@@ -19,18 +17,7 @@ import {
 } from '@mantine/core'
 import { useInputState } from '@mantine/hooks'
 import { showNotification } from '@mantine/notifications'
-import {
-  mdiAccountGroupOutline,
-  mdiAccountOutline,
-  mdiBadgeAccountHorizontalOutline,
-  mdiCheck,
-  mdiClose,
-  mdiEmailOutline,
-  mdiIdentifier,
-  mdiPencil,
-  mdiPhoneOutline,
-  mdiStar,
-} from '@mdi/js'
+import { mdiAccountGroupOutline, mdiCheck, mdiClose, mdiEmailOutline, mdiPencil, mdiStar } from '@mdi/js'
 import { Icon } from '@mdi/react'
 import cx from 'clsx'
 import { FC, useEffect, useMemo, useState } from 'react'
@@ -41,10 +28,18 @@ import { SelectOptionText } from '@Components/SelectOptionText'
 import { ParticipationDivisionEditModal } from '@Components/admin/ParticipationDivisionEditModal'
 import { ParticipationStatusControl } from '@Components/admin/ParticipationStatusControl'
 import { WithGameEditTab } from '@Components/admin/WithGameEditTab'
+import { MetadataFieldsDisplay } from '@Components/metadata/MetadataFieldsDisplay'
 import { showErrorMsg } from '@Utils/Shared'
 import { useParticipationStatusMap } from '@Utils/Shared'
 import { OnceSWRConfig } from '@Hooks/useConfig'
-import api, { ParticipationEditModel, ParticipationInfoModel, ParticipationStatus, ProfileUserInfoModel } from '@Api'
+import { useAdminMetadataFields } from '@Hooks/useMetadata'
+import api, {
+  ParticipationEditModel,
+  ParticipationInfoModel,
+  ParticipationStatus,
+  ProfileUserInfoModel,
+  UserMetadataFieldSource,
+} from '@Api'
 import classes from '@Styles/Accordion.module.css'
 import misc from '@Styles/Misc.module.css'
 import reviewClasses from '@Styles/Review.module.css'
@@ -55,81 +50,64 @@ interface MemberItemProps {
   isCaptain: boolean
 }
 
-const iconProps = {
-  size: 0.9,
-  color: 'gray',
-}
-
 const MemberItem: FC<MemberItemProps> = (props) => {
   const { user, isCaptain, isRegistered } = props
   const theme = useMantineTheme()
+  const { fields: metadataFields, isLoading: metadataLoading } = useAdminMetadataFields()
+  const emailField = metadataFields.find((field) => field.source === UserMetadataFieldSource.Email)
+  const showInlineEmail = !metadataLoading && !emailField
 
   const { t } = useTranslation()
 
   return (
-    <Group wrap="nowrap" gap="xl" justify="space-between">
-      <Group wrap="nowrap" w="calc(100% - 16rem)" miw="500px">
-        <Avatar alt="avatar" src={user.avatar}>
-          {user.userName?.slice(0, 1) ?? 'U'}
-        </Avatar>
-        <Grid className={reviewClasses.root}>
-          <Grid.Col span={3} className={reviewClasses.col}>
-            <Icon path={mdiIdentifier} {...iconProps} />
-            <ScrollingText
-              text={user.userName ?? ''}
-              size="md"
-              style={{ contain: 'inline-size' }}
-              textProps={{ fw: 'bold' }}
-            />
-          </Grid.Col>
-          <Grid.Col span={3} className={reviewClasses.col}>
-            <Icon path={mdiBadgeAccountHorizontalOutline} {...iconProps} />
-            <Input
-              variant="unstyled"
-              value={user.stdNumber || t('admin.placeholder.empty')}
-              readOnly
-              classNames={{ input: reviewClasses.input }}
-            />
-          </Grid.Col>
-          <Grid.Col span={6} className={reviewClasses.col}>
-            <Icon path={mdiEmailOutline} {...iconProps} />
-            <Text truncate title={user.email || undefined}>
-              {user.email || t('admin.placeholder.empty')}
+    <Box className={reviewClasses.member}>
+      <Group wrap="nowrap" justify="space-between" align="flex-start" gap="md" className={reviewClasses.memberTop}>
+        <Group wrap="nowrap" gap="sm" align="flex-start" className={reviewClasses.memberIdentity}>
+          <Avatar alt="avatar" radius="xl" size={40} src={user.avatar}>
+            {user.userName?.slice(0, 1) ?? 'U'}
+          </Avatar>
+          <Group gap={8} wrap="wrap" align="center" className={reviewClasses.identity}>
+            <Text size="md" fw="bold" truncate title={user.userName || undefined}>
+              {user.userName}
             </Text>
-          </Grid.Col>
-          <Grid.Col span={6} className={reviewClasses.col}>
-            <Icon path={mdiAccountOutline} {...iconProps} />
-            <Input
-              variant="unstyled"
-              value={user.realName || t('admin.placeholder.empty')}
-              readOnly
-              classNames={{ input: reviewClasses.input }}
-            />
-          </Grid.Col>
-          <Grid.Col span={6} className={reviewClasses.col}>
-            <Icon path={mdiPhoneOutline} {...iconProps} />
-            <Text truncate title={user.phone || undefined}>
-              {user.phone || t('admin.placeholder.empty')}
-            </Text>
-          </Grid.Col>
-        </Grid>
-      </Group>
-      <Group wrap="nowrap" justify="right">
-        {isCaptain && (
-          <Group gap={0}>
-            <Icon path={mdiStar} color={theme.colors.yellow[4]} size={0.9} />
-            <Text size="sm" fw={500} c="yellow">
-              {t('team.content.role.captain')}
-            </Text>
+            {showInlineEmail && (
+              <Group gap={4} wrap="nowrap" align="center" c="dimmed" miw={0}>
+                <Icon path={mdiEmailOutline} size={0.75} color="gray" />
+                <Text size="sm" truncate title={user.email || undefined}>
+                  {user.email || t('admin.placeholder.empty')}
+                </Text>
+              </Group>
+            )}
           </Group>
-        )}
-        <Text size="sm" fw="bold" c={isRegistered ? 'teal' : 'orange'}>
-          {isRegistered
-            ? t('admin.content.games.review.participation.joined')
-            : t('admin.content.games.review.participation.not_joined')}
-        </Text>
+        </Group>
+        <Group wrap="nowrap" justify="right" gap="lg" className={reviewClasses.memberFlags}>
+          {isCaptain && (
+            <Group gap={0}>
+              <Icon path={mdiStar} color={theme.colors.yellow[4]} size={0.9} />
+              <Text size="sm" fw={500} c="yellow">
+                {t('team.content.role.captain')}
+              </Text>
+            </Group>
+          )}
+          <Text size="sm" fw="bold" c={isRegistered ? 'teal' : 'orange'}>
+            {isRegistered
+              ? t('admin.content.games.review.participation.joined')
+              : t('admin.content.games.review.participation.not_joined')}
+          </Text>
+        </Group>
       </Group>
-    </Group>
+      {metadataFields.length > 0 && (
+        <MetadataFieldsDisplay
+          fields={metadataFields}
+          metadata={user.metadata}
+          builtinValues={{ phone: user.phone, email: user.email }}
+          mode="admin"
+          layout="grid"
+          size="sm"
+          className={reviewClasses.metadata}
+        />
+      )}
+    </Box>
   )
 }
 

@@ -14,16 +14,16 @@ export const PasskeyModal: FC<{ opened: boolean; onClose: () => void; userId?: s
   onClose,
   userId,
 }) => {
-  if (!opened || !userId) return null
+  if (!userId) return null
 
   return (
     <SWRConfig key={userId} value={{ provider: () => new Map(), keepPreviousData: false, refreshInterval: 0 }}>
-      <PasskeyManager onClose={onClose} />
+      <PasskeyManager opened={opened} onClose={onClose} />
     </SWRConfig>
   )
 }
 
-const PasskeyManager: FC<{ onClose: () => void }> = ({ onClose }) => {
+const PasskeyManager: FC<{ opened: boolean; onClose: () => void }> = ({ opened, onClose }) => {
   const { t } = useTranslation()
   const { config } = useConfig()
   const { data: passkeys, error, isLoading, mutate } = api.passkey.usePasskeyList({ revalidateOnFocus: false })
@@ -99,10 +99,11 @@ const PasskeyManager: FC<{ onClose: () => void }> = ({ onClose }) => {
 
   return (
     <Modal
-      opened
+      opened={opened}
       onClose={editing ? closeEditor : removing ? closeConfirmation : onClose}
       title={title}
       size={editing || removing ? 'md' : 'lg'}
+      closeButtonProps={{ 'aria-label': t('common.modal.close') }}
     >
       {editing ? (
         <form

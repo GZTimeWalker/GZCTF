@@ -1,0 +1,92 @@
+{
+  "admin": {
+    "delete": "删除字段",
+    "delete_confirm": "确定删除字段 \"{{name}}\" 吗？该字段已有的值将不再显示或可编辑。",
+    "description": "定义显示在个人资料中的自定义用户字段，并选择在用户管理和队伍审核中展示哪些字段。",
+    "edit": "编辑字段",
+    "empty": "尚未配置用户字段",
+    "key_immutable": "字段 Key 新建后不可编辑",
+    "new": "新建字段",
+    "title": "用户字段",
+    "builtin_title": "内置资料字段",
+    "builtin_desc": "绑定到账户资料的内置字段，与自定义字段共用顺序和「展示中隐藏」控制。",
+    "builtin_immutable": "内置字段的 Key、类型与约束不可编辑；可调整显示名称、顺序与展示中隐藏。",
+    "custom_title": "自定义字段"
+  },
+  "desc": {
+    "default_value": "字段未设置值时用作初始值",
+    "hidden": "在用户列表、队伍审核中隐藏。",
+    "locked": "仅管理员可编辑此字段，普通用户只读。",
+    "max_length": "留空表示不限制",
+    "max_value": "留空表示不设上限",
+    "min_value": "留空表示不设下限",
+    "options": "输入选项后按回车添加",
+    "order": "数值越小越靠前",
+    "pattern": "用于校验文本值的正则表达式",
+    "required": "用户必须填写此字段"
+  },
+  "field": {
+    "constraints": "约束",
+    "default_value": "默认值",
+    "display_name": "显示名称",
+    "flags": "标记",
+    "hidden": "展示中隐藏",
+    "key": "字段 Key",
+    "locked": "锁定",
+    "max_length": "最大长度",
+    "max_value": "最大值",
+    "min_value": "最小值",
+    "options": "选项",
+    "order": "显示顺序",
+    "pattern": "校验规则",
+    "range": "范围",
+    "required": "必填",
+    "type": "字段类型"
+  },
+  "notification": {
+    "created": "字段已创建",
+    "deleted": "字段已删除",
+    "updated": "字段已更新"
+  },
+  "placeholder": {
+    "default_value": "无默认值",
+    "options": "添加选项",
+    "pattern": "^[0-9]+$"
+  },
+  "section": {
+    "title": "附加信息",
+    "count": "{{count}} 项",
+    "footer_hint": "字段由管理员配置，保存时会跳过锁定字段。"
+  },
+  "tooltip": {
+    "hidden": "在用户列表、队伍审核中隐藏",
+    "locked": "仅管理员可编辑此字段"
+  },
+  "type": {
+    "boolean": "布尔值",
+    "date": "日期",
+    "datetime": "日期时间",
+    "email": "邮箱",
+    "multiselect": "多选",
+    "number": "数字",
+    "phone": "手机号",
+    "select": "单选",
+    "text": "文本",
+    "textarea": "多行文本",
+    "url": "URL"
+  },
+  "validation": {
+    "display_name_required": "显示名称不能为空",
+    "key_required": "字段 Key 不能为空",
+    "max_length_invalid": "最大长度必须大于 0",
+    "min_max_invalid": "最小值不能大于最大值",
+    "number_invalid": "请输入整数",
+    "options_required": "请至少添加一个选项",
+    "order_invalid": "显示顺序必须为整数",
+    "required": "请填写必填字段 {{name}}"
+  },
+  "value": {
+    "no": "否",
+    "yes": "是"
+  }
+}

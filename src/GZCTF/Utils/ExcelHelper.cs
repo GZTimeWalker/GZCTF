@@ -1,4 +1,4 @@
-﻿using GZCTF.Models.Request.Game;
+using GZCTF.Models.Request.Game;
 using Microsoft.Extensions.Localization;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
@@ -10,17 +10,21 @@ public class ExcelHelper(IStringLocalizer<Program> localizer)
     private const string Empty = "<empty>";
     private const string Split = " / ";
     private const string Ignore = "-";
+    private const int MaxCellTextLength = 32767;
+    private const string TruncatedMark = "…";
 
-    private readonly string[] _commonScoreboardHeader =
+    private readonly string[] _commonScoreboardUserHeader =
     [
         localizer[nameof(Resources.Program.Header_Ranking)],
         localizer[nameof(Resources.Program.Header_Team)],
         localizer[nameof(Resources.Program.Header_Captain)],
         localizer[nameof(Resources.Program.Header_Member)],
-        localizer[nameof(Resources.Program.Header_RealName)],
         localizer[nameof(Resources.Program.Header_Email)],
-        localizer[nameof(Resources.Program.Header_StdNumber)],
         localizer[nameof(Resources.Program.Header_PhoneNumber)],
+    ];
+
+    readonly string[] _commonScoreboardHeader =
+    [
         localizer[nameof(Resources.Program.Header_SolvedNumber)],
         localizer[nameof(Resources.Program.Header_ScoringTime)],
         localizer[nameof(Resources.Program.Header_TotalScore)]
@@ -37,7 +41,7 @@ public class ExcelHelper(IStringLocalizer<Program> localizer)
         localizer[nameof(Resources.Program.Header_Email)]
     ];
 
-    public MemoryStream GetScoreboardExcel(ScoreboardModel scoreboard)
+    public MemoryStream GetScoreboardExcel(ScoreboardModel scoreboard, IEnumerable<UserMetadataField> metadataFields)
     {
         if (scoreboard.Items.Values.FirstOrDefault()?.TeamInfo is null)
             throw new ArgumentException(localizer[nameof(Resources.Program.Scoreboard_TeamNotLoaded)]);
@@ -45,8 +49,8 @@ public class ExcelHelper(IStringLocalizer<Program> localizer)
         var workbook = new XSSFWorkbook();
         var boardSheet = workbook.CreateSheet(localizer[nameof(Resources.Program.Scoreboard_Title)]);
         var headerStyle = GetHeaderStyle(workbook);
-        var challIds = WriteBoardHeader(boardSheet, headerStyle, scoreboard);
-        WriteBoardContent(boardSheet, scoreboard, challIds);
+        var challIds = WriteBoardHeader(boardSheet, headerStyle, scoreboard, metadataFields);
+        WriteBoardContent(boardSheet, scoreboard, challIds, metadataFields);
 
         var stream = new MemoryStream();
         workbook.Write(stream, true);
@@ -113,14 +117,15 @@ public class ExcelHelper(IStringLocalizer<Program> localizer)
         }
     }
 
-    private int[] WriteBoardHeader(ISheet sheet, ICellStyle style, ScoreboardModel scoreboard)
+    private int[] WriteBoardHeader(ISheet sheet, ICellStyle style, ScoreboardModel scoreboard,
+        IEnumerable<UserMetadataField> metadataFields)
     {
         var row = sheet.CreateRow(0);
         var colIndex = 0;
         var challIds = new List<int>();
         var withDiv = scoreboard.Divisions.Count > 0;
 
-        foreach (var col in _commonScoreboardHeader)
+        foreach (var col in _commonScoreboardUserHeader)
         {
             var cell = row.CreateCell(colIndex++);
             cell.SetCellValue(col);
@@ -131,6 +136,20 @@ public class ExcelHelper(IStringLocalizer<Program> localizer)
 
             cell = row.CreateCell(colIndex++);
             cell.SetCellValue(localizer[nameof(Resources.Program.Scoreboard_BelongingDivision)]);
+            cell.CellStyle = style;
+        }
+
+        foreach (var item in metadataFields)
+        {
+            var cell = row.CreateCell(colIndex++);
+            cell.SetCellValue(item.DisplayName);
+            cell.CellStyle = style;
+        }
+
+        foreach (var col in _commonScoreboardHeader)
+        {
+            var cell = row.CreateCell(colIndex++);
+            cell.SetCellValue(col);
             cell.CellStyle = style;
         }
 
@@ -146,7 +165,8 @@ public class ExcelHelper(IStringLocalizer<Program> localizer)
         return challIds.ToArray();
     }
 
-    private static void WriteBoardContent(ISheet sheet, ScoreboardModel scoreboard, int[] challIds)
+    private static void WriteBoardContent(ISheet sheet, ScoreboardModel scoreboard, int[] challIds,
+        IEnumerable<UserMetadataField> metadataFields)
     {
         var rowIndex = 1;
         var withDiv = scoreboard.Divisions.Count > 0;
@@ -177,15 +197,18 @@ public class ExcelHelper(IStringLocalizer<Program> localizer)
             var members = item.Participants ?? [];
 
             row.CreateCell(colIndex++)
-                .SetCellValue(string.Join(Split, members.Select(m => TakeIfNotEmpty(m.UserName))));
+                .SetCellValue(JoinCellText(members.Select(m => TakeIfNotEmpty(m.UserName)), Split));
             row.CreateCell(colIndex++)
-                .SetCellValue(string.Join(Split, members.Select(m => TakeIfNotEmpty(m.RealName))));
+                .SetCellValue(JoinCellText(members.Select(m => TakeIfNotEmpty(m.Email)), Split));
             row.CreateCell(colIndex++)
-                .SetCellValue(string.Join(Split, members.Select(m => TakeIfNotEmpty(m.Email))));
-            row.CreateCell(colIndex++)
-                .SetCellValue(string.Join(Split, members.Select(m => TakeIfNotEmpty(m.StdNumber))));
-            row.CreateCell(colIndex++)
-                .SetCellValue(string.Join(Split, members.Select(m => TakeIfNotEmpty(m.PhoneNumber))));
+                .SetCellValue(JoinCellText(members.Select(m => TakeIfNotEmpty(m.PhoneNumber)), Split));
+
+            // User custom metadata fields
+            foreach (var field in metadataFields)
+            {
+                var values = JoinCellText(members.Select(m => field.GetFieldValue(m.Metadata)), Split);
+                row.CreateCell(colIndex++).SetCellValue(values);
+            }
 
             row.CreateCell(colIndex++).SetCellValue(item.SolvedCount);
             row.CreateCell(colIndex++).SetCellValue(item.LastSubmissionTime.ToString("u"));
@@ -202,4 +225,20 @@ public class ExcelHelper(IStringLocalizer<Program> localizer)
     }
 
     private static string TakeIfNotEmpty(string? str) => string.IsNullOrWhiteSpace(str) ? Empty : str;
+
+    /// <summary>Join cell values without exceeding the XLSX 32767-character limit.</summary>
+    internal static string JoinCellText<T>(IEnumerable<T> values, string separator) =>
+        TruncateCellText(string.Join(separator, values));
+
+    internal static string TruncateCellText(string value)
+    {
+        if (value.Length <= MaxCellTextLength)
+            return value;
+
+        var length = MaxCellTextLength - TruncatedMark.Length;
+        if (length > 0 && char.IsHighSurrogate(value[length - 1]))
+            length--;
+
+        return string.Concat(value.AsSpan(0, length), TruncatedMark);
+    }
 }

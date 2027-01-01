@@ -63,7 +63,12 @@
       "edit": "Modifier l'équipe"
     },
     "users": {
-      "edit": "Modifier l'utilisateur"
+      "deactivate": "Désactiver",
+      "discard": "Annuler les modifications",
+      "edit": "Modifier l'utilisateur",
+      "next_page": "Page suivante",
+      "prev_page": "Page précédente",
+      "search": "Rechercher"
     },
     "writeups": {
       "download_all": "Télécharger tout"
@@ -361,7 +366,7 @@
           "description": "Liste des domaines de messagerie autorisés à s'inscrire. Séparez plusieurs domaines par des virgules, laissez vide pour désactiver.",
           "label": "Liste blanche des domaines de messagerie"
         },
-        "title": "Politique de compte",
+        "title": "Compte",
         "use_captcha": {
           "description": "Vérifier à la connexion, à l'inscription et à la récupération",
           "label": "Activer CAPTCHA"
@@ -384,7 +389,7 @@
           "description": "La fenêtre de temps avant l'expiration du conteneur pour renouveler",
           "label": "Fenêtre de renouvellement (min)"
         },
-        "title": "Politique de conteneur"
+        "title": "Conteneur"
       },
       "platform": {
         "api_encryption": {
@@ -420,7 +425,7 @@
           "description": "Sera affiché en haut de la page",
           "label": "Slogan de la plateforme"
         },
-        "title": "Paramètres de la plateforme"
+        "title": "Plateforme"
       }
     },
     "show_all": "Afficher tout",
@@ -433,12 +438,18 @@
     },
     "users": {
       "delete": "Êtes-vous sûr de vouloir supprimer l'utilisateur {{name}} ?",
+      "list_title": "Utilisateurs",
       "reset": {
         "content": "Le mot de passe utilisateur a été réinitialisé, <strong>ce mot de passe ne s'affichera qu'une seule fois</strong>, veuillez le sauvegarder correctement.",
         "message": "Êtes-vous sûr de vouloir réinitialiser le mot de passe pour {{name}} ?",
         "title": "Réinitialiser le mot de passe pour {{name}}"
       },
-      "stats": "<1>{{current}}</1> sur <1>{{total}}</1> utilisateurs affichés"
+      "search_capped": "Seuls les {{count}} premiers résultats sont affichés",
+      "search_empty": "Aucun utilisateur ne correspond à « {{hint}} »",
+      "search_title": "Résultats pour « {{hint}} »",
+      "select_prompt": "Sélectionnez un utilisateur à gauche pour afficher les détails",
+      "stats": "<1>{{current}}</1> sur <1>{{total}}</1> utilisateurs affichés",
+      "unsaved": "Modifications non enregistrées"
     }
   },
   "label": {
@@ -461,6 +472,8 @@
     },
     "users": {
       "active": "Activer",
+      "id": "ID utilisateur",
+      "inactive": "Inactif",
       "last_visit": "Dernière visite",
       "role": "Rôles des utilisateurs"
     }
@@ -589,7 +602,7 @@
     },
     "users": {
       "real_name": "Vide",
-      "search": "Rechercher par ID/nom d'utilisateur/email/ID étudiant/nom réel",
+      "search": "Rechercher par ID/nom d'utilisateur/email/téléphone/champs personnalisés",
       "student_id": "00000000"
     }
   },

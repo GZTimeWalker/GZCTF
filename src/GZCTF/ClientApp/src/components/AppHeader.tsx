@@ -21,7 +21,7 @@ export const AppHeader: FC<AppControlProps> = ({ openColorModal }) => {
       <Group h="100%" p="0 1rem" justify="space-between" wrap="nowrap">
         <LogoHeader onClick={() => navigate('/')} logoSize="40px" gap="xs" />
         <Group justify="flex-end" wrap="nowrap" gap="xs">
-          <Menu position="bottom-end" offset={24} width={160}>
+          <Menu position="bottom-end" offset={24}>
             <Menu.Target>
               <ActionIcon className={classes.button} size="lg">
                 <Icon path={mdiTranslate} size={0.9} />

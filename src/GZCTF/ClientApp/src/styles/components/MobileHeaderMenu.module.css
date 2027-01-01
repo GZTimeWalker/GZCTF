@@ -1,3 +1,8 @@
 .item {
-  min-height: 2.5rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.dropdown {
+  max-width: calc(100vw - var(--mantine-spacing-lg));
 }

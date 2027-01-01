@@ -1,124 +1,273 @@
 import {
   ActionIcon,
-  Avatar,
-  Badge,
   Button,
+  Center,
   Code,
   Group,
+  Loader,
   Paper,
   ScrollArea,
   Stack,
-  Switch,
-  Table,
   Text,
   TextInput,
 } from '@mantine/core'
 import { useClipboard, useInputState } from '@mantine/hooks'
 import { useModals } from '@mantine/modals'
 import { showNotification } from '@mantine/notifications'
-import {
-  mdiAccountOutline,
-  mdiArrowLeftBold,
-  mdiArrowRightBold,
-  mdiCheck,
-  mdiDeleteOutline,
-  mdiLockReset,
-  mdiMagnify,
-  mdiPencilOutline,
-} from '@mdi/js'
+import { mdiAccountOutline, mdiAccountSearchOutline, mdiCheck, mdiCloseCircleOutline, mdiMagnify } from '@mdi/js'
 import { Icon } from '@mdi/react'
-import React, { FC, useEffect, useRef, useState } from 'react'
+import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { ActionIconWithConfirm } from '@Components/ActionIconWithConfirm'
-import { ScrollingText } from '@Components/ScrollingText'
+import { Empty } from '@Components/Empty'
 import { AdminPage } from '@Components/admin/AdminPage'
-import { UserEditModal, RoleColorMap } from '@Components/admin/UserEditModal'
+import { UserDetailPanel } from '@Components/admin/UserDetailPanel'
+import { UserListRow } from '@Components/admin/UserListRow'
+import { getDisplayMetadataFields } from '@Utils/Metadata'
 import { showErrorMsg } from '@Utils/Shared'
-import { useArrayResponse } from '@Hooks/useArrayResponse'
-import { useUser } from '@Hooks/useUser'
-import api, { Role, UserInfoModel } from '@Api'
-import tableClasses from '@Styles/Table.module.css'
+import { useAdminMetadataFields } from '@Hooks/useMetadata'
+import api, { UserInfoModel, UserSearchMatchModel } from '@Api'
+import classes from '@Styles/Users.module.css'
 
 const ITEM_COUNT_PER_PAGE = 30
+const LOAD_MORE_DISTANCE = 160
 
 const Users: FC = () => {
-  const [page, setPage] = useState(1)
-  const [update, setUpdate] = useState(0)
-  const [editModalOpened, setEditModalOpened] = useState(false)
-  const [activeUser, setActiveUser] = useState<UserInfoModel>({})
-  const { data: users, total, setData: setUsers, updateData: updateUsers } = useArrayResponse<UserInfoModel>()
   const [hint, setHint] = useInputState('')
+  const [activeQuery, setActiveQuery] = useState('')
+  const [refreshToken, setRefreshToken] = useState(0)
   const [searching, setSearching] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [loadMoreError, setLoadMoreError] = useState(false)
   const [disabled, setDisabled] = useState(false)
-  const [current, setCurrent] = useState(0)
+  const [users, setUsers] = useState<UserInfoModel[]>()
+  const [matchMap, setMatchMap] = useState<Record<string, UserSearchMatchModel[]>>({})
+  const [total, setTotal] = useState(0)
+  const [searchCapped, setSearchCapped] = useState(false)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
 
   const modals = useModals()
-  const { user: currentUser } = useUser()
+  const { fields: metadataFields, isLoading: metadataLoading } = useAdminMetadataFields()
+  const displayFields = useMemo(() => getDisplayMetadataFields(metadataFields), [metadataFields])
   const clipboard = useClipboard()
   const { t } = useTranslation()
-  const viewport = useRef<HTMLDivElement>(null)
+  const listViewport = useRef<HTMLDivElement>(null)
+  const sentinelRef = useRef<HTMLDivElement>(null)
+  const usersRef = useRef<UserInfoModel[] | undefined>(undefined)
+  const loadingMoreRef = useRef(false)
+  /** Query whose data is currently displayed, used to roll back failed requests. */
+  const appliedQueryRef = useRef('')
+  const skipNextFetchRef = useRef(false)
+  const modeVersionRef = useRef(0)
+  const loadMoreVersionRef = useRef(0)
+  const [sentinelVisible, setSentinelVisible] = useState(false)
+
+  const current = users?.length ?? 0
+  const hasMore = !activeQuery && users !== undefined && users.length < total
 
   useEffect(() => {
-    viewport.current?.scrollTo({ top: 0, behavior: 'smooth' })
-  }, [page, viewport])
+    usersRef.current = users
+  }, [users])
 
   useEffect(() => {
+    // Reset immediately when switching between list and search modes; a smooth scroll
+    // could briefly leave the lazy-load sentinel in view and trigger extra pages.
+    listViewport.current?.scrollTo({ top: 0 })
+  }, [activeQuery])
+
+  useEffect(() => {
+    // A failed request rolled activeQuery back to the last applied value:
+    // the displayed data already matches it, so skip the redundant fetch.
+    if (skipNextFetchRef.current) {
+      skipNextFetchRef.current = false
+      return
+    }
+
+    let cancelled = false
+    const version = ++modeVersionRef.current
+
+    // Any pending load-more belongs to the previous list; discard its response.
+    loadMoreVersionRef.current += 1
+    loadingMoreRef.current = false
+    setLoadingMore(false)
+    setLoadMoreError(false)
+
+    const applyUsers = (list: UserInfoModel[]) => {
+      setUsers(list)
+      setSelectedId((prev) => {
+        if (list.length === 0) return null
+        if (prev && list.some((item) => item.id === prev)) return prev
+        return list[0].id ?? null
+      })
+    }
+
     const fetchData = async () => {
+      setSearching(true)
+
       try {
-        const res = await api.admin.adminUsers({
-          count: ITEM_COUNT_PER_PAGE,
-          skip: (page - 1) * ITEM_COUNT_PER_PAGE,
-        })
-        setUsers(res.data)
-        setCurrent((page - 1) * ITEM_COUNT_PER_PAGE + res.data.length)
+        if (activeQuery) {
+          const res = await api.admin.adminSearchUsers({ hint: activeQuery })
+          if (cancelled || version !== modeVersionRef.current) return
+
+          const results = res.data.data ?? []
+          const nextMatchMap: Record<string, UserSearchMatchModel[]> = {}
+          for (const result of results) {
+            if (result.user?.id) {
+              nextMatchMap[result.user.id] = result.matches ?? []
+            }
+          }
+
+          appliedQueryRef.current = activeQuery
+          applyUsers(results.map((result) => result.user))
+          setMatchMap(nextMatchMap)
+          setTotal(res.data.total ?? results.length)
+          setSearchCapped(results.length >= ITEM_COUNT_PER_PAGE)
+        } else {
+          const res = await api.admin.adminUsers({
+            count: ITEM_COUNT_PER_PAGE,
+            skip: 0,
+          })
+          if (cancelled || version !== modeVersionRef.current) return
+
+          const list = res.data.data ?? []
+          appliedQueryRef.current = ''
+          applyUsers(list)
+          setMatchMap({})
+          setTotal(res.data.total ?? 0)
+          setSearchCapped(false)
+        }
       } catch (err) {
-        showErrorMsg(err, t)
+        if (!cancelled && version === modeVersionRef.current) {
+          showErrorMsg(err, t)
+
+          const appliedQuery = appliedQueryRef.current
+          if (activeQuery !== appliedQuery) {
+            skipNextFetchRef.current = true
+            setActiveQuery(appliedQuery)
+          }
+        }
+      } finally {
+        if (!cancelled && version === modeVersionRef.current) setSearching(false)
       }
     }
 
     fetchData()
-  }, [page, update])
 
-  const onSearch = async () => {
+    return () => {
+      cancelled = true
+    }
+  }, [activeQuery, refreshToken, t])
+
+  const loadMore = useCallback(async () => {
+    if (activeQuery || searching || loadingMoreRef.current || !usersRef.current) return
+    if (usersRef.current.length >= total) return
+
+    const version = ++loadMoreVersionRef.current
+    const skip = usersRef.current.length
+    loadingMoreRef.current = true
+    setLoadingMore(true)
+    setLoadMoreError(false)
+
     try {
-      if (!hint) {
-        const res = await api.admin.adminUsers({
-          count: ITEM_COUNT_PER_PAGE,
-          skip: (page - 1) * ITEM_COUNT_PER_PAGE,
-        })
-        setUsers(res.data)
-        setCurrent((page - 1) * ITEM_COUNT_PER_PAGE + res.data.length)
-      } else {
-        const res = await api.admin.adminSearchUsers({ hint })
-        setUsers(res.data)
-        setCurrent(res.data.length)
+      const res = await api.admin.adminUsers({ count: ITEM_COUNT_PER_PAGE, skip })
+      if (version !== loadMoreVersionRef.current) return
+
+      const next = res.data.data ?? []
+      setUsers((prev) => {
+        const base = prev ?? []
+        const seen = new Set(base.map((item) => item.id))
+        const appended = next.filter((item) => item.id && !seen.has(item.id))
+        return appended.length === 0 ? base : [...base, ...appended]
+      })
+      setTotal((prev) => (next.length === 0 ? Math.min(prev, skip) : (res.data.total ?? prev)))
+    } catch (err) {
+      if (version === loadMoreVersionRef.current) {
+        showErrorMsg(err, t)
+        setLoadMoreError(true)
       }
-    } catch (e) {
-      showErrorMsg(e, t)
     } finally {
-      setSearching(false)
+      if (version === loadMoreVersionRef.current) {
+        loadingMoreRef.current = false
+        setLoadingMore(false)
+      }
+    }
+  }, [activeQuery, searching, t, total])
+
+  useEffect(() => {
+    const root = listViewport.current
+    const target = hasMore ? sentinelRef.current : null
+    if (!root || !target) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const lastEntry = entries[entries.length - 1]
+        setSentinelVisible(Boolean(lastEntry?.isIntersecting))
+      },
+      { root, rootMargin: `0px 0px ${LOAD_MORE_DISTANCE}px 0px` }
+    )
+    observer.observe(target)
+    return () => observer.disconnect()
+  }, [activeQuery, hasMore, searching])
+
+  useEffect(() => {
+    if (!sentinelVisible || !hasMore || activeQuery || searching || loadingMore || loadMoreError) return
+
+    // The observer state may lag behind layout changes after appending a page;
+    // only continue auto-loading while the sentinel is still near the viewport.
+    const viewport = listViewport.current
+    const sentinel = sentinelRef.current
+    if (viewport && sentinel) {
+      const viewportRect = viewport.getBoundingClientRect()
+      const sentinelRect = sentinel.getBoundingClientRect()
+      if (sentinelRect.top > viewportRect.bottom + LOAD_MORE_DISTANCE) return
+    }
+
+    void loadMore()
+  }, [activeQuery, hasMore, loadMore, loadMoreError, loadingMore, searching, sentinelVisible])
+
+  const selectedUser = useMemo(() => {
+    if (!users || users.length === 0) return null
+    return users.find((item) => item.id === selectedId) ?? users[0]
+  }, [users, selectedId])
+
+  const onSearch = () => {
+    const query = hint.trim()
+    if (!query) {
+      if (activeQuery) setActiveQuery('')
+      return
+    }
+
+    if (query === activeQuery) {
+      setRefreshToken((prev) => prev + 1)
+    } else {
+      setActiveQuery(query)
     }
   }
 
+  const onClearSearch = () => {
+    setHint('')
+    if (activeQuery) setActiveQuery('')
+  }
+
+  const onRetryLoadMore = () => {
+    setLoadMoreError(false)
+    void loadMore()
+  }
+
+  const onSelectUser = (id: string) => {
+    if (id === selectedUser?.id) return
+    setSelectedId(id)
+  }
+
   const onToggleActive = async (user: UserInfoModel) => {
+    if (!user.id) return
+    const userId = user.id
+
     setDisabled(true)
 
     try {
-      await api.admin.adminUpdateUserInfo(user.id!, {
-        emailConfirmed: !user.emailConfirmed,
-      })
-      if (users) {
-        updateUsers(
-          users.map((u) =>
-            u.id === user.id
-              ? {
-                  ...u,
-                  emailConfirmed: !u.emailConfirmed,
-                }
-              : u
-          )
-        )
-      }
+      const nextConfirmed = !user.emailConfirmed
+      await api.admin.adminUpdateUserInfo(userId, { emailConfirmed: nextConfirmed })
+      setUsers((prev) => prev?.map((item) => (item.id === userId ? { ...item, emailConfirmed: nextConfirmed } : item)))
     } catch (e) {
       showErrorMsg(e, t)
     } finally {
@@ -127,17 +276,21 @@ const Users: FC = () => {
   }
 
   const onResetPassword = async (user: UserInfoModel) => {
+    if (!user.id) return
+    const userId = user.id
+
     setDisabled(true)
     try {
-      const res = await api.admin.adminResetPassword(user.id!)
+      const res = await api.admin.adminResetPassword(userId)
 
       modals.openModal({
         title: t('admin.content.users.reset.title', {
           name: user.userName,
         }),
+        closeButtonProps: { 'aria-label': t('common.modal.close') },
 
         children: (
-          <Stack>
+          <Stack gap="md">
             <Text>
               <Trans i18nKey="admin.content.users.reset.content" />
             </Text>
@@ -167,11 +320,12 @@ const Users: FC = () => {
   }
 
   const onDelete = async (user: UserInfoModel) => {
-    try {
-      setDisabled(true)
-      if (!user.id) return
+    if (!user.id) return
+    const userId = user.id
 
-      await api.admin.adminDeleteUser(user.id)
+    setDisabled(true)
+    try {
+      await api.admin.adminDeleteUser(userId)
       showNotification({
         message: t('admin.notification.users.deleted', {
           name: user.userName,
@@ -179,11 +333,36 @@ const Users: FC = () => {
         color: 'teal',
         icon: <Icon path={mdiCheck} size={1} />,
       })
-      if (users) {
-        updateUsers(users.filter((x) => x.id !== user.id))
+
+      const currentList = users ?? []
+      const latestList = usersRef.current ?? currentList
+      const index = latestList.findIndex((item) => item.id === userId)
+      const remaining = latestList.filter((item) => item.id !== userId)
+      const nextId = remaining[Math.min(Math.max(index, 0), remaining.length - 1)]?.id ?? null
+
+      setUsers(remaining)
+      setMatchMap((prev) => {
+        const next = { ...prev }
+        delete next[userId]
+        return next
+      })
+
+      // Only move the selection when the deleted user is still the selected one;
+      // a selection made while the request was in flight must be preserved.
+      setSelectedId((prev) => (prev === userId ? nextId : prev))
+
+      // Cancel any in-flight load-more request so its offset cannot race with the deletion.
+      loadMoreVersionRef.current += 1
+      loadingMoreRef.current = false
+      setLoadingMore(false)
+      setLoadMoreError(false)
+
+      const nextTotal = Math.max(0, total - 1)
+      setTotal(nextTotal)
+
+      if (activeQuery || (remaining.length === 0 && nextTotal > 0)) {
+        setRefreshToken((prev) => prev + 1)
       }
-      setCurrent(current - 1)
-      setUpdate((prev) => prev + 1)
     } catch (e: any) {
       showErrorMsg(e, t)
     } finally {
@@ -191,159 +370,172 @@ const Users: FC = () => {
     }
   }
 
+  const onSaved = (user: UserInfoModel) => {
+    setUsers((prev) => prev?.map((item) => (item.id === user.id ? { ...item, ...user } : item)))
+    // Search results depend on the edited fields; refresh only search mode.
+    if (activeQuery) setRefreshToken((prev) => prev + 1)
+  }
+
   return (
     <AdminPage
-      isLoading={searching || !users}
+      isLoading={!users || metadataLoading}
       head={
         <>
-          <TextInput
-            w="36%"
-            leftSection={<Icon path={mdiMagnify} size={1} />}
-            placeholder={t('admin.placeholder.users.search')}
-            value={hint}
-            onChange={setHint}
-            onKeyDown={(e) => {
-              if (!searching && e.key === 'Enter') onSearch()
-            }}
-            rightSection={<Icon path={mdiAccountOutline} size={1} />}
-          />
-          <Group justify="right">
-            <Text fw="bold" size="sm">
-              <Trans
-                i18nKey="admin.content.users.stats"
-                values={{
-                  current,
-                  total,
-                }}
-              >
-                _<Code>_</Code>_
-              </Trans>
-            </Text>
-            <ActionIcon size="lg" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-              <Icon path={mdiArrowLeftBold} size={1} />
-            </ActionIcon>
-            <Text fw="bold" size="sm">
-              {page}
-            </Text>
-            <ActionIcon size="lg" disabled={page * ITEM_COUNT_PER_PAGE >= total} onClick={() => setPage(page + 1)}>
-              <Icon path={mdiArrowRightBold} size={1} />
-            </ActionIcon>
+          <Group gap="xs" wrap="nowrap" style={{ flex: '1 1 auto', minWidth: 0 }}>
+            <TextInput
+              style={{ flex: '1 1 auto', minWidth: 0, maxWidth: 440 }}
+              leftSection={<Icon path={mdiMagnify} size={1} />}
+              placeholder={t('admin.placeholder.users.search')}
+              aria-label={t('admin.placeholder.users.search')}
+              value={hint}
+              onChange={setHint}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') onSearch()
+              }}
+              rightSection={
+                hint ? (
+                  <ActionIcon
+                    variant="subtle"
+                    color="gray"
+                    size="sm"
+                    aria-label={t('common.button.clear')}
+                    onClick={onClearSearch}
+                  >
+                    <Icon path={mdiCloseCircleOutline} size={0.9} />
+                  </ActionIcon>
+                ) : null
+              }
+              rightSectionWidth={hint ? 36 : undefined}
+            />
+            <Button loading={searching} onClick={onSearch} style={{ flexShrink: 0 }}>
+              {t('admin.button.users.search')}
+            </Button>
+          </Group>
+          <Group justify="right" gap="xs" wrap="nowrap" style={{ flexShrink: 0 }}>
+            {activeQuery && searchCapped ? (
+              <Text fw="bold" size="sm" c="orange" data-user-stats>
+                {t('admin.content.users.search_capped', { count: current })}
+              </Text>
+            ) : (
+              <Text fw="bold" size="sm" data-user-stats>
+                <Trans
+                  i18nKey="admin.content.users.stats"
+                  values={{
+                    current,
+                    total,
+                  }}
+                >
+                  _<Code>_</Code>_
+                </Trans>
+              </Text>
+            )}
           </Group>
         </>
       }
     >
-      <Paper shadow="md" p="xs" w="100%">
-        <ScrollArea viewportRef={viewport} offsetScrollbars scrollbarSize={4} h="calc(100vh - 190px)">
-          <Table className={tableClasses.table}>
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th miw="1.8rem">{t('admin.label.users.active')}</Table.Th>
-                <Table.Th>{t('common.label.user')}</Table.Th>
-                <Table.Th>{t('account.label.email')}</Table.Th>
-                <Table.Th>{t('common.label.ip')}</Table.Th>
-                <Table.Th>{t('account.label.real_name')}</Table.Th>
-                <Table.Th>{t('account.label.student_id')}</Table.Th>
-                <Table.Th />
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {users &&
-                users.map((user) => (
-                  <Table.Tr key={user.id}>
-                    <Table.Td>
-                      <Switch
-                        disabled={disabled}
-                        checked={user.emailConfirmed ?? false}
-                        onChange={() => onToggleActive(user)}
-                      />
-                    </Table.Td>
-                    <Table.Td>
-                      <Group wrap="nowrap" justify="space-between" gap="xs" miw={0}>
-                        <Group wrap="nowrap" justify="left" miw={0}>
-                          <Avatar alt="avatar" src={user.avatar} radius="xl">
-                            {user.userName?.slice(0, 1) ?? 'U'}
-                          </Avatar>
-                          <ScrollingText
-                            text={user.userName ?? ''}
-                            size="sm"
-                            w="12rem"
-                            textProps={{ ff: 'monospace', fw: 'bold' }}
-                          />
-                        </Group>
-                        <Badge size="sm" color={RoleColorMap.get(user.role ?? Role.User)}>
-                          {user.role}
-                        </Badge>
-                      </Group>
-                    </Table.Td>
-                    <Table.Td>
-                      <Text size="sm" truncate maw="14rem" title={user.email ?? undefined}>
-                        {user.email}
-                      </Text>
-                    </Table.Td>
-                    <Table.Td>
-                      <Text truncate maw="8rem" size="sm" ff="monospace" title={user.ip ?? undefined}>
-                        {user.ip}
-                      </Text>
-                    </Table.Td>
-                    <Table.Td>
-                      <Text truncate maw="10rem" size="sm" title={user.realName || undefined}>
-                        {user.realName ?? t('admin.placeholder.users.real_name')}
-                      </Text>
-                    </Table.Td>
-                    <Table.Td>
-                      <Text truncate maw="8rem" size="sm" ff="monospace" title={user.stdNumber ?? undefined}>
-                        {user.stdNumber ?? t('admin.placeholder.users.student_id')}
-                      </Text>
-                    </Table.Td>
-                    <Table.Td align="right">
-                      <Group wrap="nowrap" gap="sm" justify="right">
-                        <ActionIcon
-                          color="blue"
-                          onClick={() => {
-                            setActiveUser(user)
-                            setEditModalOpened(true)
-                          }}
-                        >
-                          <Icon path={mdiPencilOutline} size={1} />
-                        </ActionIcon>
-                        <ActionIconWithConfirm
-                          iconPath={mdiLockReset}
-                          color="orange"
-                          message={t('admin.content.users.reset.message', {
-                            name: user.userName,
-                          })}
-                          disabled={disabled}
-                          onClick={() => onResetPassword(user)}
-                        />
-                        <ActionIconWithConfirm
-                          iconPath={mdiDeleteOutline}
-                          color="alert"
-                          message={t('admin.content.users.delete', {
-                            name: user.userName,
-                          })}
-                          disabled={disabled || user.id === currentUser?.userId}
-                          onClick={() => onDelete(user)}
-                        />
-                      </Group>
-                    </Table.Td>
-                  </Table.Tr>
-                ))}
-            </Table.Tbody>
-          </Table>
-        </ScrollArea>
-        <UserEditModal
-          size="35%"
-          title={t('admin.button.users.edit')}
-          user={activeUser}
-          opened={editModalOpened}
-          onClose={() => setEditModalOpened(false)}
-          mutateUser={(user: UserInfoModel) => {
-            updateUsers(
-              [user, ...(users?.filter((n) => n.id !== user.id) ?? [])].sort((a, b) => (a.id! < b.id! ? -1 : 1))
-            )
-          }}
-        />
-      </Paper>
+      <div className={classes.layout}>
+        <Paper shadow="md" p={0} className={classes.panel} data-panel="list">
+          <div className={classes.listHeader}>
+            <Text
+              size="sm"
+              fw={700}
+              c={activeQuery ? 'blue' : undefined}
+              truncate
+              className={classes.listTitle}
+              title={
+                activeQuery
+                  ? t('admin.content.users.search_title', { hint: activeQuery })
+                  : t('admin.content.users.list_title')
+              }
+            >
+              {activeQuery
+                ? t('admin.content.users.search_title', { hint: activeQuery })
+                : t('admin.content.users.list_title')}
+            </Text>
+            {searching && <Loader size="xs" data-list-loading aria-hidden />}
+          </div>
+          <div className={classes.listBody}>
+            <ScrollArea
+              h="100%"
+              type="auto"
+              scrollbarSize={8}
+              offsetScrollbars
+              scrollbars="y"
+              viewportRef={listViewport}
+            >
+              <div className={classes.listStack}>
+                {users && users.length > 0 ? (
+                  users.map((user) => (
+                    <UserListRow
+                      key={user.id}
+                      user={user}
+                      selected={user.id === selectedUser?.id}
+                      matches={user.id ? matchMap[user.id] : undefined}
+                      searchQuery={activeQuery}
+                      metadataFields={metadataFields}
+                      displayFields={displayFields}
+                      onSelect={onSelectUser}
+                    />
+                  ))
+                ) : (
+                  <div className={classes.listEmpty} data-user-empty="list">
+                    <Empty
+                      mdiPath={activeQuery ? mdiAccountSearchOutline : mdiAccountOutline}
+                      iconSize={2.5}
+                      fontSize="sm"
+                      description={
+                        activeQuery
+                          ? t('admin.content.users.search_empty', { hint: activeQuery })
+                          : t('common.content.no_data')
+                      }
+                    />
+                  </div>
+                )}
+              </div>
+              {!activeQuery && users && users.length > 0 && (hasMore || loadingMore || loadMoreError) && (
+                <div className={classes.listFooter} data-list-more={hasMore ? 'true' : undefined}>
+                  <div className={classes.listFooterStatus}>
+                    {loadingMore && <Loader size="xs" data-list-loading-more aria-hidden />}
+                    {!loadingMore && loadMoreError && (
+                      <Button variant="subtle" size="xs" onClick={onRetryLoadMore} data-list-retry>
+                        {t('common.button.retry')}
+                      </Button>
+                    )}
+                  </div>
+                  <div ref={sentinelRef} className={classes.listSentinel} aria-hidden />
+                </div>
+              )}
+            </ScrollArea>
+          </div>
+        </Paper>
+        <Paper shadow="md" p={0} className={classes.panel} data-panel="detail">
+          {selectedUser ? (
+            <UserDetailPanel
+              user={selectedUser}
+              metadataFields={metadataFields}
+              metadataLoading={metadataLoading}
+              disabled={disabled}
+              onToggleActive={onToggleActive}
+              onResetPassword={onResetPassword}
+              onDelete={onDelete}
+              onSaved={onSaved}
+            />
+          ) : (
+            <Center className={classes.detailEmpty} data-user-empty="detail">
+              <Empty
+                mdiPath={activeQuery ? mdiAccountSearchOutline : mdiAccountOutline}
+                iconSize={3}
+                fontSize="sm"
+                description={
+                  activeQuery
+                    ? t('admin.content.users.search_empty', { hint: activeQuery })
+                    : t('admin.content.users.select_prompt')
+                }
+              />
+            </Center>
+          )}
+        </Paper>
+      </div>
     </AdminPage>
   )
 }

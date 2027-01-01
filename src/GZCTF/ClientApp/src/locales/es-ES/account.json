@@ -12,7 +12,8 @@
     "reset": "Restablecer contraseña",
     "save_profile": "Guardar perfil",
     "update_email": "Cambiar correo electrónico",
-    "verify_account": "Verificar cuenta"
+    "verify_account": "Verificar cuenta",
+    "update_avatar": "Cambiar avatar"
   },
   "content": {
     "confirm": {
@@ -21,7 +22,8 @@
     "link_check": "Por favor, verifica tu enlace de activación y vuelve a intentarlo",
     "link_invalid": "¡Vaya! Hay algo mal con tu enlace de activación",
     "profile": {
-      "update_email_note": "Después de cambiar tu correo electrónico, ya no podrás iniciar sesión usando tu correo original.<br/>Se enviará un correo a tu nueva dirección de email, haz clic en el enlace del mismo para completar la verificación."
+      "update_email_note": "Después de cambiar tu correo electrónico, ya no podrás iniciar sesión usando tu correo original.<br/>Se enviará un correo a tu nueva dirección de email, haz clic en el enlace del mismo para completar la verificación.",
+      "unsaved": "Cambios sin guardar"
     },
     "verify": {
       "message": "Por favor haz clic en el botón de abajo para verificar la cuenta."
@@ -37,7 +39,6 @@
     "welcome": "Hola, {{decodeEmail}}👋"
   },
   "label": {
-    "bio": "Descripción",
     "captcha": "Captcha",
     "email": "Correo electrónico",
     "email_new": "Nuevo correo electrónico",
@@ -124,7 +125,6 @@
     "not_match": "La contraseña repetida es incorrecta"
   },
   "placeholder": {
-    "bio": "Esta persona es perezosa, no escribió nada",
     "computing": "Por favor espere un momento mientras computando..."
   },
   "title": {
@@ -135,6 +135,8 @@
     "register": "Registrar",
     "reset": "Restablecer contraseña",
     "verify": "Verificación de cuenta",
-    "verify_email": "Verificación de correo pendiente"
+    "verify_email": "Verificación de correo pendiente",
+    "basic": "Información básica",
+    "account": "Cuenta"
   }
 }

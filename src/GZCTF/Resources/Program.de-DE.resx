@@ -1156,4 +1156,82 @@
   <data name="Model_PasskeyNameTooLong" xml:space="preserve">
     <value>Der Passkey-Name darf höchstens {1} Zeichen lang sein</value>
   </data>
+  <data name="Model_FieldRequired" xml:space="preserve">
+    <value>Feld ist erforderlich</value>
+  </data>
+  <data name="Model_ValueMustBeString" xml:space="preserve">
+    <value>Der Wert muss eine Zeichenkette sein</value>
+  </data>
+  <data name="Model_ValueExceedsMaxLength" xml:space="preserve">
+    <value>Der Wert überschreitet die maximale Länge von {0}</value>
+  </data>
+  <data name="Model_ValuePatternMismatch" xml:space="preserve">
+    <value>Der Wert entspricht nicht dem erforderlichen Muster</value>
+  </data>
+  <data name="Model_ValueMustBeNumber" xml:space="preserve">
+    <value>Der Wert muss eine Zahl sein</value>
+  </data>
+  <data name="Model_ValueMustBeAtLeast" xml:space="preserve">
+    <value>Der Wert muss mindestens {0} betragen</value>
+  </data>
+  <data name="Model_ValueMustBeAtMost" xml:space="preserve">
+    <value>Der Wert darf höchstens {0} betragen</value>
+  </data>
+  <data name="Model_ValueMustBeBoolean" xml:space="preserve">
+    <value>Der Wert muss ein boolescher Wert sein</value>
+  </data>
+  <data name="Model_InvalidOptionSelected" xml:space="preserve">
+    <value>Ungültige Option ausgewählt</value>
+  </data>
+  <data name="Model_ValueMustBeArray" xml:space="preserve">
+    <value>Der Wert muss ein Array sein</value>
+  </data>
+  <data name="Model_ArrayItemsMustBeStrings" xml:space="preserve">
+    <value>Array-Elemente müssen Zeichenketten sein</value>
+  </data>
+  <data name="Model_InvalidOptionSelectedWithValue" xml:space="preserve">
+    <value>Ungültige Option ausgewählt: {0}</value>
+  </data>
+  <data name="Model_FieldIsLocked" xml:space="preserve">
+    <value>Feld '{0}' ist gesperrt und kann nicht geändert werden</value>
+  </data>
+  <data name="Model_UnknownMetadataField" xml:space="preserve">
+    <value>Unbekanntes Metadatenfeld: {0}</value>
+  </data>
+  <data name="Model_FieldKeyAlreadyExists" xml:space="preserve">
+    <value>Der Feldschlüssel existiert bereits</value>
+  </data>
+  <data name="Model_BuiltinFieldNotDeletable" xml:space="preserve">
+    <value>Integrierte Felder können nicht gelöscht werden; verwenden Sie „In Ansichten ausgeblendet“, um festzulegen, wo sie angezeigt werden</value>
+  </data>
+  <data name="Model_KeyMismatch" xml:space="preserve">
+    <value>Schlüssel stimmt nicht überein</value>
+  </data>
+  <data name="Model_FieldValidationFailed" xml:space="preserve">
+    <value>Validierung des Feldes '{0}' fehlgeschlagen: {1}</value>
+  </data>
+  <data name="Model_ValueMustBeDateTime" xml:space="preserve">
+    <value>Der Wert muss ein gültiges Datum mit Uhrzeit sein</value>
+  </data>
+  <data name="Model_ValuePatternTimeout" xml:space="preserve">
+    <value>Zeitüberschreitung bei der Wertvalidierung</value>
+  </data>
+  <data name="Model_FieldKeyInvalid" xml:space="preserve">
+    <value>Der Feldschlüssel darf nur Buchstaben, Ziffern, Unterstriche und Bindestriche enthalten</value>
+  </data>
+  <data name="Model_FieldPatternInvalid" xml:space="preserve">
+    <value>Ungültiges Muster für einen regulären Ausdruck</value>
+  </data>
+  <data name="Model_FieldDefaultValueInvalid" xml:space="preserve">
+    <value>Ungültiger Standardwert: {0}</value>
+  </data>
+  <data name="Model_ValueMustBeDate" xml:space="preserve">
+    <value>Der Wert muss ein Datum zu UTC-Mitternacht sein</value>
+  </data>
+  <data name="Model_FieldRangeInvalid" xml:space="preserve">
+    <value>Der Minimalwert darf nicht größer als der Maximalwert sein</value>
+  </data>
+  <data name="Model_FieldOptionsRequired" xml:space="preserve">
+    <value>Mindestens eine Option ist erforderlich</value>
+  </data>
 </root>

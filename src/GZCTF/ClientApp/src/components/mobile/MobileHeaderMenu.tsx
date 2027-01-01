@@ -35,10 +35,9 @@ export const MobileHeaderMenu: FC<MobileHeaderMenuProps> = ({ onOpenColorModal }
       shadow="md"
       opened={opened}
       onClose={() => setOpened(false)}
-      width="min(19rem, calc(100vw - 1.5rem))"
       offset={13}
       position="bottom-end"
-      classNames={{ item: classes.item }}
+      classNames={{ item: classes.item, dropdown: classes.dropdown }}
     >
       <Menu.Target>
         <Burger opened={opened} onClick={() => setOpened((o) => !o)} />

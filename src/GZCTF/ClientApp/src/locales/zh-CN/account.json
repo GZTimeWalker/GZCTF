@@ -10,9 +10,10 @@
     "recovery": "发送重置邮件",
     "register": "注册",
     "reset": "重置密码",
-    "save_profile": "保存个人信息",
+    "save_profile": "保存个人资料",
     "update_email": "更改邮箱",
-    "verify_account": "验证账户"
+    "verify_account": "验证账户",
+    "update_avatar": "更换头像"
   },
   "content": {
     "confirm": {
@@ -21,7 +22,8 @@
     "link_check": "请检查链接是否正确后再次访问",
     "link_invalid": "Ouch! 你的链接好像有问题",
     "profile": {
-      "update_email_note": "更改邮箱后，您将不能通过原邮箱登录。<br/>一封邮件将发送至新邮箱，点击其中链接完成验证。"
+      "update_email_note": "更改邮箱后，您将不能通过原邮箱登录。<br/>一封邮件将发送至新邮箱，点击其中链接完成验证。",
+      "unsaved": "有未保存的修改"
     },
     "verify": {
       "message": "请点击下方按钮验证账户。"
@@ -37,7 +39,6 @@
     "welcome": "{{decodeEmail}}, 你好👋"
   },
   "label": {
-    "bio": "描述",
     "captcha": "验证码",
     "email": "邮箱",
     "email_new": "新邮箱",
@@ -73,7 +74,7 @@
     "logout": "登出成功",
     "profile": {
       "password_updated": "密码已修改，请重新登录",
-      "profile_updated": "个人信息已更新"
+      "profile_updated": "个人资料已更新"
     },
     "register": {
       "logged_in": "注册成功",
@@ -124,7 +125,6 @@
     "not_match": "重复密码有误"
   },
   "placeholder": {
-    "bio": "这个人很懒，什么都没有写",
     "computing": "计算中，请稍等..."
   },
   "title": {
@@ -135,6 +135,8 @@
     "register": "注册",
     "reset": "重置密码",
     "verify": "账户验证",
-    "verify_email": "等待邮箱验证"
+    "verify_email": "等待邮箱验证",
+    "basic": "基本信息",
+    "account": "账户"
   }
 }

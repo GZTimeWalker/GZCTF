@@ -1,4 +1,6 @@
-﻿namespace GZCTF.Models.Request.Account;
+using System.Text.Json.Serialization;
+
+namespace GZCTF.Models.Request.Account;
 
 /// <summary>
 /// Basic account information
@@ -26,41 +28,30 @@ public class ProfileUserInfoModel
     public string? Email { get; set; }
 
     /// <summary>
-    /// Bio
-    /// </summary>
-    public string? Bio { get; set; }
-
-    /// <summary>
     /// Phone number
     /// </summary>
     public string? Phone { get; set; }
-
-    /// <summary>
-    /// Real name
-    /// </summary>
-    public string? RealName { get; set; }
-
-    /// <summary>
-    /// Student ID
-    /// </summary>
-    public string? StdNumber { get; set; }
 
     /// <summary>
     /// Avatar URL
     /// </summary>
     public string? Avatar { get; set; }
 
+    /// <summary>
+    /// User metadata (custom fields)
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public MetadataStore? Metadata { get; set; }
+
     internal static ProfileUserInfoModel FromUserInfo(UserInfo user) =>
         new()
         {
             UserId = user.Id,
-            Bio = user.Bio,
             Email = user.Email,
             UserName = user.UserName,
-            RealName = user.RealName,
             Phone = user.PhoneNumber,
             Avatar = user.AvatarUrl,
-            StdNumber = user.StdNumber,
+            Metadata = user.Metadata,
             Role = user.Role
         };
 }

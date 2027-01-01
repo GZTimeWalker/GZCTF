@@ -6,6 +6,7 @@
     "uploading": "프로필 사진 업로드 중"
   },
   "button": {
+    "clear": "지우기",
     "copy": "클립보드에 저장",
     "reset": "설정 초기화",
     "retry": "다시 시도",
@@ -109,6 +110,7 @@
   },
   "modal": {
     "cancel": "취소",
+    "close": "닫기",
     "confirm": "확인",
     "confirm_delete": "삭제 확인",
     "confirm_update": "업데이트 확인",

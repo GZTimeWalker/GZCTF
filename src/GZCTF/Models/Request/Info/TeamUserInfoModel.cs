@@ -1,5 +1,3 @@
-﻿using System.Text.Json.Serialization;
-
 namespace GZCTF.Models.Request.Info;
 
 /// <summary>
@@ -18,11 +16,6 @@ public class TeamUserInfoModel
     public string? UserName { get; set; }
 
     /// <summary>
-    /// Bio
-    /// </summary>
-    public string? Bio { get; set; }
-
-    /// <summary>
     /// Avatar URL
     /// </summary>
     public string? Avatar { get; set; }
@@ -31,16 +24,4 @@ public class TeamUserInfoModel
     /// Is Captain
     /// </summary>
     public bool Captain { get; set; }
-
-    /// <summary>
-    /// Real name, used for generating the scoreboard
-    /// </summary>
-    [JsonIgnore]
-    public string? RealName { get; set; }
-
-    /// <summary>
-    /// Student number, used for generating the scoreboard
-    /// </summary>
-    [JsonIgnore]
-    public string? StudentNumber { get; set; }
 }

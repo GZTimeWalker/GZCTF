@@ -6,6 +6,7 @@
     "uploading": "Uploading avatar"
   },
   "button": {
+    "clear": "Clear",
     "copy": "Copy to Clipboard",
     "reset": "Reset",
     "retry": "Retry",
@@ -109,6 +110,7 @@
   },
   "modal": {
     "cancel": "Cancel",
+    "close": "Close",
     "confirm": "Confirm",
     "confirm_delete": "Confirm delete",
     "confirm_update": "Confirm Update",

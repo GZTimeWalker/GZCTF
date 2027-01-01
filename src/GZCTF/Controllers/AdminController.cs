@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
 using System.Net.Mime;
 using GZCTF.Extensions;
@@ -40,8 +40,10 @@ public class AdminController(
     IConfigService configService,
     IGameRepository gameRepository,
     ITeamRepository teamRepository,
-    IContainerRepository containerRepository,
     IServiceProvider serviceProvider,
+    IContainerRepository containerRepository,
+    IUserMetadataFieldRepository metadataRepository,
+    IUserSearchRepository searchRepository,
     IParticipationRepository participationRepository,
     IStringLocalizer<Program> localizer) : ControllerBase
 {
@@ -227,6 +229,23 @@ public class AdminController(
     public async Task<IActionResult> AddUsers([FromBody] UserCreateModel[] model, CancellationToken token = default)
     {
         var currentUser = await userAccessor.GetAsync(User);
+
+        // Validate the whole batch before writing users so a rejected import leaves no accounts.
+        var fieldDefs = (await metadataRepository.GetAllAsync(token))
+            .Where(pair => pair.Value.Source == UserMetadataFieldSource.Custom)
+            .ToDictionary(pair => pair.Key, pair => pair.Value);
+        foreach (var user in model)
+        {
+            if (user.Metadata is null)
+                continue;
+
+            var candidate = new UserInfo();
+            if (!candidate.UpdateUserMetadataByAdmin(user.Metadata, localizer, fieldDefs, out var errorResponse))
+                return BadRequest(new RequestResponse(errorResponse));
+
+            user.Metadata = candidate.Metadata;
+        }
+
         var trans = await teamRepository.BeginTransactionAsync(token);
 
         try
@@ -264,7 +283,7 @@ public class AdminController(
             }
 
             var teams = new List<Team>();
-            foreach (var (user, teamName) in users)
+            foreach ((UserInfo user, var teamName) in users)
             {
                 if (teamName is null)
                     continue;
@@ -306,20 +325,23 @@ public class AdminController(
     /// <response code="401">Unauthorized user</response>
     /// <response code="403">Forbidden</response>
     [HttpPost("Users/Search")]
-    [ProducesResponseType(typeof(ArrayResponse<UserInfoModel>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> SearchUsers([FromQuery] string hint, CancellationToken token = default)
+    [ProducesResponseType(typeof(ArrayResponse<UserSearchResultModel>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> SearchUsers([FromQuery] string? hint = null, CancellationToken token = default)
     {
-        var loweredHint = hint.ToLower();
-        var data = await userManager.Users.Where(item =>
-            item.UserName!.ToLower().Contains(loweredHint) ||
-            item.StdNumber.ToLower().Contains(loweredHint) ||
-            item.Email!.ToLower().Contains(loweredHint) ||
-            item.PhoneNumber!.ToLower().Contains(loweredHint) ||
-            item.Id.ToString().ToLower().Contains(loweredHint) ||
-            item.RealName.ToLower().Contains(loweredHint)
-        ).OrderBy(e => e.Id).Take(30).ToArrayAsync(token);
+        var results = await searchRepository.SearchAsync(hint, token);
 
-        return Ok(data.Select(UserInfoModel.FromUserInfo).ToResponse());
+        var data = results.Select(result => new UserSearchResultModel
+        {
+            User = UserInfoModel.FromUserInfo(result.User),
+            Matches = result.Matches.Select(match => new UserSearchMatchModel
+            {
+                Field = match.Field,
+                Value = match.Value,
+                IsMetadata = match.IsMetadata
+            }).ToArray()
+        }).ToArray();
+
+        return Ok(data.ToResponse());
     }
 
     /// <summary>
@@ -394,13 +416,30 @@ public class AdminController(
     [HttpPut("Users/{userid}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> UpdateUserInfo(string userid, [FromBody] AdminUserInfoModel model)
+    public async Task<IActionResult> UpdateUserInfo(string userid,
+        [FromBody] AdminUserInfoModel model, CancellationToken token)
     {
         var user = await userManager.FindByIdAsync(userid);
 
         if (user is null)
             return NotFound(new RequestResponse(localizer[nameof(Resources.Program.Admin_UserNotFound)],
                 StatusCodes.Status404NotFound));
+
+        // Validate metadata before any Identity write.
+        MetadataStore? validatedMetadata = null;
+        if (model.Metadata is { Count: > 0 })
+        {
+            var fieldDefs = (await metadataRepository.GetAllAsync(token))
+                .Where(pair => pair.Value.Source == UserMetadataFieldSource.Custom)
+                .ToDictionary(pair => pair.Key, pair => pair.Value);
+            if (fieldDefs.Count > 0)
+            {
+                var candidate = new UserInfo { Metadata = user.Metadata };
+                if (!candidate.UpdateUserMetadataByAdmin(model.Metadata, localizer, fieldDefs, out var errorResponse))
+                    return BadRequest(new RequestResponse(errorResponse));
+                validatedMetadata = candidate.Metadata;
+            }
+        }
 
         if (model.UserName is not null && model.UserName != user.UserName)
         {
@@ -417,6 +456,9 @@ public class AdminController(
             if (!result.Succeeded)
                 return HandleIdentityError(result.Errors);
         }
+
+        if (validatedMetadata is not null)
+            user.Metadata = validatedMetadata;
 
         user.UpdateUserInfo(model);
         await userManager.UpdateAsync(user);

@@ -1,0 +1,92 @@
+{
+  "admin": {
+    "delete": "Delete Field",
+    "delete_confirm": "Delete field \"{{name}}\"? Existing values for this field will no longer be shown or editable.",
+    "description": "Define custom user fields shown on profiles, and choose which ones appear in user management and team review.",
+    "edit": "Edit Field",
+    "empty": "No user fields configured yet",
+    "key_immutable": "Cannot be edited after creation",
+    "new": "New Field",
+    "title": "User Fields",
+    "builtin_title": "Built-in Profile Fields",
+    "builtin_desc": "Built-in fields bound to account profile data. They share ordering and the \"Hidden in Views\" control with custom fields.",
+    "builtin_immutable": "A built-in field's key, type and constraints are fixed. You can still change its display name, order and visibility.",
+    "custom_title": "Custom Fields"
+  },
+  "desc": {
+    "default_value": "Used as the initial value when the field has no value set",
+    "hidden": "Hide from user lists and team review.",
+    "locked": "Only administrators can edit this field; regular users see it as read-only.",
+    "max_length": "Leave empty for no limit",
+    "max_value": "Leave empty for no upper bound",
+    "min_value": "Leave empty for no lower bound",
+    "options": "Type an option and press Enter to add it",
+    "order": "Lower values appear first",
+    "pattern": "Regular expression used to validate text values",
+    "required": "Users must provide a value for this field"
+  },
+  "field": {
+    "constraints": "Constraints",
+    "default_value": "Default Value",
+    "display_name": "Display Name",
+    "flags": "Flags",
+    "hidden": "Hidden in Views",
+    "key": "Field Key",
+    "locked": "Locked",
+    "max_length": "Maximum Length",
+    "max_value": "Maximum Value",
+    "min_value": "Minimum Value",
+    "options": "Options",
+    "order": "Display Order",
+    "pattern": "Validation Pattern",
+    "range": "Range",
+    "required": "Required",
+    "type": "Field Type"
+  },
+  "notification": {
+    "created": "Field created",
+    "deleted": "Field deleted",
+    "updated": "Field updated"
+  },
+  "placeholder": {
+    "default_value": "No default value",
+    "options": "Add an option",
+    "pattern": "^[0-9]+$"
+  },
+  "section": {
+    "title": "Additional Information",
+    "count": "{{count}} fields",
+    "footer_hint": "Fields are configured by an administrator. Locked fields are not submitted when saving."
+  },
+  "tooltip": {
+    "hidden": "Hidden in user lists and team review",
+    "locked": "Only administrators can edit this field"
+  },
+  "type": {
+    "boolean": "Boolean",
+    "date": "Date",
+    "datetime": "Date and Time",
+    "email": "Email",
+    "multiselect": "Multi Select",
+    "number": "Number",
+    "phone": "Phone",
+    "select": "Single Select",
+    "text": "Text",
+    "textarea": "Multi-line Text",
+    "url": "URL"
+  },
+  "validation": {
+    "display_name_required": "Display name is required",
+    "key_required": "Field key is required",
+    "max_length_invalid": "Maximum length must be greater than 0",
+    "min_max_invalid": "Minimum value cannot be greater than maximum value",
+    "number_invalid": "Enter a whole number",
+    "options_required": "Add at least one option",
+    "order_invalid": "Display order must be a whole number",
+    "required": "Please fill in the required field {{name}}"
+  },
+  "value": {
+    "no": "No",
+    "yes": "Yes"
+  }
+}

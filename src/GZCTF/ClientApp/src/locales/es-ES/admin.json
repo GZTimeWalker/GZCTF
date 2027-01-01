@@ -63,7 +63,12 @@
       "edit": "Editar Equipo"
     },
     "users": {
-      "edit": "Editar Usuario"
+      "deactivate": "Desactivar",
+      "discard": "Descartar cambios",
+      "edit": "Editar Usuario",
+      "next_page": "Página siguiente",
+      "prev_page": "Página anterior",
+      "search": "Buscar"
     },
     "writeups": {
       "download_all": "Descargar Todo"
@@ -361,7 +366,7 @@
           "description": "Lista de dominios de correo electrónico permitidos para registrarse. Separe múltiples dominios con comas, deje vacío para deshabilitar.",
           "label": "Lista blanca de dominios de correo electrónico"
         },
-        "title": "Política de cuenta",
+        "title": "Cuenta",
         "use_captcha": {
           "description": "Verificación al iniciar sesión, registrarse y recuperar",
           "label": "Habilitar CAPTCHA"
@@ -384,7 +389,7 @@
           "description": "La ventana de tiempo antes de que expire el contenedor para renovar",
           "label": "Ventana de Renovación (min)"
         },
-        "title": "Política de Contenedor"
+        "title": "Contenedor"
       },
       "platform": {
         "api_encryption": {
@@ -420,7 +425,7 @@
           "description": "Se mostrará en la parte superior de la página",
           "label": "Eslogan de la Plataforma"
         },
-        "title": "Configuraciones de la Plataforma"
+        "title": "Plataforma"
       }
     },
     "show_all": "Mostrar Todo",
@@ -433,12 +438,18 @@
     },
     "users": {
       "delete": "¿Estás seguro de que deseas eliminar al usuario {{name}}?",
+      "list_title": "Usuarios",
       "reset": {
         "content": "La contraseña del usuario ha sido restablecida, <strong>esta contraseña solo se mostrará una vez</strong>, por favor guárdala adecuadamente.",
         "message": "¿Estás seguro de que deseas restablecer la contraseña para {{name}}?",
         "title": "Restablecer contraseña para {{name}}"
       },
-      "stats": "<1>{{current}}</1> de <1>{{total}}</1> usuarios mostrados"
+      "search_capped": "Solo se muestran los primeros {{count}} resultados",
+      "search_empty": "Ningún usuario coincide con «{{hint}}»",
+      "search_title": "Resultados para «{{hint}}»",
+      "select_prompt": "Selecciona un usuario a la izquierda para ver los detalles",
+      "stats": "<1>{{current}}</1> de <1>{{total}}</1> usuarios mostrados",
+      "unsaved": "Cambios sin guardar"
     }
   },
   "label": {
@@ -461,6 +472,8 @@
     },
     "users": {
       "active": "Activar",
+      "id": "ID de usuario",
+      "inactive": "Inactivo",
       "last_visit": "Última Visita",
       "role": "Roles de Usuario"
     }
@@ -589,7 +602,7 @@
     },
     "users": {
       "real_name": "Vacío",
-      "search": "Buscar por ID/nombre de usuario/correo electrónico/número de estudiante/nombre real",
+      "search": "Buscar por ID/nombre de usuario/correo electrónico/teléfono/campos personalizados",
       "student_id": "00000000"
     }
   },

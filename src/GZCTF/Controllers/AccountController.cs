@@ -1,4 +1,5 @@
 using System.Net.Mime;
+using GZCTF.Extensions;
 using GZCTF.Middlewares;
 using GZCTF.Models.Internal;
 using GZCTF.Models.Request.Account;
@@ -26,6 +27,7 @@ public class AccountController(
     IHostEnvironment environment,
     ICaptchaService captcha,
     IConfigService configService,
+    IUserMetadataFieldRepository metadataRepository,
     IOptionsSnapshot<AccountPolicy> accountPolicy,
     IOptionsSnapshot<GlobalConfig> globalConfig,
     UserManager<UserInfo> userManager,
@@ -347,6 +349,7 @@ public class AccountController(
     /// Use this API to update username and description. User permissions required.
     /// </remarks>
     /// <param name="model"></param>
+    /// <param name="token"></param>
     /// <response code="200">User data updated successfully</response>
     /// <response code="400">Validation failed or user data update failed</response>
     /// <response code="401">Unauthorized</response>
@@ -354,9 +357,25 @@ public class AccountController(
     [RequireUser]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> Update([FromBody] ProfileUpdateModel model)
+    public async Task<IActionResult> Update([FromBody] ProfileUpdateModel model, CancellationToken token = default)
     {
         var user = await userAccessor.GetAsync(User);
+
+        // Validate metadata before any Identity write.
+        MetadataStore? validatedMetadata = null;
+        if (model.Metadata is { Count: > 0 })
+        {
+            var fieldDefs = (await metadataRepository.GetAllAsync(token))
+                .Where(pair => pair.Value.Source == UserMetadataFieldSource.Custom)
+                .ToDictionary(pair => pair.Key, pair => pair.Value);
+            if (fieldDefs.Count > 0)
+            {
+                var candidate = new UserInfo { Metadata = user!.Metadata };
+                if (!candidate.UpdateUserMetadataByUser(model.Metadata, localizer, fieldDefs, out var errorResponse))
+                    return BadRequest(new RequestResponse(errorResponse));
+                validatedMetadata = candidate.Metadata;
+            }
+        }
 
         if (model.UserName is not null && model.UserName != user!.UserName)
         {
@@ -370,6 +389,9 @@ public class AccountController(
             logger.Log(StaticLocalizer[nameof(Resources.Program.Account_UserUpdated), oldName!, user.UserName!],
                 user, TaskStatus.Success);
         }
+
+        if (validatedMetadata is not null)
+            user!.Metadata = validatedMetadata;
 
         user!.UpdateUserInfo(model);
         var result = await userManager.UpdateAsync(user);

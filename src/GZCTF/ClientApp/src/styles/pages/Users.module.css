@@ -1,0 +1,329 @@
+.layout {
+  display: grid;
+  grid-template-columns: clamp(19rem, 31%, 25rem) minmax(0, 1fr);
+  gap: var(--mantine-spacing-md);
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 190px);
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* master list */
+
+.listHeader {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-xs);
+  min-width: 0;
+  min-height: 2.25rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.listTitle {
+  min-width: 0;
+}
+
+.listBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+}
+
+.listStack {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.listFooter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2rem;
+  padding: 0.25rem 0 0.5rem;
+  min-width: 0;
+}
+
+.listFooterStatus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.5rem;
+}
+
+.listSentinel {
+  width: 100%;
+  height: 1px;
+}
+
+.listEmpty {
+  padding: 1.5rem 1rem;
+}
+
+.userRow {
+  position: relative;
+  min-width: 0;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  transition: background-color 120ms ease;
+}
+
+.userRow:last-child {
+  border-bottom: none;
+}
+
+.userRow:hover {
+  background-color: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
+}
+
+.userRow[data-active] {
+  background-color: light-dark(var(--mantine-color-blue-0), alpha(var(--mantine-color-blue-4), 0.16));
+  box-shadow: inset 3px 0 0 var(--mantine-primary-color-filled);
+}
+
+.userRow[data-active]:hover {
+  background-color: light-dark(var(--mantine-color-blue-1), alpha(var(--mantine-color-blue-4), 0.22));
+}
+
+.userRowButton {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--mantine-spacing-sm);
+  width: 100%;
+  min-width: 0;
+  padding: 0.625rem 1rem 0.625rem 0.75rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  appearance: none;
+}
+
+.userRowButton:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+}
+
+.userRowAvatar {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.userRowIdentity {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.userRowHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.userRowName {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.userRowBadges {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.roleBadge {
+  flex: 0 0 auto;
+}
+
+.userRowEmail {
+  min-width: 0;
+}
+
+.metaSummary {
+  min-width: 0;
+  margin-top: 2px;
+}
+
+.matchList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  margin-top: 0.375rem;
+  padding-top: 0.375rem;
+  border-top: 1px dashed var(--mantine-color-default-border);
+}
+
+.matchItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.matchField {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  max-width: 45%;
+  min-width: 0;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.matchField::after {
+  content: ':';
+  flex: 0 0 auto;
+}
+
+.matchFieldText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.matchHiddenIcon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  color: var(--mantine-color-dimmed);
+}
+
+.matchValue {
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* detail panel */
+
+.detailHeader {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-sm);
+  min-width: 0;
+  padding: 0.75rem var(--mantine-spacing-md);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.detailIdentity {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.detailIdentityText {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.detailNameLine {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.detailName {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.detailActions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+/* meta line (IP / last visited) inside the fixed detail header */
+
+.detailMetaLine {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  min-width: 0;
+  margin-top: 2px;
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.detailMetaLabel {
+  flex: 0 0 auto;
+  color: var(--mantine-color-dimmed);
+}
+
+.detailMetaValue {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-family: var(--mantine-font-family-monospace);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.detailMetaSep {
+  flex: 0 0 auto;
+  color: var(--mantine-color-dimmed);
+}
+
+.detailBody {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.detailBodyInner {
+  min-width: 0;
+  padding: var(--mantine-spacing-md);
+}
+
+.detailFooter {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-sm);
+  min-width: 0;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.detailEmpty {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--mantine-spacing-md);
+  text-align: center;
+}

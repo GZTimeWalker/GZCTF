@@ -12,7 +12,8 @@
     "reset": "Passwort zurücksetzen",
     "save_profile": "Profil speichern",
     "update_email": "E-Mail ändern",
-    "verify_account": "Konto verifizieren"
+    "verify_account": "Konto verifizieren",
+    "update_avatar": "Avatar ändern"
   },
   "content": {
     "confirm": {
@@ -21,7 +22,8 @@
     "link_check": "Bitte überprüfen Sie Ihren Aktivierungslink und versuchen Sie es erneut",
     "link_invalid": "Autsch! Mit Ihrem Aktivierungslink stimmt etwas nicht",
     "profile": {
-      "update_email_note": "Nach der Änderung Ihrer E-Mail können Sie sich nicht mehr mit Ihrer ursprünglichen E-Mail anmelden.<br/>Eine E-Mail wird an Ihre neue E-Mail-Adresse gesendet, klicken Sie auf den Link darin, um die Verifizierung abzuschließen."
+      "update_email_note": "Nach der Änderung Ihrer E-Mail können Sie sich nicht mehr mit Ihrer ursprünglichen E-Mail anmelden.<br/>Eine E-Mail wird an Ihre neue E-Mail-Adresse gesendet, klicken Sie auf den Link darin, um die Verifizierung abzuschließen.",
+      "unsaved": "Nicht gespeicherte Änderungen"
     },
     "verify": {
       "message": "Bitte klicken Sie auf die Schaltfläche unten, um das Konto zu verifizieren."
@@ -37,7 +39,6 @@
     "welcome": "Hallo, {{decodeEmail}}👋"
   },
   "label": {
-    "bio": "Beschreibung",
     "captcha": "Captcha",
     "email": "E-Mail",
     "email_new": "Neue E-Mail",
@@ -124,7 +125,6 @@
     "not_match": "Das wiederholte Passwort ist falsch"
   },
   "placeholder": {
-    "bio": "Diese Person ist faul, nichts geschrieben",
     "computing": "Bitte warte einen Moment während der Berechnung..."
   },
   "title": {
@@ -135,6 +135,8 @@
     "register": "Registrieren",
     "reset": "Passwort zurücksetzen",
     "verify": "Kontoverifizierung",
-    "verify_email": "E-Mail-Verifizierung ausstehend"
+    "verify_email": "E-Mail-Verifizierung ausstehend",
+    "basic": "Grundlegende Informationen",
+    "account": "Konto"
   }
 }

@@ -1,0 +1,20 @@
+.sideTabs {
+  width: 11.5rem;
+}
+
+.sideTab {
+  white-space: normal;
+  line-height: 1.25;
+}
+
+.sideTabLabel {
+  text-align: left;
+}
+
+.palette > * {
+  min-width: 0;
+}
+
+.palette :global(.mantine-ColorSwatch-root) {
+  min-width: 0;
+}

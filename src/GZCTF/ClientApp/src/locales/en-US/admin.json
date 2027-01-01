@@ -63,7 +63,12 @@
       "edit": "Edit Team"
     },
     "users": {
-      "edit": "Edit User"
+      "deactivate": "Deactivate",
+      "discard": "Discard Changes",
+      "edit": "Edit User",
+      "next_page": "Next Page",
+      "prev_page": "Previous Page",
+      "search": "Search"
     },
     "writeups": {
       "download_all": "Download All"
@@ -361,7 +366,7 @@
           "description": "List of allowed email domains to register. Separate multiple domains with commas, leave empty to disable.",
           "label": "Email Domain Whitelist"
         },
-        "title": "Account Policy",
+        "title": "Account",
         "use_captcha": {
           "description": "Verify on login, registration and recovery",
           "label": "Enable CAPTCHA"
@@ -384,7 +389,7 @@
           "description": "Time window before the container expires to renew",
           "label": "Renewal Window (min)"
         },
-        "title": "Container Policy"
+        "title": "Container"
       },
       "platform": {
         "api_encryption": {
@@ -420,7 +425,7 @@
           "description": "Will be displayed at the top of the page",
           "label": "Platform Slogan"
         },
-        "title": "Platform Settings"
+        "title": "Platform"
       }
     },
     "show_all": "Show All",
@@ -433,12 +438,18 @@
     },
     "users": {
       "delete": "Are you sure you want to delete user {{name}} ?",
+      "list_title": "Users",
       "reset": {
         "content": "The user password has been reset, <strong>this password will only show up once</strong>, please save it properly.",
         "message": "Are you sure you want to reset the password for {{name}}?",
         "title": "Reset password for {{name}}"
       },
-      "stats": "<1>{{current}}</1> out of <1>{{total}}</1> users displayed"
+      "search_capped": "Showing only the first {{count}} results",
+      "search_empty": "No users match \"{{hint}}\"",
+      "search_title": "Search results for \"{{hint}}\"",
+      "select_prompt": "Select a user on the left to view details",
+      "stats": "<1>{{current}}</1> out of <1>{{total}}</1> users displayed",
+      "unsaved": "Unsaved changes"
     }
   },
   "label": {
@@ -461,6 +472,8 @@
     },
     "users": {
       "active": "Activate",
+      "id": "User ID",
+      "inactive": "Inactive",
       "last_visit": "Last Visit",
       "role": "User Roles"
     }
@@ -589,7 +602,7 @@
     },
     "users": {
       "real_name": "Empty",
-      "search": "Search by ID/username/email/student ID/real name",
+      "search": "Search by ID/username/email/phone/custom fields",
       "student_id": "00000000"
     }
   },
