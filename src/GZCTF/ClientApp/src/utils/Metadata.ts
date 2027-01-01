@@ -20,14 +20,19 @@ dayjs.extend(utc)
 export type MetadataValues = Record<string, any>
 export type MetadataMode = 'user' | 'admin'
 
+/** Own-property lookup that is safe for `__proto__` keys. */
+export const getOwnRecordValue = <T>(record: Record<string, T> | null | undefined, key: string): T | undefined => {
+  if (record === null || record === undefined || !Object.prototype.hasOwnProperty.call(record, key)) {
+    return undefined
+  }
+  return record[key]
+}
+
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000
 
 /**
- * Date-only metadata values encode a calendar date as the epoch milliseconds of UTC midnight,
- * so the same value displays and edits as the same day in every timezone.
- *
- * Values written before this rule used local midnight. Non-midnight timestamps are treated as
- * that local calendar date and re-encoded at UTC midnight, so existing data keeps its day.
+ * Date-only values use UTC-midnight epoch milliseconds. Legacy non-midnight values are
+ * truncated with UTC components so every timezone maps them to the same day.
  */
 export const normalizeDateOnlyValue = (value: unknown): number | null => {
   const timestamp =
@@ -38,22 +43,20 @@ export const normalizeDateOnlyValue = (value: unknown): number | null => {
   if (Number.isNaN(date.getTime())) return null
   if (timestamp % MILLISECONDS_PER_DAY === 0) return timestamp
 
-  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
+  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())
 }
 
-/** Calendar value (`YYYY-MM-DD`) for Mantine's DatePickerInput. */
 export const getMetadataDatePickerValue = (value: unknown): string | null => {
   const normalized = normalizeDateOnlyValue(value)
   return normalized === null ? null : dayjs.utc(normalized).format('YYYY-MM-DD')
 }
 
-/** Convert DatePickerInput's selected day back to UTC midnight epoch milliseconds. */
 export const getMetadataDateOnlyTimestamp = (value: Date | string | null | undefined): number | null => {
   if (value === null || value === undefined || value === '') return null
 
   if (value instanceof Date) {
     if (Number.isNaN(value.getTime())) return null
-    return Date.UTC(value.getFullYear(), value.getMonth(), value.getDate())
+    return Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate())
   }
 
   const match = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(value.trim())
@@ -62,7 +65,7 @@ export const getMetadataDateOnlyTimestamp = (value: Date | string | null | undef
     return Number.isFinite(timestamp) ? timestamp : null
   }
 
-  const parsed = dayjs(value)
+  const parsed = dayjs.utc(value)
   if (!parsed.isValid()) return null
   return Date.UTC(parsed.year(), parsed.month(), parsed.date())
 }
@@ -375,15 +378,16 @@ export const buildMetadataPayload = (
   metadata: MetadataValues | null | undefined,
   mode: MetadataMode = 'user'
 ): MetadataValues => {
-  const payload: MetadataValues = {}
+  const entries: [string, unknown][] = []
 
   for (const field of sortMetadataFields(fields)) {
     if (isBuiltinMetadataField(field)) continue
     if (mode === 'user' && field.locked) continue
-    payload[field.key] = toMetadataPayloadValue(field, getMetadataEditorValue(field, metadata))
+    entries.push([field.key, toMetadataPayloadValue(field, getMetadataEditorValue(field, metadata))])
   }
 
-  return payload
+  // Object.fromEntries keeps `__proto__` as an own key.
+  return Object.fromEntries(entries)
 }
 
 export interface MetadataFieldDraft {

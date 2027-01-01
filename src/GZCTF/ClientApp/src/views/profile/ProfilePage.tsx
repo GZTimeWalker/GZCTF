@@ -9,7 +9,13 @@ import { PageLoading } from '@Components/PageLoading'
 import { PasskeyModal } from '@Components/PasskeyModal'
 import { PasswordChangeModal } from '@Components/PasswordChangeModal'
 import { WithNavBar } from '@Components/WithNavbar'
-import { buildMetadataPayload, getMetadataEditorValue, isEmptyMetadataValue, sortMetadataFields } from '@Utils/Metadata'
+import {
+  buildMetadataPayload,
+  getMetadataEditorValue,
+  getOwnRecordValue,
+  isEmptyMetadataValue,
+  sortMetadataFields,
+} from '@Utils/Metadata'
 import { IMAGE_MIME_TYPES, showErrorMsg, tryGetErrorMsg } from '@Utils/Shared'
 import { useIsMobile } from '@Utils/ThemeOverride'
 import { usePublicMetadataFields } from '@Hooks/useMetadata'
@@ -107,14 +113,14 @@ const ProfilePage: FC = () => {
 
     if (Object.keys(metadataErrors).length === 0) return
 
-    const nextErrors: Record<string, string> = {}
+    const nextErrorEntries: [string, string][] = []
     for (const [key, message] of Object.entries(metadataErrors)) {
       const field = metadataFields.find((item) => item.key === key)
       if (field && isEmptyMetadataValue(getMetadataEditorValue(field, next.metadata))) {
-        nextErrors[key] = message
+        nextErrorEntries.push([key, message])
       }
     }
-    setMetadataErrors(nextErrors)
+    setMetadataErrors(Object.fromEntries(nextErrorEntries))
   }
 
   const validateRequiredMetadata = () => {
@@ -136,7 +142,7 @@ const ProfilePage: FC = () => {
     setMetadataErrors(errors)
     showNotification({
       color: 'red',
-      message: errors[first.key],
+      message: getOwnRecordValue(errors, first.key) ?? '',
       icon: <Icon path={mdiClose} size={1} />,
     })
 

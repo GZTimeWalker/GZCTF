@@ -56,8 +56,6 @@ interface UserDetailState {
   userId: string | null
   source: UserInfoModel
   draft: UserProfileDraft
-  dirtyFields: Set<ProfileFieldKey>
-  dirtyMetadata: Set<string>
 }
 
 const toDraft = (user: UserInfoModel): UserProfileDraft => ({
@@ -72,42 +70,78 @@ const createDetailState = (user: UserInfoModel): UserDetailState => ({
   userId: user.id ?? null,
   source: user,
   draft: toDraft(user),
-  dirtyFields: new Set(),
-  dirtyMetadata: new Set(),
 })
 
 const sameMetadataValue = (left: unknown, right: unknown) =>
   left === right || JSON.stringify(left) === JSON.stringify(right)
 
-const getChangedMetadataKeys = (previous: MetadataValues, next: MetadataValues): Set<string> => {
-  const keys = new Set([...Object.keys(previous), ...Object.keys(next)])
-  const changed = new Set<string>()
-  for (const key of keys) {
-    if (!sameMetadataValue(previous[key], next[key])) changed.add(key)
-  }
-  return changed
-}
+const hasMetadataKey = (metadata: MetadataValues, key: string) => Object.prototype.hasOwnProperty.call(metadata, key)
 
-const mergeMetadataValues = (draft: MetadataValues, source: MetadataValues, dirtyKeys: Set<string>): MetadataValues => {
-  const merged: MetadataValues = { ...source }
-  for (const key of dirtyKeys) {
-    if (Object.prototype.hasOwnProperty.call(draft, key)) {
-      merged[key] = draft[key]
-    } else {
-      delete merged[key]
+const getMetadataPendingPayload = (
+  fields: UserMetadataField[],
+  sourceMetadata: MetadataValues,
+  draftMetadata: MetadataValues
+): MetadataValues => {
+  if (fields.length === 0) return {}
+
+  const sourcePayload = buildMetadataPayload(fields, sourceMetadata, 'admin')
+  const draftPayload = buildMetadataPayload(fields, draftMetadata, 'admin')
+  const entries: [string, unknown][] = []
+  for (const [key, value] of Object.entries(draftPayload)) {
+    if (!hasMetadataKey(sourcePayload, key) || !sameMetadataValue(sourcePayload[key], value)) {
+      entries.push([key, value])
     }
   }
-  return merged
+  return Object.fromEntries(entries)
 }
 
-const mergeDetailState = (state: UserDetailState, user: UserInfoModel): UserDetailState => {
+const mergeMetadataValues = (
+  draft: MetadataValues,
+  oldSource: MetadataValues,
+  newSource: MetadataValues,
+  fields: UserMetadataField[]
+): MetadataValues => {
+  const editedFieldKeys = getMetadataPendingPayload(fields, oldSource, draft)
+  const fieldKeys = new Set(fields.map((field) => field.key))
+  const keys = new Set([...Object.keys(newSource), ...Object.keys(draft), ...Object.keys(oldSource)])
+  const entries: [string, unknown][] = []
+
+  for (const key of keys) {
+    if (fieldKeys.has(key)) {
+      if (hasMetadataKey(editedFieldKeys, key)) {
+        if (hasMetadataKey(draft, key)) entries.push([key, draft[key]])
+      } else if (hasMetadataKey(newSource, key)) {
+        entries.push([key, newSource[key]])
+      }
+      continue
+    }
+
+    const draftHas = hasMetadataKey(draft, key)
+    const oldHas = hasMetadataKey(oldSource, key)
+    const edited = draftHas !== oldHas || (draftHas && !sameMetadataValue(draft[key], oldSource[key]))
+    if (edited) {
+      if (draftHas) entries.push([key, draft[key]])
+    } else if (hasMetadataKey(newSource, key)) {
+      entries.push([key, newSource[key]])
+    }
+  }
+
+  return Object.fromEntries(entries)
+}
+
+const mergeDetailState = (
+  state: UserDetailState,
+  user: UserInfoModel,
+  fields: UserMetadataField[]
+): UserDetailState => {
+  const previousSource = toDraft(state.source)
   const source = toDraft(user)
   const draft: UserProfileDraft = {
-    userName: state.dirtyFields.has('userName') ? state.draft.userName : source.userName,
-    role: state.dirtyFields.has('role') ? state.draft.role : source.role,
-    email: state.dirtyFields.has('email') ? state.draft.email : source.email,
-    phone: state.dirtyFields.has('phone') ? state.draft.phone : source.phone,
-    metadata: mergeMetadataValues(state.draft.metadata, source.metadata, state.dirtyMetadata),
+    userName: state.draft.userName !== previousSource.userName ? state.draft.userName : source.userName,
+    role: state.draft.role !== previousSource.role ? state.draft.role : source.role,
+    email: state.draft.email !== previousSource.email ? state.draft.email : source.email,
+    phone: state.draft.phone !== previousSource.phone ? state.draft.phone : source.phone,
+    metadata: mergeMetadataValues(state.draft.metadata, previousSource.metadata, source.metadata, fields),
   }
   return { ...state, source: user, draft }
 }
@@ -128,6 +162,7 @@ export const UserDetailPanel: FC<UserDetailPanelProps> = ({
   const detailViewport = useRef<HTMLDivElement>(null)
   const activeUserIdRef = useRef<string | null>(user.id ?? null)
   const [panel, setPanel] = useState<UserDetailState>(() => createDetailState(user))
+  const customFields = useMemo(() => getCustomMetadataFields(metadataFields), [metadataFields])
 
   // Switching users keeps the panel (and its ScrollArea) mounted; reset the local draft
   // during render instead of remounting so the scrollbar does not flicker.
@@ -137,9 +172,8 @@ export const UserDetailPanel: FC<UserDetailPanelProps> = ({
     activePanel = createDetailState(user)
     setPanel(activePanel)
   } else if (panel.source !== user) {
-    // The same user was re-fetched (e.g. a search refresh). Fields without local edits
-    // follow the new user object, while locally edited fields keep their draft.
-    activePanel = mergeDetailState(panel, user)
+    // Same user refreshed: keep edited fields and update the rest.
+    activePanel = mergeDetailState(panel, user, customFields)
     setPanel(activePanel)
   }
   const profile = activePanel.draft
@@ -151,7 +185,6 @@ export const UserDetailPanel: FC<UserDetailPanelProps> = ({
     }
   }, [user.id])
 
-  const customFields = useMemo(() => getCustomMetadataFields(metadataFields), [metadataFields])
   const busy = disabled || saving
   const isSelf = Boolean(user.id && self?.userId === user.id)
   const role = user.role ?? Role.User
@@ -161,39 +194,30 @@ export const UserDetailPanel: FC<UserDetailPanelProps> = ({
   const updateProfileField = <K extends ProfileFieldKey>(field: K, value: UserProfileDraft[K]) => {
     setPanel((prev) => {
       if (prev.draft[field] === value) return prev
-      const dirtyFields = new Set(prev.dirtyFields)
-      dirtyFields.add(field)
-      return { ...prev, draft: { ...prev.draft, [field]: value }, dirtyFields }
+      return { ...prev, draft: { ...prev.draft, [field]: value } }
     })
   }
 
-  const updateMetadata = (metadata: MetadataValues) => {
-    setPanel((prev) => {
-      const changedKeys = getChangedMetadataKeys(prev.draft.metadata, metadata)
-      const dirtyMetadata = changedKeys.size === 0 ? prev.dirtyMetadata : new Set(prev.dirtyMetadata)
-      for (const key of changedKeys) dirtyMetadata.add(key)
-      return { ...prev, draft: { ...prev.draft, metadata }, dirtyMetadata }
-    })
-  }
+  const updateMetadata = (metadata: MetadataValues) =>
+    setPanel((prev) => ({ ...prev, draft: { ...prev.draft, metadata } }))
 
   const resetDraft = () => setPanel(createDetailState(user))
 
-  const dirty = useMemo(() => {
-    const initial = toDraft(user)
-    if (
-      initial.userName !== profile.userName ||
-      initial.role !== profile.role ||
-      initial.email !== profile.email ||
-      initial.phone !== profile.phone
-    ) {
-      return true
+  const pending = useMemo(() => {
+    const source = toDraft(user)
+    const fields: Record<ProfileFieldKey, boolean> = {
+      userName: source.userName !== profile.userName,
+      role: source.role !== profile.role,
+      email: source.email !== profile.email,
+      phone: source.phone !== profile.phone,
     }
-    if (customFields.length === 0) return false
-
-    const initialMetadata = buildMetadataPayload(customFields, initial.metadata, 'admin')
-    const currentMetadata = buildMetadataPayload(customFields, profile.metadata, 'admin')
-    return JSON.stringify(initialMetadata) !== JSON.stringify(currentMetadata)
+    const metadata = getMetadataPendingPayload(customFields, source.metadata, profile.metadata)
+    return {
+      metadata,
+      dirty: fields.userName || fields.role || fields.email || fields.phone || Object.keys(metadata).length > 0,
+    }
   }, [user, profile, customFields])
+  const dirty = pending.dirty
 
   const onChangeProfile = async () => {
     if (!user.id) return
@@ -203,9 +227,9 @@ export const UserDetailPanel: FC<UserDetailPanelProps> = ({
 
     try {
       const metadata =
-        metadataLoading || customFields.length === 0
+        metadataLoading || customFields.length === 0 || Object.keys(pending.metadata).length === 0
           ? undefined
-          : buildMetadataPayload(customFields, profile.metadata, 'admin')
+          : pending.metadata
       const body: AdminUserInfoModel = {
         userName: profile.userName,
         role: profile.role,
@@ -223,7 +247,10 @@ export const UserDetailPanel: FC<UserDetailPanelProps> = ({
         icon: <Icon path={mdiCheck} size={1} />,
       })
 
-      const savedMetadata = metadata ?? user.metadata
+      // Merge submitted metadata changes into the current user's keys.
+      const savedMetadata = metadata
+        ? Object.fromEntries([...Object.entries(user.metadata ?? {}), ...Object.entries(metadata)])
+        : user.metadata
       onSaved({
         ...user,
         userName: profile.userName,
@@ -239,8 +266,6 @@ export const UserDetailPanel: FC<UserDetailPanelProps> = ({
             ? {
                 ...prev,
                 draft: { ...prev.draft, metadata: savedMetadata ?? {} },
-                dirtyFields: new Set(),
-                dirtyMetadata: new Set(),
               }
             : prev
         )

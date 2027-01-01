@@ -10,6 +10,7 @@ import {
   getMetadataDatePickerValue,
   getMetadataEditorValue,
   getMetadataFieldFullWidthKeys,
+  getOwnRecordValue,
   MetadataMode,
   MetadataValues,
 } from '@Utils/Metadata'
@@ -53,14 +54,14 @@ export const MetadataFieldsEditor: FC<MetadataFieldsEditorProps> = ({
   const inputId = (field: UserMetadataField) => `${baseId}-${field.key}`
 
   const updateField = (field: UserMetadataField, value: unknown) => {
-    onChange({ ...(metadata ?? {}), [field.key]: value })
+    onChange(Object.fromEntries([...Object.entries(metadata ?? {}), [field.key, value]]))
   }
 
   const renderField = (field: UserMetadataField) => {
     const type = field.type ?? UserMetadataFieldType.Text
     const value = getMetadataEditorValue(field, metadata)
     const inputDisabled = Boolean(disabled) || (mode === 'user' && field.locked)
-    const error = errors?.[field.key]
+    const error = getOwnRecordValue(errors, field.key)
     const label = <MetadataFieldLabel field={field} mode={mode} showRequired />
     const common = {
       id: inputId(field),
