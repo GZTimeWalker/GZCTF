@@ -12,7 +12,8 @@
     "reset": "Atur ulang Kata Sandi",
     "save_profile": "Simpan profil",
     "update_email": "Ubah email",
-    "verify_account": "Verifikasi akun"
+    "verify_account": "Verifikasi akun",
+    "update_avatar": "Ganti Avatar"
   },
   "content": {
     "confirm": {
@@ -21,7 +22,8 @@
     "link_check": "Silakan periksa tautan aktivasi kamu dan coba lagi",
     "link_invalid": "Waduh! Ada yang tidak beres dengan tautan aktivasi kamu",
     "profile": {
-      "update_email_note": "Setelah mengganti email kamu, kamu tidak akan bisa lagi masuk menggunakan email asli kamu.<br/>Verifikasi email akan dikirim ke alamat email baru kamu, klik tautan di dalamnya untuk menyelesaikan verifikasi."
+      "update_email_note": "Setelah mengganti email kamu, kamu tidak akan bisa lagi masuk menggunakan email asli kamu.<br/>Verifikasi email akan dikirim ke alamat email baru kamu, klik tautan di dalamnya untuk menyelesaikan verifikasi.",
+      "unsaved": "Perubahan belum disimpan"
     },
     "verify": {
       "message": "Silakan klik tombol di bawah ini untuk memverifikasi akun."
@@ -37,7 +39,6 @@
     "welcome": "Halo, {{decodeEmail}}👋"
   },
   "label": {
-    "bio": "Deskripsi",
     "captcha": "Captcha",
     "email": "Email",
     "email_new": "Email baru",
@@ -124,7 +125,6 @@
     "not_match": "Password yang diulang salah"
   },
   "placeholder": {
-    "bio": "Orang ini Malas, tidak ada yang ditulis",
     "computing": "Mohon tunggu sebentar sedang menghitung..."
   },
   "title": {
@@ -135,6 +135,8 @@
     "register": "Daftar",
     "reset": "Atur ulang kata sandi",
     "verify": "Verifikasi Akun",
-    "verify_email": "Menunggu Verifikasi Email"
+    "verify_email": "Menunggu Verifikasi Email",
+    "basic": "Informasi Dasar",
+    "account": "Akun"
   }
 }

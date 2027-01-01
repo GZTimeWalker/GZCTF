@@ -348,11 +348,6 @@ export interface ProfileUpdateModel {
    */
   userName?: string | null;
   /**
-   * Description
-   * @maxLength 128
-   */
-  bio?: string | null;
-  /**
    * Phone number
    * @format phone
    */
@@ -411,8 +406,6 @@ export interface ProfileUserInfoModel {
   userName?: string | null;
   /** Email */
   email?: string | null;
-  /** Bio */
-  bio?: string | null;
   /** Phone number */
   phone?: string | null;
   /** Avatar URL */
@@ -553,8 +546,6 @@ export interface UserInfoModel {
   userName?: string | null;
   /** Contact phone number */
   phone?: string | null;
-  /** Bio */
-  bio?: string | null;
   /**
    * Registration time
    * @format uint64
@@ -656,8 +647,6 @@ export interface TeamUserInfoModel {
   id?: string | null;
   /** Username */
   userName?: string | null;
-  /** Bio */
-  bio?: string | null;
   /** Avatar URL */
   avatar?: string | null;
   /** Is Captain */
@@ -693,11 +682,6 @@ export interface AdminUserInfoModel {
    * @format email
    */
   email?: string | null;
-  /**
-   * Signature
-   * @maxLength 128
-   */
-  bio?: string | null;
   /**
    * Phone number
    * @format phone
@@ -2242,6 +2226,8 @@ export interface UserMetadataField {
    * @format int32
    */
   order?: number;
+  /** Where the displayed value comes from */
+  source?: UserMetadataFieldSource;
   /** Default value for the field (stored as JSON) */
   defaultValue?: JsonDocument | null;
   /**

@@ -9,8 +9,10 @@ import { PageLoading } from '@Components/PageLoading'
 import { PasskeyModal } from '@Components/PasskeyModal'
 import { PasswordChangeModal } from '@Components/PasswordChangeModal'
 import { WithNavBar } from '@Components/WithNavbar'
+import { buildMetadataPayload, getMetadataEditorValue, isEmptyMetadataValue, sortMetadataFields } from '@Utils/Metadata'
 import { IMAGE_MIME_TYPES, showErrorMsg, tryGetErrorMsg } from '@Utils/Shared'
 import { useIsMobile } from '@Utils/ThemeOverride'
+import { usePublicMetadataFields } from '@Hooks/useMetadata'
 import { usePageTitle } from '@Hooks/usePageTitle'
 import { useSyncOnChange } from '@Hooks/useSyncOnChange'
 import { useUser } from '@Hooks/useUser'
@@ -24,13 +26,12 @@ const MobileProfile = lazy(() => import('./MobileProfile'))
 const ProfilePage: FC = () => {
   const [dropzoneOpened, setDropzoneOpened] = useState(false)
   const { user, mutate } = useUser()
+  const { fields: metadataFields } = usePublicMetadataFields()
 
   const [profile, setProfile] = useState<ProfileUpdateModel>({
     userName: user?.userName,
-    bio: user?.bio,
-    stdNumber: user?.stdNumber,
     phone: user?.phone,
-    realName: user?.realName,
+    metadata: user?.metadata,
   })
   const [avatarFile, setAvatarFile] = useState<File | null>(null)
 
@@ -41,8 +42,10 @@ const ProfilePage: FC = () => {
   const [passkeysOpened, setPasskeysOpened] = useState(false)
 
   const [email, setEmail] = useState('')
+  const [metadataErrors, setMetadataErrors] = useState<Record<string, string>>({})
 
-  const isMobile = useIsMobile()
+  // The desktop two-column layout starts at the md breakpoint (1024px).
+  const isMobile = useIsMobile(1023)
 
   const { t } = useTranslation()
 
@@ -51,11 +54,10 @@ const ProfilePage: FC = () => {
   useSyncOnChange([user], () => {
     setProfile({
       userName: user?.userName,
-      bio: user?.bio,
-      stdNumber: user?.stdNumber,
       phone: user?.phone,
-      realName: user?.realName,
+      metadata: user?.metadata,
     })
+    setMetadataErrors({})
   })
 
   const onChangeAvatar = async () => {
@@ -100,17 +102,79 @@ const ProfilePage: FC = () => {
     }
   }
 
+  const handleProfileChange = (next: ProfileUpdateModel) => {
+    setProfile(next)
+
+    if (Object.keys(metadataErrors).length === 0) return
+
+    const nextErrors: Record<string, string> = {}
+    for (const [key, message] of Object.entries(metadataErrors)) {
+      const field = metadataFields.find((item) => item.key === key)
+      if (field && isEmptyMetadataValue(getMetadataEditorValue(field, next.metadata))) {
+        nextErrors[key] = message
+      }
+    }
+    setMetadataErrors(nextErrors)
+  }
+
+  const validateRequiredMetadata = () => {
+    const missing = sortMetadataFields(metadataFields).filter(
+      (field) =>
+        !field.locked && field.required && isEmptyMetadataValue(getMetadataEditorValue(field, profile.metadata))
+    )
+
+    if (missing.length === 0) {
+      setMetadataErrors({})
+      return true
+    }
+
+    const errors = Object.fromEntries(
+      missing.map((field) => [field.key, t('metadata.validation.required', { name: field.displayName })])
+    )
+    const first = missing[0]
+
+    setMetadataErrors(errors)
+    showNotification({
+      color: 'red',
+      message: errors[first.key],
+      icon: <Icon path={mdiClose} size={1} />,
+    })
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const wrapper = document.querySelector(`[data-profile-page] [data-metadata-key="${CSS.escape(first.key)}"]`)
+        const control = wrapper?.querySelector<HTMLElement>('input, textarea, select, [tabindex]')
+        control?.focus({ preventScroll: true })
+        wrapper?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      })
+    })
+
+    return false
+  }
+
   const onChangeProfile = async () => {
+    if (!validateRequiredMetadata()) return
+
     setDisabled(true)
 
     try {
-      await api.account.accountUpdate(profile)
+      const metadata =
+        metadataFields.length > 0 ? buildMetadataPayload(metadataFields, profile.metadata, 'user') : undefined
+      const payload: ProfileUpdateModel = { ...profile }
+      if (metadata && Object.keys(metadata).length > 0) {
+        payload.metadata = metadata
+      } else {
+        delete payload.metadata
+      }
+
+      await api.account.accountUpdate(payload)
       showNotification({
         color: 'teal',
         message: t('account.notification.profile.profile_updated'),
         icon: <Icon path={mdiCheck} size={1} />,
       })
-      mutate({ ...user })
+      await mutate()
+      setMetadataErrors({})
     } catch (e) {
       showErrorMsg(e, t)
     } finally {
@@ -143,8 +207,10 @@ const ProfilePage: FC = () => {
   const contentProps: ProfileContentProps = {
     user,
     profile,
+    metadataFields,
     disabled,
-    onProfileChange: setProfile,
+    metadataErrors,
+    onProfileChange: handleProfileChange,
     onOpenDropzone: () => setDropzoneOpened(true),
     onOpenMailEdit: () => setMailEditOpened(true),
     onOpenPasswordChange: () => setPwdChangeOpened(true),
@@ -165,7 +231,12 @@ const ProfilePage: FC = () => {
       />
       <PasskeyModal opened={passkeysOpened} onClose={() => setPasskeysOpened(false)} userId={user?.userId} />
 
-      <Modal opened={mailEditOpened} onClose={() => setMailEditOpened(false)} title={t('account.button.update_email')}>
+      <Modal
+        opened={mailEditOpened}
+        onClose={() => setMailEditOpened(false)}
+        title={t('account.button.update_email')}
+        closeButtonProps={{ 'aria-label': t('common.modal.close') }}
+      >
         <Stack>
           <Text>
             <Trans i18nKey="account.content.profile.update_email_note"></Trans>
@@ -196,7 +267,12 @@ const ProfilePage: FC = () => {
         </Stack>
       </Modal>
 
-      <Modal opened={dropzoneOpened} onClose={() => setDropzoneOpened(false)} withCloseButton={false}>
+      <Modal
+        opened={dropzoneOpened}
+        onClose={() => setDropzoneOpened(false)}
+        title={t('account.button.update_avatar')}
+        closeButtonProps={{ 'aria-label': t('common.modal.close') }}
+      >
         <Dropzone
           onDrop={(files) => setAvatarFile(files[0])}
           onReject={() => {
