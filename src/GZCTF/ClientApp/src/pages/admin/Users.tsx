@@ -14,17 +14,9 @@ import {
 import { useClipboard, useInputState } from '@mantine/hooks'
 import { useModals } from '@mantine/modals'
 import { showNotification } from '@mantine/notifications'
-import {
-  mdiAccountOutline,
-  mdiAccountSearchOutline,
-  mdiArrowLeftBold,
-  mdiArrowRightBold,
-  mdiCheck,
-  mdiCloseCircleOutline,
-  mdiMagnify,
-} from '@mdi/js'
+import { mdiAccountOutline, mdiAccountSearchOutline, mdiCheck, mdiCloseCircleOutline, mdiMagnify } from '@mdi/js'
 import { Icon } from '@mdi/react'
-import { FC, useEffect, useMemo, useRef, useState } from 'react'
+import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Empty } from '@Components/Empty'
 import { AdminPage } from '@Components/admin/AdminPage'
@@ -37,18 +29,19 @@ import api, { UserInfoModel, UserSearchMatchModel } from '@Api'
 import classes from '@Styles/Users.module.css'
 
 const ITEM_COUNT_PER_PAGE = 30
+const LOAD_MORE_DISTANCE = 160
 
 const Users: FC = () => {
-  const [page, setPage] = useState(1)
-  const [update, setUpdate] = useState(0)
   const [hint, setHint] = useInputState('')
   const [activeQuery, setActiveQuery] = useState('')
+  const [refreshToken, setRefreshToken] = useState(0)
   const [searching, setSearching] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [loadMoreError, setLoadMoreError] = useState(false)
   const [disabled, setDisabled] = useState(false)
   const [users, setUsers] = useState<UserInfoModel[]>()
   const [matchMap, setMatchMap] = useState<Record<string, UserSearchMatchModel[]>>({})
   const [total, setTotal] = useState(0)
-  const [current, setCurrent] = useState(0)
   const [searchCapped, setSearchCapped] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
@@ -58,29 +51,45 @@ const Users: FC = () => {
   const clipboard = useClipboard()
   const { t } = useTranslation()
   const listViewport = useRef<HTMLDivElement>(null)
+  const sentinelRef = useRef<HTMLDivElement>(null)
   const usersRef = useRef<UserInfoModel[] | undefined>(undefined)
-  /** Query and page whose data is currently displayed, used to roll back failed requests. */
+  const loadingMoreRef = useRef(false)
+  /** Query whose data is currently displayed, used to roll back failed requests. */
   const appliedQueryRef = useRef('')
-  const appliedPageRef = useRef(1)
   const skipNextFetchRef = useRef(false)
+  const modeVersionRef = useRef(0)
+  const loadMoreVersionRef = useRef(0)
+  const [sentinelVisible, setSentinelVisible] = useState(false)
+
+  const current = users?.length ?? 0
+  const hasMore = !activeQuery && users !== undefined && users.length < total
 
   useEffect(() => {
     usersRef.current = users
   }, [users])
 
   useEffect(() => {
-    listViewport.current?.scrollTo({ top: 0, behavior: 'smooth' })
-  }, [page, activeQuery])
+    // Reset immediately when switching between list and search modes; a smooth scroll
+    // could briefly leave the lazy-load sentinel in view and trigger extra pages.
+    listViewport.current?.scrollTo({ top: 0 })
+  }, [activeQuery])
 
   useEffect(() => {
-    // A failed request rolled activeQuery/page back to the last applied values:
-    // the displayed data already matches them, so skip the redundant fetch.
+    // A failed request rolled activeQuery back to the last applied value:
+    // the displayed data already matches it, so skip the redundant fetch.
     if (skipNextFetchRef.current) {
       skipNextFetchRef.current = false
       return
     }
 
     let cancelled = false
+    const version = ++modeVersionRef.current
+
+    // Any pending load-more belongs to the previous list; discard its response.
+    loadMoreVersionRef.current += 1
+    loadingMoreRef.current = false
+    setLoadingMore(false)
+    setLoadMoreError(false)
 
     const applyUsers = (list: UserInfoModel[]) => {
       setUsers(list)
@@ -97,7 +106,7 @@ const Users: FC = () => {
       try {
         if (activeQuery) {
           const res = await api.admin.adminSearchUsers({ hint: activeQuery })
-          if (cancelled) return
+          if (cancelled || version !== modeVersionRef.current) return
 
           const results = res.data.data ?? []
           const nextMatchMap: Record<string, UserSearchMatchModel[]> = {}
@@ -108,42 +117,36 @@ const Users: FC = () => {
           }
 
           appliedQueryRef.current = activeQuery
-          appliedPageRef.current = page
           applyUsers(results.map((result) => result.user))
           setMatchMap(nextMatchMap)
           setTotal(res.data.total ?? results.length)
-          setCurrent(results.length)
           setSearchCapped(results.length >= ITEM_COUNT_PER_PAGE)
         } else {
           const res = await api.admin.adminUsers({
             count: ITEM_COUNT_PER_PAGE,
-            skip: (page - 1) * ITEM_COUNT_PER_PAGE,
+            skip: 0,
           })
-          if (cancelled) return
+          if (cancelled || version !== modeVersionRef.current) return
 
           const list = res.data.data ?? []
-          appliedQueryRef.current = activeQuery
-          appliedPageRef.current = page
+          appliedQueryRef.current = ''
           applyUsers(list)
           setMatchMap({})
           setTotal(res.data.total ?? 0)
-          setCurrent((page - 1) * ITEM_COUNT_PER_PAGE + list.length)
           setSearchCapped(false)
         }
       } catch (err) {
-        if (!cancelled) {
+        if (!cancelled && version === modeVersionRef.current) {
           showErrorMsg(err, t)
 
           const appliedQuery = appliedQueryRef.current
-          const appliedPage = appliedPageRef.current
-          if (activeQuery !== appliedQuery || page !== appliedPage) {
+          if (activeQuery !== appliedQuery) {
             skipNextFetchRef.current = true
             setActiveQuery(appliedQuery)
-            setPage(appliedPage)
           }
         }
       } finally {
-        if (!cancelled) setSearching(false)
+        if (!cancelled && version === modeVersionRef.current) setSearching(false)
       }
     }
 
@@ -152,7 +155,74 @@ const Users: FC = () => {
     return () => {
       cancelled = true
     }
-  }, [page, update, activeQuery])
+  }, [activeQuery, refreshToken, t])
+
+  const loadMore = useCallback(async () => {
+    if (activeQuery || searching || loadingMoreRef.current || !usersRef.current) return
+    if (usersRef.current.length >= total) return
+
+    const version = ++loadMoreVersionRef.current
+    const skip = usersRef.current.length
+    loadingMoreRef.current = true
+    setLoadingMore(true)
+    setLoadMoreError(false)
+
+    try {
+      const res = await api.admin.adminUsers({ count: ITEM_COUNT_PER_PAGE, skip })
+      if (version !== loadMoreVersionRef.current) return
+
+      const next = res.data.data ?? []
+      setUsers((prev) => {
+        const base = prev ?? []
+        const seen = new Set(base.map((item) => item.id))
+        const appended = next.filter((item) => item.id && !seen.has(item.id))
+        return appended.length === 0 ? base : [...base, ...appended]
+      })
+      setTotal((prev) => (next.length === 0 ? Math.min(prev, skip) : (res.data.total ?? prev)))
+    } catch (err) {
+      if (version === loadMoreVersionRef.current) {
+        showErrorMsg(err, t)
+        setLoadMoreError(true)
+      }
+    } finally {
+      if (version === loadMoreVersionRef.current) {
+        loadingMoreRef.current = false
+        setLoadingMore(false)
+      }
+    }
+  }, [activeQuery, searching, t, total])
+
+  useEffect(() => {
+    const root = listViewport.current
+    const target = hasMore ? sentinelRef.current : null
+    if (!root || !target) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const lastEntry = entries[entries.length - 1]
+        setSentinelVisible(Boolean(lastEntry?.isIntersecting))
+      },
+      { root, rootMargin: `0px 0px ${LOAD_MORE_DISTANCE}px 0px` }
+    )
+    observer.observe(target)
+    return () => observer.disconnect()
+  }, [activeQuery, hasMore, searching])
+
+  useEffect(() => {
+    if (!sentinelVisible || !hasMore || activeQuery || searching || loadingMore || loadMoreError) return
+
+    // The observer state may lag behind layout changes after appending a page;
+    // only continue auto-loading while the sentinel is still near the viewport.
+    const viewport = listViewport.current
+    const sentinel = sentinelRef.current
+    if (viewport && sentinel) {
+      const viewportRect = viewport.getBoundingClientRect()
+      const sentinelRect = sentinel.getBoundingClientRect()
+      if (sentinelRect.top > viewportRect.bottom + LOAD_MORE_DISTANCE) return
+    }
+
+    void loadMore()
+  }, [activeQuery, hasMore, loadMore, loadMoreError, loadingMore, searching, sentinelVisible])
 
   const selectedUser = useMemo(() => {
     if (!users || users.length === 0) return null
@@ -162,15 +232,12 @@ const Users: FC = () => {
   const onSearch = () => {
     const query = hint.trim()
     if (!query) {
-      if (activeQuery) {
-        setActiveQuery('')
-        setPage(1)
-      }
+      if (activeQuery) setActiveQuery('')
       return
     }
 
     if (query === activeQuery) {
-      setUpdate((prev) => prev + 1)
+      setRefreshToken((prev) => prev + 1)
     } else {
       setActiveQuery(query)
     }
@@ -178,10 +245,12 @@ const Users: FC = () => {
 
   const onClearSearch = () => {
     setHint('')
-    if (activeQuery) {
-      setActiveQuery('')
-      setPage(1)
-    }
+    if (activeQuery) setActiveQuery('')
+  }
+
+  const onRetryLoadMore = () => {
+    setLoadMoreError(false)
+    void loadMore()
   }
 
   const onSelectUser = (id: string) => {
@@ -282,11 +351,18 @@ const Users: FC = () => {
       // a selection made while the request was in flight must be preserved.
       setSelectedId((prev) => (prev === userId ? nextId : prev))
 
-      if (remaining.length === 0) {
-        setPage((prev) => (prev > 1 ? prev - 1 : prev))
-      }
+      // Cancel any in-flight load-more request so its offset cannot race with the deletion.
+      loadMoreVersionRef.current += 1
+      loadingMoreRef.current = false
+      setLoadingMore(false)
+      setLoadMoreError(false)
 
-      setUpdate((prev) => prev + 1)
+      const nextTotal = Math.max(0, total - 1)
+      setTotal(nextTotal)
+
+      if (activeQuery || (remaining.length === 0 && nextTotal > 0)) {
+        setRefreshToken((prev) => prev + 1)
+      }
     } catch (e: any) {
       showErrorMsg(e, t)
     } finally {
@@ -296,8 +372,8 @@ const Users: FC = () => {
 
   const onSaved = (user: UserInfoModel) => {
     setUsers((prev) => prev?.map((item) => (item.id === user.id ? { ...item, ...user } : item)))
-    // Refresh in the current mode so search matches and ordering stay in sync
-    setUpdate((prev) => prev + 1)
+    // Search results depend on the edited fields; refresh only search mode.
+    if (activeQuery) setRefreshToken((prev) => prev + 1)
   }
 
   return (
@@ -352,29 +428,6 @@ const Users: FC = () => {
                   _<Code>_</Code>_
                 </Trans>
               </Text>
-            )}
-            {!activeQuery && (
-              <>
-                <ActionIcon
-                  size="lg"
-                  aria-label={t('admin.button.users.prev_page')}
-                  disabled={searching || page <= 1}
-                  onClick={() => setPage(page - 1)}
-                >
-                  <Icon path={mdiArrowLeftBold} size={1} />
-                </ActionIcon>
-                <Text fw="bold" size="sm">
-                  {page}
-                </Text>
-                <ActionIcon
-                  size="lg"
-                  aria-label={t('admin.button.users.next_page')}
-                  disabled={searching || page * ITEM_COUNT_PER_PAGE >= total}
-                  onClick={() => setPage(page + 1)}
-                >
-                  <Icon path={mdiArrowRightBold} size={1} />
-                </ActionIcon>
-              </>
             )}
           </Group>
         </>
@@ -439,6 +492,19 @@ const Users: FC = () => {
                   </div>
                 )}
               </div>
+              {!activeQuery && users && users.length > 0 && (hasMore || loadingMore || loadMoreError) && (
+                <div className={classes.listFooter} data-list-more={hasMore ? 'true' : undefined}>
+                  <div className={classes.listFooterStatus}>
+                    {loadingMore && <Loader size="xs" data-list-loading-more aria-hidden />}
+                    {!loadingMore && loadMoreError && (
+                      <Button variant="subtle" size="xs" onClick={onRetryLoadMore} data-list-retry>
+                        {t('common.button.retry')}
+                      </Button>
+                    )}
+                  </div>
+                  <div ref={sentinelRef} className={classes.listSentinel} aria-hidden />
+                </div>
+              )}
             </ScrollArea>
           </div>
         </Paper>

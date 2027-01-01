@@ -47,6 +47,28 @@
   min-width: 0;
 }
 
+.listFooter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2rem;
+  padding: 0.25rem 0 0.5rem;
+  min-width: 0;
+}
+
+.listFooterStatus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.5rem;
+}
+
+.listSentinel {
+  width: 100%;
+  height: 1px;
+}
+
 .listEmpty {
   padding: 1.5rem 1rem;
 }
