@@ -366,7 +366,7 @@
           "description": "Liste des domaines de messagerie autorisés à s'inscrire. Séparez plusieurs domaines par des virgules, laissez vide pour désactiver.",
           "label": "Liste blanche des domaines de messagerie"
         },
-        "title": "Politique de compte",
+        "title": "Compte",
         "use_captcha": {
           "description": "Vérifier à la connexion, à l'inscription et à la récupération",
           "label": "Activer CAPTCHA"
@@ -389,7 +389,7 @@
           "description": "La fenêtre de temps avant l'expiration du conteneur pour renouveler",
           "label": "Fenêtre de renouvellement (min)"
         },
-        "title": "Politique de conteneur"
+        "title": "Conteneur"
       },
       "platform": {
         "api_encryption": {
@@ -425,7 +425,7 @@
           "description": "Sera affiché en haut de la page",
           "label": "Slogan de la plateforme"
         },
-        "title": "Paramètres de la plateforme"
+        "title": "Plateforme"
       }
     },
     "show_all": "Afficher tout",

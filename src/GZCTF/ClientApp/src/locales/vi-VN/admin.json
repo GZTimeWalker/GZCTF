@@ -366,7 +366,7 @@
           "description": "Danh sách các miền email được phép đăng ký. Ngăn cách nhiều miền bằng dấu phẩy, để trống để tắt.",
           "label": "Danh sách trắng miền email."
         },
-        "title": "Chính sách tài khoản.",
+        "title": "Tài khoản",
         "use_captcha": {
           "description": "Xác minh khi đăng nhập, đăng ký và khôi phục.",
           "label": "Bật CAPTCHA"
@@ -389,7 +389,7 @@
           "description": "Khoảng thời gian trước khi container hết hạn để gia hạn.",
           "label": "Khung thời gian gia hạn (phút)"
         },
-        "title": "Chính sách container."
+        "title": "Container"
       },
       "platform": {
         "api_encryption": {
@@ -425,7 +425,7 @@
           "description": "Sẽ được hiển thị ở đầu trang.",
           "label": "Khẩu hiệu nền tảng."
         },
-        "title": "Cài đặt nền tảng."
+        "title": "Nền tảng"
       }
     },
     "show_all": "Hiển thị tất cả.",

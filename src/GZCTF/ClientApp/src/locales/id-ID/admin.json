@@ -366,7 +366,7 @@
           "description": "Daftar domain email yang diizinkan untuk mendaftar. Pisahkan beberapa domain dengan koma, kosongkan untuk menonaktifkan.",
           "label": "Whitelist Domain Email"
         },
-        "title": "Kebijakan Akun",
+        "title": "Akun",
         "use_captcha": {
           "description": "Verifikasi saat login, pendaftaran, dan pemulihan",
           "label": "Aktifkan CAPTCHA"
@@ -389,7 +389,7 @@
           "description": "Jendela waktu sebelum kontainer kedaluwarsa untuk memperpanjang",
           "label": "Jendela Perpanjangan (menit)"
         },
-        "title": "Kebijakan container"
+        "title": "Container"
       },
       "platform": {
         "api_encryption": {
@@ -425,7 +425,7 @@
           "description": "Akan ditampilkan di bagian atas halaman",
           "label": "Slogan platform"
         },
-        "title": "Pengaturan platform"
+        "title": "Platform"
       }
     },
     "show_all": "Tampilan semua",

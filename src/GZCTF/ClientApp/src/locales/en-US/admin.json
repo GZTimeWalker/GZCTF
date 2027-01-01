@@ -366,7 +366,7 @@
           "description": "List of allowed email domains to register. Separate multiple domains with commas, leave empty to disable.",
           "label": "Email Domain Whitelist"
         },
-        "title": "Account Policy",
+        "title": "Account",
         "use_captcha": {
           "description": "Verify on login, registration and recovery",
           "label": "Enable CAPTCHA"
@@ -389,7 +389,7 @@
           "description": "Time window before the container expires to renew",
           "label": "Renewal Window (min)"
         },
-        "title": "Container Policy"
+        "title": "Container"
       },
       "platform": {
         "api_encryption": {
@@ -425,7 +425,7 @@
           "description": "Will be displayed at the top of the page",
           "label": "Platform Slogan"
         },
-        "title": "Platform Settings"
+        "title": "Platform"
       }
     },
     "show_all": "Show All",

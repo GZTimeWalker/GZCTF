@@ -74,9 +74,16 @@ export const IconTabs: FC<IconTabsProps> = (props) => {
   ))
 
   return (
-    <Group gap={0} justify="space-between" w="100%" wrap="nowrap">
+    <Group
+      gap={0}
+      justify="space-between"
+      w="100%"
+      wrap="nowrap"
+      className={classes.root}
+      data-with-icon={withIcon || undefined}
+    >
       {aside}
-      {withIcon && <LogoHeader className={classes.hidable} />}
+      {withIcon && <LogoHeader className={`${classes.hidable} ${classes.logo}`} />}
       <Group className={classes.panes} {...others}>
         {panes}
       </Group>

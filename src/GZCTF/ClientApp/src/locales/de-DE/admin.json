@@ -366,7 +366,7 @@
           "description": "Liste der erlaubten E-Mail-Domains für die Registrierung. Mehrere Domains mit Kommas trennen, leer lassen, um zu deaktivieren.",
           "label": "E-Mail-Domain-Whitelist"
         },
-        "title": "Kontorichtlinie",
+        "title": "Konto",
         "use_captcha": {
           "description": "Überprüfung bei Anmeldung, Registrierung und Wiederherstellung",
           "label": "CAPTCHA aktivieren"
@@ -389,7 +389,7 @@
           "description": "Das Zeitfenster vor dem Ablauf des Containers zur Verlängerung",
           "label": "Verlängerungsfenster (min)"
         },
-        "title": "Container-Richtlinie"
+        "title": "Container"
       },
       "platform": {
         "api_encryption": {
@@ -425,7 +425,7 @@
           "description": "Wird oben auf der Seite angezeigt",
           "label": "Plattform-Slogan"
         },
-        "title": "Plattform-Einstellungen"
+        "title": "Plattform"
       }
     },
     "show_all": "Alle anzeigen",

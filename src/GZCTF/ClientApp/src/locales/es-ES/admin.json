@@ -366,7 +366,7 @@
           "description": "Lista de dominios de correo electrónico permitidos para registrarse. Separe múltiples dominios con comas, deje vacío para deshabilitar.",
           "label": "Lista blanca de dominios de correo electrónico"
         },
-        "title": "Política de cuenta",
+        "title": "Cuenta",
         "use_captcha": {
           "description": "Verificación al iniciar sesión, registrarse y recuperar",
           "label": "Habilitar CAPTCHA"
@@ -389,7 +389,7 @@
           "description": "La ventana de tiempo antes de que expire el contenedor para renovar",
           "label": "Ventana de Renovación (min)"
         },
-        "title": "Política de Contenedor"
+        "title": "Contenedor"
       },
       "platform": {
         "api_encryption": {
@@ -425,7 +425,7 @@
           "description": "Se mostrará en la parte superior de la página",
           "label": "Eslogan de la Plataforma"
         },
-        "title": "Configuraciones de la Plataforma"
+        "title": "Plataforma"
       }
     },
     "show_all": "Mostrar Todo",

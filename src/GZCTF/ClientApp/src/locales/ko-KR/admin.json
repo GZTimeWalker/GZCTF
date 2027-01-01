@@ -366,7 +366,7 @@
           "description": "가입 시 허용할 이메일 도메인 목록입니다. 여러 도메인을 , 로 구분하고 빈칸으로 두면 모두 허용합니다.",
           "label": "이메일 도메인 화이트리스트"
         },
-        "title": "계정 정책",
+        "title": "계정",
         "use_captcha": {
           "description": "로그인, 회원 가입 및 복구 시 인증",
           "label": "CAPTCHA 활성화"
@@ -389,7 +389,7 @@
           "description": "컨테이너가 만료되어 갱신되기 전의 창",
           "label": "창 새로고침 (분)"
         },
-        "title": "컨테이너 정책"
+        "title": "컨테이너"
       },
       "platform": {
         "api_encryption": {
@@ -425,7 +425,7 @@
           "description": "페이지 맨 위에 표시됩니다.",
           "label": "플랫폼 슬로건"
         },
-        "title": "플랫폼 설정"
+        "title": "플랫폼"
       }
     },
     "show_all": "모두 보기",
