@@ -1,4 +1,4 @@
-﻿namespace GZCTF.Models.Request.Admin;
+namespace GZCTF.Models.Request.Admin;
 
 /// <summary>
 /// Container instance information (Admin)
@@ -62,8 +62,8 @@ public class ContainerInstanceModel
             ContainerId = container.ContainerId,
             StartedAt = container.StartedAt,
             ExpectStopAt = container.ExpectStopAt,
-            // fallback to host if public is null
-            Host = container.PublicHost ?? container.IP,
+            // fall back to the container IP when no public entry is configured
+            Host = string.IsNullOrEmpty(container.PublicHost) ? container.IP : container.PublicHost,
             Port = container.PublicPort ?? container.Port
         };
 

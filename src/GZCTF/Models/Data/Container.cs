@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
@@ -93,7 +93,9 @@ public class Container
     /// Container instance access method
     /// </summary>
     [NotMapped]
-    public string Entry => IsProxy ? Id.ToString() : $"{PublicHost ?? IP}:{PublicPort ?? Port}";
+    public string Entry => IsProxy
+        ? Id.ToString()
+        : $"{(string.IsNullOrEmpty(PublicHost) ? IP : PublicHost)}:{PublicPort ?? Port}";
 
     /// <summary>
     /// Whether traffic capture is enabled
