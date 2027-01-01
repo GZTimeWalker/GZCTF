@@ -3,7 +3,7 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="AWSSDK.S3" Version="4.1.100.2" />
+    <PackageVersion Include="AWSSDK.S3" Version="4.1.100.3" />
     <PackageVersion Include="Aigamo.ResXGenerator" Version="4.4.0" />
     <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.2" />
     <PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.2" />
