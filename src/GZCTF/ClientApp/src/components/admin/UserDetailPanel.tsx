@@ -50,6 +50,16 @@ interface UserProfileDraft {
   metadata: MetadataValues
 }
 
+type ProfileFieldKey = 'userName' | 'role' | 'email' | 'phone'
+
+interface UserDetailState {
+  userId: string | null
+  source: UserInfoModel
+  draft: UserProfileDraft
+  dirtyFields: Set<ProfileFieldKey>
+  dirtyMetadata: Set<string>
+}
+
 const toDraft = (user: UserInfoModel): UserProfileDraft => ({
   userName: user.userName ?? '',
   role: user.role ?? Role.User,
@@ -57,6 +67,50 @@ const toDraft = (user: UserInfoModel): UserProfileDraft => ({
   phone: user.phone ?? '',
   metadata: user.metadata ?? {},
 })
+
+const createDetailState = (user: UserInfoModel): UserDetailState => ({
+  userId: user.id ?? null,
+  source: user,
+  draft: toDraft(user),
+  dirtyFields: new Set(),
+  dirtyMetadata: new Set(),
+})
+
+const sameMetadataValue = (left: unknown, right: unknown) =>
+  left === right || JSON.stringify(left) === JSON.stringify(right)
+
+const getChangedMetadataKeys = (previous: MetadataValues, next: MetadataValues): Set<string> => {
+  const keys = new Set([...Object.keys(previous), ...Object.keys(next)])
+  const changed = new Set<string>()
+  for (const key of keys) {
+    if (!sameMetadataValue(previous[key], next[key])) changed.add(key)
+  }
+  return changed
+}
+
+const mergeMetadataValues = (draft: MetadataValues, source: MetadataValues, dirtyKeys: Set<string>): MetadataValues => {
+  const merged: MetadataValues = { ...source }
+  for (const key of dirtyKeys) {
+    if (Object.prototype.hasOwnProperty.call(draft, key)) {
+      merged[key] = draft[key]
+    } else {
+      delete merged[key]
+    }
+  }
+  return merged
+}
+
+const mergeDetailState = (state: UserDetailState, user: UserInfoModel): UserDetailState => {
+  const source = toDraft(user)
+  const draft: UserProfileDraft = {
+    userName: state.dirtyFields.has('userName') ? state.draft.userName : source.userName,
+    role: state.dirtyFields.has('role') ? state.draft.role : source.role,
+    email: state.dirtyFields.has('email') ? state.draft.email : source.email,
+    phone: state.dirtyFields.has('phone') ? state.draft.phone : source.phone,
+    metadata: mergeMetadataValues(state.draft.metadata, source.metadata, state.dirtyMetadata),
+  }
+  return { ...state, source: user, draft }
+}
 
 export const UserDetailPanel: FC<UserDetailPanelProps> = ({
   user,
@@ -70,19 +124,25 @@ export const UserDetailPanel: FC<UserDetailPanelProps> = ({
 }) => {
   const { t } = useTranslation()
   const { user: self } = useUser()
-  const [draftUserId, setDraftUserId] = useState<string | null>(user.id ?? null)
-  const [profile, setProfile] = useState<UserProfileDraft>(() => toDraft(user))
   const [saving, setSaving] = useState(false)
   const detailViewport = useRef<HTMLDivElement>(null)
   const activeUserIdRef = useRef<string | null>(user.id ?? null)
+  const [panel, setPanel] = useState<UserDetailState>(() => createDetailState(user))
 
   // Switching users keeps the panel (and its ScrollArea) mounted; reset the local draft
   // during render instead of remounting so the scrollbar does not flicker.
   const currentUserId = user.id ?? null
-  if (draftUserId !== currentUserId) {
-    setDraftUserId(currentUserId)
-    setProfile(toDraft(user))
+  let activePanel = panel
+  if (panel.userId !== currentUserId) {
+    activePanel = createDetailState(user)
+    setPanel(activePanel)
+  } else if (panel.source !== user) {
+    // The same user was re-fetched (e.g. a search refresh). Fields without local edits
+    // follow the new user object, while locally edited fields keep their draft.
+    activePanel = mergeDetailState(panel, user)
+    setPanel(activePanel)
   }
+  const profile = activePanel.draft
 
   useLayoutEffect(() => {
     activeUserIdRef.current = user.id ?? null
@@ -97,6 +157,26 @@ export const UserDetailPanel: FC<UserDetailPanelProps> = ({
   const role = user.role ?? Role.User
   const isActive = Boolean(user.emailConfirmed)
   const activeActionLabel = isActive ? t('admin.button.users.deactivate') : t('admin.label.users.active')
+
+  const updateProfileField = <K extends ProfileFieldKey>(field: K, value: UserProfileDraft[K]) => {
+    setPanel((prev) => {
+      if (prev.draft[field] === value) return prev
+      const dirtyFields = new Set(prev.dirtyFields)
+      dirtyFields.add(field)
+      return { ...prev, draft: { ...prev.draft, [field]: value }, dirtyFields }
+    })
+  }
+
+  const updateMetadata = (metadata: MetadataValues) => {
+    setPanel((prev) => {
+      const changedKeys = getChangedMetadataKeys(prev.draft.metadata, metadata)
+      const dirtyMetadata = changedKeys.size === 0 ? prev.dirtyMetadata : new Set(prev.dirtyMetadata)
+      for (const key of changedKeys) dirtyMetadata.add(key)
+      return { ...prev, draft: { ...prev.draft, metadata }, dirtyMetadata }
+    })
+  }
+
+  const resetDraft = () => setPanel(createDetailState(user))
 
   const dirty = useMemo(() => {
     const initial = toDraft(user)
@@ -154,7 +234,16 @@ export const UserDetailPanel: FC<UserDetailPanelProps> = ({
       })
       // If the admin switched users while the save was in flight, keep the new user's draft untouched.
       if (activeUserIdRef.current === savedUserId) {
-        setProfile((prev) => ({ ...prev, metadata: savedMetadata ?? {} }))
+        setPanel((prev) =>
+          prev.userId === savedUserId
+            ? {
+                ...prev,
+                draft: { ...prev.draft, metadata: savedMetadata ?? {} },
+                dirtyFields: new Set(),
+                dirtyMetadata: new Set(),
+              }
+            : prev
+        )
       }
     } catch (e) {
       showErrorMsg(e, t)
@@ -252,14 +341,13 @@ export const UserDetailPanel: FC<UserDetailPanelProps> = ({
                     value={profile.userName}
                     disabled={busy}
                     onChange={(event) => {
-                      const value = event.currentTarget.value
-                      setProfile((prev) => ({ ...prev, userName: value }))
+                      updateProfileField('userName', event.currentTarget.value)
                     }}
                   />
                   <Radio.Group
                     label={t('admin.label.users.role')}
                     value={profile.role}
-                    onChange={(value) => setProfile((prev) => ({ ...prev, role: value as Role }))}
+                    onChange={(value) => updateProfileField('role', value as Role)}
                   >
                     <Group grow mt="xs">
                       {Object.keys(Role).map((role) => (
@@ -286,8 +374,7 @@ export const UserDetailPanel: FC<UserDetailPanelProps> = ({
                       value={profile.email}
                       disabled={busy}
                       onChange={(event) => {
-                        const value = event.currentTarget.value
-                        setProfile((prev) => ({ ...prev, email: value }))
+                        updateProfileField('email', event.currentTarget.value)
                       }}
                     />
                     <TextInput
@@ -297,8 +384,7 @@ export const UserDetailPanel: FC<UserDetailPanelProps> = ({
                       value={profile.phone}
                       disabled={busy}
                       onChange={(event) => {
-                        const value = event.currentTarget.value
-                        setProfile((prev) => ({ ...prev, phone: value }))
+                        updateProfileField('phone', event.currentTarget.value)
                       }}
                     />
                   </SimpleGrid>
@@ -310,7 +396,7 @@ export const UserDetailPanel: FC<UserDetailPanelProps> = ({
                   <MetadataFieldsEditor
                     fields={customFields}
                     metadata={profile.metadata}
-                    onChange={(metadata) => setProfile((prev) => ({ ...prev, metadata }))}
+                    onChange={updateMetadata}
                     mode="admin"
                     layout="grid"
                     disabled={busy}
@@ -329,7 +415,7 @@ export const UserDetailPanel: FC<UserDetailPanelProps> = ({
           <Button
             variant="default"
             disabled={busy || !dirty}
-            onClick={() => setProfile(toDraft(user))}
+            onClick={resetDraft}
             aria-label={t('admin.button.users.discard')}
           >
             {t('admin.button.users.discard')}

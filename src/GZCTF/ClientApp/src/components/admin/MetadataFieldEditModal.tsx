@@ -27,6 +27,8 @@ import { MaxUserMetadataDisplayNameLength, MaxUserMetadataKeyLength, MaxUserMeta
 import {
   buildMetadataFieldPayload,
   createMetadataFieldDraft,
+  getMetadataDateOnlyTimestamp,
+  getMetadataDatePickerValue,
   getMetadataFieldDraftErrors,
   isMetadataOptionType,
   isMetadataTextType,
@@ -249,9 +251,9 @@ export const MetadataFieldEditModal: FC<MetadataFieldEditModalProps> = ({ field,
               placeholder={placeholder}
               valueFormat="L"
               clearable
-              value={dateValue}
+              value={getMetadataDatePickerValue(value)}
               disabled={disabled}
-              onChange={(next) => updateDraft({ defaultValue: next ? dayjs(next).valueOf() : null })}
+              onChange={(next) => updateDraft({ defaultValue: getMetadataDateOnlyTimestamp(next) })}
             />
           )
         }

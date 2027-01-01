@@ -12,10 +12,60 @@ import {
   mdiToggleSwitchOutline,
 } from '@mdi/js'
 import dayjs from 'dayjs'
+import utc from 'dayjs/plugin/utc'
 import { UserMetadataField, UserMetadataFieldSource, UserMetadataFieldType } from '@Api'
+
+dayjs.extend(utc)
 
 export type MetadataValues = Record<string, any>
 export type MetadataMode = 'user' | 'admin'
+
+const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000
+
+/**
+ * Date-only metadata values encode a calendar date as the epoch milliseconds of UTC midnight,
+ * so the same value displays and edits as the same day in every timezone.
+ *
+ * Values written before this rule used local midnight. Non-midnight timestamps are treated as
+ * that local calendar date and re-encoded at UTC midnight, so existing data keeps its day.
+ */
+export const normalizeDateOnlyValue = (value: unknown): number | null => {
+  const timestamp =
+    typeof value === 'number' ? value : typeof value === 'string' && value.trim() !== '' ? Number(value) : Number.NaN
+  if (!Number.isFinite(timestamp)) return null
+
+  const date = new Date(timestamp)
+  if (Number.isNaN(date.getTime())) return null
+  if (timestamp % MILLISECONDS_PER_DAY === 0) return timestamp
+
+  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
+}
+
+/** Calendar value (`YYYY-MM-DD`) for Mantine's DatePickerInput. */
+export const getMetadataDatePickerValue = (value: unknown): string | null => {
+  const normalized = normalizeDateOnlyValue(value)
+  return normalized === null ? null : dayjs.utc(normalized).format('YYYY-MM-DD')
+}
+
+/** Convert DatePickerInput's selected day back to UTC midnight epoch milliseconds. */
+export const getMetadataDateOnlyTimestamp = (value: Date | string | null | undefined): number | null => {
+  if (value === null || value === undefined || value === '') return null
+
+  if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) return null
+    return Date.UTC(value.getFullYear(), value.getMonth(), value.getDate())
+  }
+
+  const match = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(value.trim())
+  if (match) {
+    const timestamp = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+    return Number.isFinite(timestamp) ? timestamp : null
+  }
+
+  const parsed = dayjs(value)
+  if (!parsed.isValid()) return null
+  return Date.UTC(parsed.year(), parsed.month(), parsed.date())
+}
 
 export const MetadataFieldTypes: UserMetadataFieldType[] = [
   UserMetadataFieldType.Text,
@@ -211,7 +261,10 @@ export const getMetadataEditorValue = (
       const value = Number(raw)
       return Number.isFinite(value) ? value : null
     }
-    case UserMetadataFieldType.Date:
+    case UserMetadataFieldType.Date: {
+      if (raw === null || raw === '') return null
+      return normalizeDateOnlyValue(raw)
+    }
     case UserMetadataFieldType.DateTime: {
       if (raw === null || raw === '') return null
       const value = Number(raw)
@@ -268,13 +321,19 @@ export const formatMetadataValue = (
       const numberValue = typeof value === 'number' ? value : Number(value)
       return Number.isFinite(numberValue) ? new Intl.NumberFormat(locale).format(numberValue) : String(value)
     }
-    case UserMetadataFieldType.Date:
+    case UserMetadataFieldType.Date: {
+      const timestamp = normalizeDateOnlyValue(value)
+      if (timestamp !== null) {
+        return dayjs.utc(timestamp).locale(locale).format('ll')
+      }
+      return String(value)
+    }
     case UserMetadataFieldType.DateTime: {
       const timestamp = typeof value === 'number' ? value : Number(value)
       if (Number.isFinite(timestamp)) {
         const date = dayjs(timestamp)
         if (date.isValid()) {
-          return date.locale(locale).format(type === UserMetadataFieldType.DateTime ? 'lll' : 'll')
+          return date.locale(locale).format('lll')
         }
       }
       return String(value)
@@ -297,12 +356,13 @@ const toMetadataPayloadValue = (field: UserMetadataField, value: unknown): unkno
     case UserMetadataFieldType.MultiSelect:
       return Array.isArray(value) && value.length > 0 ? value.filter((item) => item !== '') : null
     case UserMetadataFieldType.Number:
-    case UserMetadataFieldType.Date:
     case UserMetadataFieldType.DateTime: {
       if (value === '') return null
       const numberValue = typeof value === 'number' ? value : Number(value)
       return Number.isFinite(numberValue) ? numberValue : null
     }
+    case UserMetadataFieldType.Date:
+      return normalizeDateOnlyValue(value)
     case UserMetadataFieldType.Select:
       return value === '' ? null : value
     default:
@@ -417,9 +477,10 @@ const normalizeFieldDefaultValue = (draft: MetadataFieldDraft): unknown => {
     case UserMetadataFieldType.MultiSelect:
       return Array.isArray(value) && value.length > 0 ? value.map((item) => String(item)) : null
     case UserMetadataFieldType.Number:
-    case UserMetadataFieldType.Date:
     case UserMetadataFieldType.DateTime:
       return typeof value === 'number' && Number.isFinite(value) ? value : null
+    case UserMetadataFieldType.Date:
+      return normalizeDateOnlyValue(value)
     case UserMetadataFieldType.Boolean:
       return typeof value === 'boolean' ? value : null
     default:

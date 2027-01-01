@@ -6,6 +6,8 @@ import { FC, useId, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   getCustomMetadataFields,
+  getMetadataDateOnlyTimestamp,
+  getMetadataDatePickerValue,
   getMetadataEditorValue,
   getMetadataFieldFullWidthKeys,
   MetadataMode,
@@ -196,9 +198,9 @@ export const MetadataFieldsEditor: FC<MetadataFieldsEditorProps> = ({
               {...common}
               valueFormat="L"
               clearable
-              value={dateValue}
+              value={getMetadataDatePickerValue(value)}
               clearButtonProps={clearButtonProps}
-              onChange={(next) => updateField(field, next ? dayjs(next).valueOf() : null)}
+              onChange={(next) => updateField(field, getMetadataDateOnlyTimestamp(next))}
             />
           )
         }
