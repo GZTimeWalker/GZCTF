@@ -58,7 +58,7 @@ export const PasswordChangeModal: FC<ModalProps> = (props) => {
   }
 
   return (
-    <Modal {...props}>
+    <Modal closeButtonProps={{ 'aria-label': t('common.modal.close') }} {...props}>
       <Stack>
         <PasswordInput
           required
