@@ -1,4 +1,4 @@
-﻿using System.Text.Json.Serialization;
+using System.Text.Json.Serialization;
 using Microsoft.Extensions.Localization;
 
 namespace GZCTF.Utils;
@@ -600,6 +600,28 @@ public enum UserMetadataFieldType : byte
     /// Phone number input
     /// </summary>
     Phone = 102
+}
+
+/// <summary>
+/// Source of a user metadata field value
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<UserMetadataFieldSource>))]
+public enum UserMetadataFieldSource : byte
+{
+    /// <summary>
+    /// Custom value stored in user metadata
+    /// </summary>
+    Custom = 0,
+
+    /// <summary>
+    /// Built-in account phone number
+    /// </summary>
+    Phone = 1,
+
+    /// <summary>
+    /// Built-in account email address
+    /// </summary>
+    Email = 2
 }
 
 /// <summary>

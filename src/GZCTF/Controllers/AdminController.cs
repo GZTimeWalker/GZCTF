@@ -420,7 +420,9 @@ public class AdminController(
 
         if (model.Metadata is { Count: > 0 })
         {
-            var fieldDefs = await metadataRepository.GetAllAsync(token);
+            var fieldDefs = (await metadataRepository.GetAllAsync(token))
+                .Where(pair => pair.Value.Source == UserMetadataFieldSource.Custom)
+                .ToDictionary(pair => pair.Key, pair => pair.Value);
             if (fieldDefs.Count > 0)
                 if (!user.UpdateUserMetadataByAdmin(model.Metadata, localizer, fieldDefs, out var errorResponse))
                     return BadRequest(new RequestResponse(errorResponse));

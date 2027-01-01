@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using System.Text.Json.Serialization;
 
 namespace GZCTF.Models.Request.Admin;
@@ -22,11 +22,6 @@ public class UserInfoModel
     /// Contact phone number
     /// </summary>
     public string? Phone { get; set; }
-
-    /// <summary>
-    /// Bio
-    /// </summary>
-    public string? Bio { get; set; }
 
     /// <summary>
     /// Registration time
@@ -74,7 +69,6 @@ public class UserInfoModel
         {
             Id = user.Id,
             IP = user.IP,
-            Bio = user.Bio,
             Role = user.Role,
             Email = user.Email,
             Phone = user.PhoneNumber,

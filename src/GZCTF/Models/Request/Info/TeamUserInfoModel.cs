@@ -1,4 +1,4 @@
-﻿namespace GZCTF.Models.Request.Info;
+namespace GZCTF.Models.Request.Info;
 
 /// <summary>
 /// Team member information
@@ -14,11 +14,6 @@ public class TeamUserInfoModel
     /// Username
     /// </summary>
     public string? UserName { get; set; }
-
-    /// <summary>
-    /// Bio
-    /// </summary>
-    public string? Bio { get; set; }
 
     /// <summary>
     /// Avatar URL

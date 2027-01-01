@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -1178,8 +1178,11 @@
     <data name="Model_UnknownMetadataField" xml:space="preserve">
     <value>Unknown metadata field: {0}</value>
   </data>
-    <data name="Model_FieldKeyAlreadyExists" xml:space="preserve">
+  <data name="Model_FieldKeyAlreadyExists" xml:space="preserve">
     <value>Field key already exists</value>
+  </data>
+  <data name="Model_BuiltinFieldNotDeletable" xml:space="preserve">
+    <value>Built-in fields cannot be deleted; use "Hidden in Views" to control where they appear</value>
   </data>
     <data name="Model_KeyMismatch" xml:space="preserve">
     <value>Key mismatch</value>

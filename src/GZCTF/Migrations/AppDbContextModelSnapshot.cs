@@ -18,7 +18,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261229194718_TempSyncSnapshot";
+    public override string LastMigrationId => "20251209174925_AddUserMetadataField";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1003,11 +1003,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(64)
                     .HasColumnType("character varying(64)");
 
-                b.Property<string>("Bio")
-                    .IsRequired()
-                    .HasMaxLength(128)
-                    .HasColumnType("character varying(128)");
-
                 b.Property<string>("ConcurrencyStamp")
                     .IsConcurrencyToken()
                     .HasColumnType("text");
@@ -1129,6 +1124,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<bool>("Required")
                     .HasColumnType("boolean");
+
+                b.Property<byte>("Source")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("smallint")
+                    .HasDefaultValue((byte)0);
 
                 b.Property<byte>("Type")
                     .ValueGeneratedOnAdd()

@@ -1,4 +1,4 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using GZCTF.Middlewares;
 using GZCTF.Models.Internal;
 using GZCTF.Models.Request.Account;
@@ -193,6 +193,6 @@ public class InfoController(
     public async Task<IEnumerable<UserMetadataField>> GetMetadataFields(CancellationToken token)
     {
         var metadataFields = await metadataRepository.GetAllAsync(token);
-        return metadataFields.Values;
+        return metadataFields.Values.Where(field => field.Source == UserMetadataFieldSource.Custom);
     }
 }

@@ -55,6 +55,11 @@ public sealed partial class UserMetadataField : IDisposable
     public int Order { get; set; }
 
     /// <summary>
+    /// Where the displayed value comes from
+    /// </summary>
+    public UserMetadataFieldSource Source { get; set; } = UserMetadataFieldSource.Custom;
+
+    /// <summary>
     /// Default value for the field (stored as JSON)
     /// </summary>
     [JsonDocumentFormatter]

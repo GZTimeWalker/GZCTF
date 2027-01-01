@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Net.Mime;
@@ -856,7 +856,8 @@ public class GameController(
         try
         {
             var scoreboard = await gameRepository.GetScoreboardWithMembers(game, token);
-            var stream = excelHelper.GetScoreboardExcel(scoreboard, metadataFields.Values);
+            var stream = excelHelper.GetScoreboardExcel(scoreboard,
+                metadataFields.Values.Where(field => field.Source == UserMetadataFieldSource.Custom));
             stream.Seek(0, SeekOrigin.Begin);
 
             return File(stream,

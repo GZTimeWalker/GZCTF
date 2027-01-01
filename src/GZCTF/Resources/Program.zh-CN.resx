@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -1178,10 +1178,19 @@
     <data name="Model_UnknownMetadataField" xml:space="preserve">
     <value>未知的元数据字段：{0}</value>
   </data>
-    <data name="Model_FieldKeyAlreadyExists" xml:space="preserve">
+  <data name="Model_FieldKeyAlreadyExists" xml:space="preserve">
     <value>字段键已存在</value>
+  </data>
+  <data name="Model_BuiltinFieldNotDeletable" xml:space="preserve">
+    <value>内置字段不可删除，请使用“展示中隐藏”控制其显示位置</value>
   </data>
     <data name="Model_KeyMismatch" xml:space="preserve">
     <value>键不匹配</value>
+  </data>
+    <data name="Model_FieldValidationFailed" xml:space="preserve">
+    <value>字段“{0}”校验失败：{1}</value>
+  </data>
+    <data name="Model_ValueMustBeDateTime" xml:space="preserve">
+    <value>值必须是有效的日期时间</value>
   </data>
 </root>

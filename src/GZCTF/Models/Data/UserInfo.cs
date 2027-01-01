@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Net;
 using GZCTF.Models.Request.Account;
@@ -45,12 +45,6 @@ public partial class UserInfo : IdentityUser<Guid>
     public DateTimeOffset RegisterTimeUtc { get; set; } = DateTimeOffset.FromUnixTimeSeconds(0);
 
     /// <summary>
-    /// User bio
-    /// </summary>
-    [MaxLength(Limits.MaxUserDataLength)]
-    public string Bio { get; set; } = string.Empty;
-
-    /// <summary>
     /// Hide in exercise scoreboard
     /// </summary>
     public bool ExerciseVisible { get; set; } = true;
@@ -85,7 +79,6 @@ public partial class UserInfo : IdentityUser<Guid>
     {
         // use SetUserNameAsync and SetEmailAsync to update UserName and Email
         // use UpdateUserMetadataByAdmin to update Metadata
-        Bio = model.Bio ?? Bio;
         Role = model.Role ?? Role;
         PhoneNumber = model.Phone ?? PhoneNumber;
         EmailConfirmed = model.EmailConfirmed ?? EmailConfirmed;
@@ -108,7 +101,6 @@ public partial class UserInfo : IdentityUser<Guid>
     {
         // use SetUserNameAsync to update UserName
         // use UpdateUserMetadataByUser to update Metadata
-        Bio = model.Bio ?? Bio;
         PhoneNumber = model.Phone ?? PhoneNumber;
     }
 

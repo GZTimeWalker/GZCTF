@@ -28,11 +28,6 @@ public class ProfileUserInfoModel
     public string? Email { get; set; }
 
     /// <summary>
-    /// Bio
-    /// </summary>
-    public string? Bio { get; set; }
-
-    /// <summary>
     /// Phone number
     /// </summary>
     public string? Phone { get; set; }
@@ -52,7 +47,6 @@ public class ProfileUserInfoModel
         new()
         {
             UserId = user.Id,
-            Bio = user.Bio,
             Email = user.Email,
             UserName = user.UserName,
             Phone = user.PhoneNumber,

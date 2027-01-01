@@ -34,7 +34,13 @@ public class UserMetadataFieldRepository(
     public async Task UpdateAsync(UserMetadataField field, CancellationToken token = default)
     {
         field.DefaultValue = NormalizeDefaultValue(field.DefaultValue);
-        Context.UserMetadataFields.Update(field);
+
+        var existing = await Context.UserMetadataFields.FirstOrDefaultAsync(f => f.Key == field.Key, token);
+        if (existing is null)
+            Context.UserMetadataFields.Update(field);
+        else
+            Context.Entry(existing).CurrentValues.SetValues(field);
+
         await SaveAsync(token);
         await ClearCacheAsync(token);
     }

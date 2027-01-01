@@ -113,6 +113,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) :
             entity.Property(e => e.Type)
                 .HasConversion<byte>()
                 .HasDefaultValue(UserMetadataFieldType.Text);
+
+            entity.Property(e => e.Source)
+                .HasConversion<byte>()
+                .HasDefaultValue(UserMetadataFieldSource.Custom);
         });
 
         builder.Entity<Game>(entity =>

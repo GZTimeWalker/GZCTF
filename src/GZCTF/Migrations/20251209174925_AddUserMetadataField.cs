@@ -76,6 +76,7 @@ namespace GZCTF.Migrations
                     Hidden = table.Column<bool>(type: "boolean", nullable: false),
                     Locked = table.Column<bool>(type: "boolean", nullable: false),
                     Order = table.Column<int>(type: "integer", nullable: false),
+                    Source = table.Column<byte>(type: "smallint", nullable: false, defaultValue: (byte)0),
                     DefaultValue = table.Column<JsonDocument>(type: "jsonb", nullable: true),
                     MaxLength = table.Column<int>(type: "integer", nullable: true),
                     MinValue = table.Column<int>(type: "integer", nullable: true),
@@ -101,6 +102,20 @@ namespace GZCTF.Migrations
                 columns: ["Key", "DisplayName", "Type", "Required", "Hidden", "Locked", "Order", "DefaultValue", "MaxLength"],
                 values: ["stdNumber", stdNumberDisplay, 0, false, false, false, 1, "\"\"", 64]);
 
+            // Built-in phone field participates in the same display field list as
+            // custom metadata fields and is controlled by the Hidden flag.
+            migrationBuilder.Sql("""
+                INSERT INTO "UserMetadataFields"
+                    ("Key", "DisplayName", "Type", "Required", "Hidden", "Locked", "Order", "Source")
+                VALUES
+                    ('phone', 'Phone', 102, false, false, false, 100, 1);
+
+                INSERT INTO "UserMetadataFields"
+                    ("Key", "DisplayName", "Type", "Required", "Hidden", "Locked", "Order", "Source")
+                VALUES
+                    ('email', 'Email', 100, false, false, false, 101, 2);
+                """);
+
             // Step 4: Migrate existing RealName and StdNumber into Metadata JSON column
             migrationBuilder.Sql(@"
                 UPDATE ""AspNetUsers""
@@ -111,6 +126,19 @@ namespace GZCTF.Migrations
                 WHERE ""RealName"" IS NOT NULL OR ""StdNumber"" IS NOT NULL;
             ");
 
+            // Bio is no longer a dedicated user field; preserve existing values in
+            // the metadata JSON before dropping the column.
+            migrationBuilder.Sql("""
+                UPDATE "AspNetUsers"
+                SET "Metadata" = jsonb_set(
+                    COALESCE("Metadata", '{}'::jsonb),
+                    '{bio}',
+                    to_jsonb("Bio"),
+                    true
+                )
+                WHERE "Bio" IS NOT NULL AND "Bio" <> '';
+                """);
+
             migrationBuilder.DropColumn(
                 name: "RealName",
                 table: "AspNetUsers");
@@ -118,13 +146,45 @@ namespace GZCTF.Migrations
             migrationBuilder.DropColumn(
                 name: "StdNumber",
                 table: "AspNetUsers");
+
+            migrationBuilder.DropColumn(
+                name: "Bio",
+                table: "AspNetUsers");
+
+            // Bio becomes a regular custom metadata field so migrated values stay
+            // configurable (visible, reorderable, hideable) like other custom fields.
+            migrationBuilder.Sql("""
+                INSERT INTO "UserMetadataFields"
+                    ("Key", "DisplayName", "Type", "Required", "Hidden", "Locked", "Order", "MaxLength", "Source")
+                SELECT
+                    'bio', 'Bio', 1, false, false, false,
+                    COALESCE(MAX("Order") + 1, 0), 128, 0
+                FROM "UserMetadataFields"
+                WHERE "Source" = 0;
+                """);
+
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+
             migrationBuilder.DropTable(
                 name: "UserMetadataFields");
+
+            migrationBuilder.AddColumn<string>(
+                name: "Bio",
+                table: "AspNetUsers",
+                type: "character varying(128)",
+                maxLength: 128,
+                nullable: false,
+                defaultValue: "");
+
+            migrationBuilder.Sql("""
+                UPDATE "AspNetUsers"
+                SET "Bio" = COALESCE("Metadata" ->> 'bio', '')
+                WHERE "Metadata" IS NOT NULL AND "Metadata" ? 'bio';
+                """);
 
             migrationBuilder.DropColumn(
                 name: "Metadata",

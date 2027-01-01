@@ -1,5 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
+using GZCTF.Utils;
 
 namespace GZCTF.Models.Request.Admin;
 
@@ -38,7 +39,7 @@ public class UserCreateModel
     /// <summary>
     /// Contact phone number
     /// </summary>
-    [Phone(ErrorMessageResourceName = nameof(Resources.Program.Model_MalformedPhoneNumber),
+    [OptionalPhone(ErrorMessageResourceName = nameof(Resources.Program.Model_MalformedPhoneNumber),
         ErrorMessageResourceType = typeof(Resources.Program))]
     public string? Phone { get; set; }
 

@@ -41,6 +41,8 @@ public class MetadataController(IUserMetadataFieldRepository metadataRepository,
         if (await metadataRepository.GetByKeyAsync(field.Key, token) != null)
             return BadRequest(new RequestResponse(localizer[nameof(Resources.Program.Model_FieldKeyAlreadyExists)]));
 
+        // Only built-in fields may bind to account attributes.
+        field.Source = UserMetadataFieldSource.Custom;
 
         await metadataRepository.CreateAsync(field, token);
         return Ok();
@@ -62,8 +64,25 @@ public class MetadataController(IUserMetadataFieldRepository metadataRepository,
         if (key != field.Key)
             return BadRequest(new RequestResponse(localizer[nameof(Resources.Program.Model_KeyMismatch)]));
 
-        if (await metadataRepository.GetByKeyAsync(key, token) == null)
+        var existing = await metadataRepository.GetByKeyAsync(key, token);
+        if (existing == null)
             return NotFound();
+
+        if (existing.Source != UserMetadataFieldSource.Custom)
+        {
+            // Built-in fields are bound to fixed account attributes. Only display
+            // settings (name, order, visibility) may be changed by administrators.
+            field.Source = existing.Source;
+            field.Type = existing.Type;
+            field.Required = existing.Required;
+            field.Locked = existing.Locked;
+            field.DefaultValue = existing.DefaultValue;
+            field.MaxLength = existing.MaxLength;
+            field.MinValue = existing.MinValue;
+            field.MaxValue = existing.MaxValue;
+            field.Options = existing.Options;
+            field.Pattern = existing.Pattern;
+        }
 
         await metadataRepository.UpdateAsync(field, token);
         return Ok();
@@ -77,8 +96,13 @@ public class MetadataController(IUserMetadataFieldRepository metadataRepository,
     /// <returns></returns>
     [HttpDelete("{key}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Delete(string key, CancellationToken token)
     {
+        var existing = await metadataRepository.GetByKeyAsync(key, token);
+        if (existing is { Source: not UserMetadataFieldSource.Custom })
+            return BadRequest(new RequestResponse(localizer[nameof(Resources.Program.Model_BuiltinFieldNotDeletable)]));
+
         await metadataRepository.DeleteAsync(key, token);
         return Ok();
     }

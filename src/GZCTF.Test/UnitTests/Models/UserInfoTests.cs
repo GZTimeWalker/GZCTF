@@ -10,12 +10,11 @@ namespace GZCTF.Test.UnitTests.Models;
 public class UserInfoTests
 {
     [Fact]
-    public void UpdateUserInfo_ProfileUpdateModel_UpdatesBioAndPhone()
+    public void UpdateUserInfo_ProfileUpdateModel_UpdatesPhone()
     {
         var user = new UserInfo();
         var model = new ProfileUpdateModel
         {
-            Bio = "new bio",
             Phone = "new phone",
             Metadata = new SortedDictionary<string, JsonDocument?>
             {
@@ -25,7 +24,6 @@ public class UserInfoTests
 
         user.UpdateUserInfo(model);
 
-        Assert.Equal("new bio", user.Bio);
         Assert.Equal("new phone", user.PhoneNumber);
     }
 
@@ -65,5 +63,4 @@ public class UserInfoTests
 
         Assert.NotNull(user.Metadata);
         Assert.Equal("initial", user.Metadata["key1"]?.RootElement.GetString());
-    }
-}
+    }}

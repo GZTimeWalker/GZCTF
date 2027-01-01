@@ -23,11 +23,6 @@ public static class Limits
     public const int MaxTeamBioLength = 128;
 
     /// <summary>
-    /// Maximum user data length (bio and real name)
-    /// </summary>
-    public const int MaxUserDataLength = 128;
-
-    /// <summary>
     /// Minimum user name length
     /// </summary>
     public const int MinUserNameLength = 3;
