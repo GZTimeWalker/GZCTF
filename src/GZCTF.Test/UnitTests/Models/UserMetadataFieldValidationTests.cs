@@ -324,6 +324,70 @@ public class UserMetadataFieldValidationTests
     }
 
     [Fact]
+    public void Validate_TimestampsOutsideJavaScriptRange_ReturnFalse()
+    {
+        var dateField = new UserMetadataField { Key = "test", Type = UserMetadataFieldType.Date };
+        var dateTimeField = new UserMetadataField { Key = "test", Type = UserMetadataFieldType.DateTime };
+        using var dateOutOfRange = JsonSerializer.SerializeToDocument(8640000086400000L);
+        using var dateTimeOutOfRange = JsonDocument.Parse("8640000000000001");
+        using var dateTimeNegativeOutOfRange = JsonDocument.Parse("-8640000000000001");
+
+        Assert.False(dateField.Validate(dateOutOfRange, _localizer, out var dateError));
+        Assert.Equal("Value must be a date at UTC midnight", dateError);
+        Assert.False(dateTimeField.Validate(dateTimeOutOfRange, _localizer, out var dateTimeError));
+        Assert.Equal("Value must be a valid datetime", dateTimeError);
+        Assert.False(dateTimeField.Validate(dateTimeNegativeOutOfRange, _localizer, out var negativeError));
+        Assert.Equal("Value must be a valid datetime", negativeError);
+    }
+
+    [Fact]
+    public void Validate_RequiredSelect_BlankSelection_ReturnsFalse()
+    {
+        var field = new UserMetadataField
+        {
+            Key = "test",
+            Type = UserMetadataFieldType.Select,
+            Required = true,
+            Options = ["", "A"]
+        };
+        using var empty = JsonSerializer.SerializeToDocument("");
+        using var whitespace = JsonSerializer.SerializeToDocument(" ");
+        using var valid = JsonSerializer.SerializeToDocument("A");
+
+        Assert.False(field.Validate(empty, _localizer, out var emptyError));
+        Assert.Equal("Field is required", emptyError);
+        Assert.False(field.Validate(whitespace, _localizer, out var whitespaceError));
+        Assert.Equal("Field is required", whitespaceError);
+        Assert.True(field.Validate(valid, _localizer, out var validError));
+        Assert.Null(validError);
+    }
+
+    [Fact]
+    public void Validate_RequiredMultiSelect_BlankSelections_ReturnsFalse()
+    {
+        var field = new UserMetadataField
+        {
+            Key = "test",
+            Type = UserMetadataFieldType.MultiSelect,
+            Required = true,
+            Options = ["", " ", "A"]
+        };
+        using var emptyItem = JsonSerializer.SerializeToDocument(new[] { "" });
+        using var whitespaceItem = JsonSerializer.SerializeToDocument(new[] { " " });
+        using var blankItems = JsonSerializer.SerializeToDocument(new[] { "", " " });
+        using var valid = JsonSerializer.SerializeToDocument(new[] { "", "A" });
+
+        Assert.False(field.Validate(emptyItem, _localizer, out var emptyError));
+        Assert.Equal("Field is required", emptyError);
+        Assert.False(field.Validate(whitespaceItem, _localizer, out var whitespaceError));
+        Assert.Equal("Field is required", whitespaceError);
+        Assert.False(field.Validate(blankItems, _localizer, out var blankError));
+        Assert.Equal("Field is required", blankError);
+        Assert.True(field.Validate(valid, _localizer, out var validError));
+        Assert.Null(validError);
+    }
+
+    [Fact]
     public void ValidateDefaultValue_DateField_RequiresUtcMidnight()
     {
         var dateField = new UserMetadataField

@@ -8,6 +8,7 @@ namespace GZCTF.Extensions;
 public static class UserMetadataExtension
 {
     private const long MillisecondsPerDay = 86_400_000L;
+    private const long MaxJavaScriptTimestamp = 8_640_000_000_000_000L;
 
     extension(UserMetadataFieldType type)
     {
@@ -148,6 +149,12 @@ public static class UserMetadataExtension
                 }
 
                 string selected = root.GetString() ?? "";
+                if (required && string.IsNullOrWhiteSpace(selected))
+                {
+                    error = localizer[nameof(Resources.Program.Model_FieldRequired)];
+                    return false;
+                }
+
                 if (field.Options != null && !field.Options.Contains(selected))
                 {
                     error = localizer[nameof(Resources.Program.Model_InvalidOptionSelected)];
@@ -163,12 +170,7 @@ public static class UserMetadataExtension
                     return false;
                 }
 
-                if (required && root.GetArrayLength() == 0)
-                {
-                    error = localizer[nameof(Resources.Program.Model_FieldRequired)];
-                    return false;
-                }
-
+                var hasNonBlankValue = false;
                 foreach (var item in root.EnumerateArray())
                 {
                     if (item.ValueKind != JsonValueKind.String)
@@ -178,6 +180,9 @@ public static class UserMetadataExtension
                     }
 
                     string itemStr = item.GetString() ?? "";
+                    if (!string.IsNullOrWhiteSpace(itemStr))
+                        hasNonBlankValue = true;
+
                     if (field.Options == null || field.Options.Contains(itemStr))
                         continue;
 
@@ -185,10 +190,17 @@ public static class UserMetadataExtension
                     return false;
                 }
 
+                if (required && !hasNonBlankValue)
+                {
+                    error = localizer[nameof(Resources.Program.Model_FieldRequired)];
+                    return false;
+                }
+
                 break;
 
             case UserMetadataFieldType.DateTime:
-                if (root.ValueKind != JsonValueKind.Number || !root.TryGetInt64(out long _))
+                if (root.ValueKind != JsonValueKind.Number || !root.TryGetInt64(out long dateTimeValue) ||
+                    dateTimeValue < -MaxJavaScriptTimestamp || dateTimeValue > MaxJavaScriptTimestamp)
                 {
                     error = localizer[nameof(Resources.Program.Model_ValueMustBeDateTime)];
                     return false;
@@ -199,6 +211,7 @@ public static class UserMetadataExtension
             case UserMetadataFieldType.Date:
                 // Date-only values must be UTC midnight timestamps.
                 if (root.ValueKind != JsonValueKind.Number || !root.TryGetInt64(out long dateValue) ||
+                    dateValue < -MaxJavaScriptTimestamp || dateValue > MaxJavaScriptTimestamp ||
                     dateValue % MillisecondsPerDay != 0)
                 {
                     error = localizer[nameof(Resources.Program.Model_ValueMustBeDate)];
