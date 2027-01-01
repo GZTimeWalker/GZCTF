@@ -1136,4 +1136,73 @@
   <data name="Model_PasskeyNameTooLong" xml:space="preserve">
     <value>Название passkey не должно превышать {1} символов</value>
   </data>
+  <data name="Model_FieldRequired" xml:space="preserve">
+    <value>Необходимо заполнить поле</value>
+  </data>
+  <data name="Model_ValueMustBeString" xml:space="preserve">
+    <value>Значение должно быть строкой</value>
+  </data>
+  <data name="Model_ValueExceedsMaxLength" xml:space="preserve">
+    <value>Значение превышает максимальную длину {0}</value>
+  </data>
+  <data name="Model_ValuePatternMismatch" xml:space="preserve">
+    <value>Значение не соответствует требуемому шаблону</value>
+  </data>
+  <data name="Model_ValueMustBeNumber" xml:space="preserve">
+    <value>Значение должно быть числом</value>
+  </data>
+  <data name="Model_ValueMustBeAtLeast" xml:space="preserve">
+    <value>Значение должно быть не меньше {0}</value>
+  </data>
+  <data name="Model_ValueMustBeAtMost" xml:space="preserve">
+    <value>Значение должно быть не больше {0}</value>
+  </data>
+  <data name="Model_ValueMustBeBoolean" xml:space="preserve">
+    <value>Значение должно быть логическим</value>
+  </data>
+  <data name="Model_InvalidOptionSelected" xml:space="preserve">
+    <value>Выбран недопустимый вариант</value>
+  </data>
+  <data name="Model_ValueMustBeArray" xml:space="preserve">
+    <value>Значение должно быть массивом</value>
+  </data>
+  <data name="Model_ArrayItemsMustBeStrings" xml:space="preserve">
+    <value>Элементы массива должны быть строками</value>
+  </data>
+  <data name="Model_InvalidOptionSelectedWithValue" xml:space="preserve">
+    <value>Выбран недопустимый вариант: {0}</value>
+  </data>
+  <data name="Model_FieldIsLocked" xml:space="preserve">
+    <value>Поле «{0}» заблокировано и не может быть изменено</value>
+  </data>
+  <data name="Model_UnknownMetadataField" xml:space="preserve">
+    <value>Неизвестное поле метаданных: {0}</value>
+  </data>
+  <data name="Model_FieldKeyAlreadyExists" xml:space="preserve">
+    <value>Ключ поля уже существует</value>
+  </data>
+  <data name="Model_BuiltinFieldNotDeletable" xml:space="preserve">
+    <value>Встроенные поля нельзя удалить; используйте «Скрыто в представлениях», чтобы указать, где они отображаются</value>
+  </data>
+  <data name="Model_KeyMismatch" xml:space="preserve">
+    <value>Ключи не совпадают</value>
+  </data>
+  <data name="Model_FieldValidationFailed" xml:space="preserve">
+    <value>Не удалось проверить поле «{0}»: {1}</value>
+  </data>
+  <data name="Model_ValueMustBeDateTime" xml:space="preserve">
+    <value>Значение должно быть корректной датой и временем</value>
+  </data>
+  <data name="Model_ValuePatternTimeout" xml:space="preserve">
+    <value>Время проверки значения истекло</value>
+  </data>
+  <data name="Model_FieldKeyInvalid" xml:space="preserve">
+    <value>Ключ поля может содержать только буквы, цифры, символы подчёркивания и дефисы</value>
+  </data>
+  <data name="Model_FieldPatternInvalid" xml:space="preserve">
+    <value>Недопустимый шаблон регулярного выражения</value>
+  </data>
+  <data name="Model_FieldDefaultValueInvalid" xml:space="preserve">
+    <value>Недопустимое значение по умолчанию: {0}</value>
+  </data>
 </root>
