@@ -5,7 +5,6 @@ import {
   getDisplayMetadataFields,
   getMetadataFieldDisplayValue,
   getMetadataFieldType,
-  getMetadataFieldFullWidthKeys,
   isEmptyMetadataValue,
   MetadataMode,
   MetadataValues,
@@ -57,22 +56,13 @@ export const MetadataFieldsDisplay: FC<MetadataFieldsDisplayProps> = ({
     [visibleFields, metadata, builtinValues, showEmpty]
   )
 
-  const wideKeys = useMemo(
-    () => (layout === 'grid' ? getMetadataFieldFullWidthKeys(items.map(({ field }) => field)) : new Set<string>()),
-    [items, layout]
-  )
-
   if (items.length === 0) return null
 
   if (layout === 'grid') {
     return (
       <div className={cx(classes.valueGrid, className)}>
         {items.map(({ field, value }) => (
-          <div
-            key={field.key}
-            className={cx(classes.valueItem, wideKeys.has(field.key) && classes.valueItemWide)}
-            data-field-key={field.key}
-          >
+          <div key={field.key} className={classes.valueItem} data-field-key={field.key}>
             <Text size="xs" c="dimmed" component="div" className={classes.valueLabel}>
               <MetadataFieldLabel field={field} mode={mode} />
             </Text>
@@ -80,7 +70,7 @@ export const MetadataFieldsDisplay: FC<MetadataFieldsDisplayProps> = ({
               field={field}
               value={value}
               size={size}
-              lineClamp={wideKeys.has(field.key) ? undefined : 2}
+              lineClamp={2}
               className={classes.valueText}
               style={
                 getMetadataFieldType(field) === UserMetadataFieldType.TextArea ? { whiteSpace: 'pre-wrap' } : undefined

@@ -20,15 +20,17 @@
   min-width: 0;
 }
 
+@media (min-width: 75em) {
+  .valueGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 .valueItem {
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
   min-width: 0;
-}
-
-.valueItemWide {
-  grid-column: 1 / -1;
 }
 
 .valueLabel {
