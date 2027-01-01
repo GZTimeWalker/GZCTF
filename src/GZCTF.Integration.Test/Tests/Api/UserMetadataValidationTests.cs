@@ -132,8 +132,12 @@ public class UserMetadataValidationTests(GZCTFApplicationFactory factory)
             (await client.PutAsJsonAsync("/api/Account/Update", new ProfileUpdateModel(), ct))
                 .EnsureSuccessStatusCode();
 
-            // An optional field accepts JSON null.
-            (await UpdateProfileAsync(client, ct, (textKey, (JsonDocument?)null))).EnsureSuccessStatusCode();
+            // An optional field accepts JSON null when the required field is
+            // provided in the same update.
+            (await UpdateProfileAsync(client, ct,
+                    (textKey, (JsonDocument?)null),
+                    (requiredKey, Doc("ok"))))
+                .EnsureSuccessStatusCode();
 
             Assert.Equal(HttpStatusCode.BadRequest,
                 (await UpdateProfileAsync(client, ct, (textKey, Doc(123)))).StatusCode);
@@ -465,6 +469,178 @@ public class UserMetadataValidationTests(GZCTFApplicationFactory factory)
         finally
         {
             await DeleteFieldsAsync(ct, textKey, bioKey, lockedKey);
+        }
+    }
+
+    [Fact]
+    public async Task ProfileUpdate_OmittingRequiredField_ReturnsBadRequest()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var requiredKey = NewKey("req");
+        var optionalKey = NewKey("opt");
+
+        await CreateFieldsAsync(ct,
+            new UserMetadataField
+            {
+                Key = requiredKey,
+                DisplayName = "Required Field",
+                Type = UserMetadataFieldType.Text,
+                Required = true,
+                Order = 50
+            },
+            new UserMetadataField
+            {
+                Key = optionalKey,
+                DisplayName = "Optional Field",
+                Type = UserMetadataFieldType.Text,
+                Order = 51
+            });
+
+        try
+        {
+            var user = await CreateUserAsync(ct);
+            using var client = factory.CreateClient();
+            await LoginAsync(client, user.UserName, ct);
+
+            // The user update replaces the whole metadata store, so omitting a
+            // required field must be rejected even when other fields are valid.
+            var missingResponse = await UpdateProfileAsync(client, ct, (optionalKey, Doc("value")));
+            Assert.Equal(HttpStatusCode.BadRequest, missingResponse.StatusCode);
+
+            var metadata = await GetUserMetadataFromDbAsync(user.Id, ct);
+            Assert.False(metadata.ContainsKey(optionalKey));
+            Assert.False(metadata.ContainsKey(requiredKey));
+
+            (await UpdateProfileAsync(client, ct,
+                    (requiredKey, Doc("filled")),
+                    (optionalKey, Doc("value"))))
+                .EnsureSuccessStatusCode();
+
+            metadata = await GetUserMetadataFromDbAsync(user.Id, ct);
+            Assert.Equal("filled", GetString(metadata, requiredKey));
+            Assert.Equal("value", GetString(metadata, optionalKey));
+        }
+        finally
+        {
+            await DeleteFieldsAsync(ct, requiredKey, optionalKey);
+        }
+    }
+
+    [Fact]
+    public async Task ProfileUpdate_LockedRequiredFieldOmitted_IsAllowed()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var lockedKey = NewKey("lreq");
+        var openKey = NewKey("open");
+
+        await CreateFieldsAsync(ct,
+            new UserMetadataField
+            {
+                Key = lockedKey,
+                DisplayName = "Locked Required Field",
+                Type = UserMetadataFieldType.Text,
+                Required = true,
+                Locked = true,
+                Order = 50
+            },
+            new UserMetadataField
+            {
+                Key = openKey,
+                DisplayName = "Open Field",
+                Type = UserMetadataFieldType.Text,
+                Order = 51
+            });
+
+        try
+        {
+            var user = await CreateUserAsync(ct);
+            using var client = factory.CreateClient();
+            await LoginAsync(client, user.UserName, ct);
+
+            // Locked required fields cannot be edited by the user, so omitting
+            // them must not block the update.
+            (await UpdateProfileAsync(client, ct, (openKey, Doc("updated")))).EnsureSuccessStatusCode();
+
+            var metadata = await GetUserMetadataFromDbAsync(user.Id, ct);
+            Assert.Equal("updated", GetString(metadata, openKey));
+            Assert.False(metadata.ContainsKey(lockedKey));
+        }
+        finally
+        {
+            await DeleteFieldsAsync(ct, lockedKey, openKey);
+        }
+    }
+
+    [Fact]
+    public async Task ProfileUpdate_RequiredMultiSelectEmptyArray_ReturnsBadRequest()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var multiKey = NewKey("multi");
+
+        await CreateFieldsAsync(ct,
+            new UserMetadataField
+            {
+                Key = multiKey,
+                DisplayName = "Required Multi Select",
+                Type = UserMetadataFieldType.MultiSelect,
+                Required = true,
+                Options = ["A", "B"],
+                Order = 50
+            });
+
+        try
+        {
+            var user = await CreateUserAsync(ct);
+            using var client = factory.CreateClient();
+            await LoginAsync(client, user.UserName, ct);
+
+            var emptyResponse = await UpdateProfileAsync(client, ct, (multiKey, Doc(Array.Empty<string>())));
+            Assert.Equal(HttpStatusCode.BadRequest, emptyResponse.StatusCode);
+
+            (await UpdateProfileAsync(client, ct, (multiKey, Doc(new[] { "A" })))).EnsureSuccessStatusCode();
+
+            var metadata = await GetProfileMetadataAsync(client, ct);
+            Assert.NotNull(metadata[multiKey]);
+            Assert.Equal(["A"],
+                metadata[multiKey]!.RootElement.EnumerateArray().Select(item => item.GetString()).ToArray());
+        }
+        finally
+        {
+            await DeleteFieldsAsync(ct, multiKey);
+        }
+    }
+
+    [Fact]
+    public async Task ProfileUpdate_PathologicalPatternTimeout_ReturnsBadRequest()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var key = NewKey("slow");
+
+        await CreateFieldsAsync(ct,
+            new UserMetadataField
+            {
+                Key = key,
+                DisplayName = "Timeout Field",
+                Type = UserMetadataFieldType.Text,
+                Pattern = "^(a+)+$",
+                Order = 50
+            });
+
+        try
+        {
+            var user = await CreateUserAsync(ct);
+            using var client = factory.CreateClient();
+            await LoginAsync(client, user.UserName, ct);
+
+            var timeoutResponse = await UpdateProfileAsync(client, ct,
+                (key, Doc(new string('a', 40) + "!")));
+            Assert.Equal(HttpStatusCode.BadRequest, timeoutResponse.StatusCode);
+
+            (await UpdateProfileAsync(client, ct, (key, Doc("aaa")))).EnsureSuccessStatusCode();
+        }
+        finally
+        {
+            await DeleteFieldsAsync(ct, key);
         }
     }
 }

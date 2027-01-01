@@ -1193,4 +1193,16 @@
     <data name="Model_ValueMustBeDateTime" xml:space="preserve">
     <value>值必须是有效的日期时间</value>
   </data>
+    <data name="Model_ValuePatternTimeout" xml:space="preserve">
+    <value>值校验超时</value>
+  </data>
+    <data name="Model_FieldKeyInvalid" xml:space="preserve">
+    <value>字段键只能包含字母、数字、下划线和连字符</value>
+  </data>
+    <data name="Model_FieldPatternInvalid" xml:space="preserve">
+    <value>正则表达式格式无效</value>
+  </data>
+    <data name="Model_FieldDefaultValueInvalid" xml:space="preserve">
+    <value>默认值无效：{0}</value>
+  </data>
 </root>

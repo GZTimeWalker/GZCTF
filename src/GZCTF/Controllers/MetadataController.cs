@@ -1,5 +1,7 @@
+using GZCTF.Extensions;
 using GZCTF.Middlewares;
 using GZCTF.Repositories.Interface;
+using GZCTF.Utils;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 
@@ -44,6 +46,9 @@ public class MetadataController(IUserMetadataFieldRepository metadataRepository,
         // Only built-in fields may bind to account attributes.
         field.Source = UserMetadataFieldSource.Custom;
 
+        if (ValidateFieldDefinition(field) is { } error)
+            return error;
+
         await metadataRepository.CreateAsync(field, token);
         return Ok();
     }
@@ -68,11 +73,15 @@ public class MetadataController(IUserMetadataFieldRepository metadataRepository,
         if (existing == null)
             return NotFound();
 
+        // The field source is fixed once the field is created. Custom fields
+        // must never become bound account attributes, and built-in fields keep
+        // their original binding.
+        field.Source = existing.Source;
+
         if (existing.Source != UserMetadataFieldSource.Custom)
         {
             // Built-in fields are bound to fixed account attributes. Only display
             // settings (name, order, visibility) may be changed by administrators.
-            field.Source = existing.Source;
             field.Type = existing.Type;
             field.Required = existing.Required;
             field.Locked = existing.Locked;
@@ -83,6 +92,9 @@ public class MetadataController(IUserMetadataFieldRepository metadataRepository,
             field.Options = existing.Options;
             field.Pattern = existing.Pattern;
         }
+
+        if (ValidateFieldDefinition(field) is { } error)
+            return error;
 
         await metadataRepository.UpdateAsync(field, token);
         return Ok();
@@ -105,5 +117,22 @@ public class MetadataController(IUserMetadataFieldRepository metadataRepository,
 
         await metadataRepository.DeleteAsync(key, token);
         return Ok();
+    }
+
+    /// <summary>
+    /// Validate the stored definition of a field: the pattern must compile and
+    /// the default value must satisfy the field constraints.
+    /// </summary>
+    private IActionResult? ValidateFieldDefinition(UserMetadataField field)
+    {
+        if (!string.IsNullOrWhiteSpace(field.Pattern) && RegexHelper.GetCompiledRegex(field.Pattern) is null)
+            return BadRequest(new RequestResponse(localizer[nameof(Resources.Program.Model_FieldPatternInvalid)]));
+
+        if (field.DefaultValue is not null &&
+            !field.ValidateDefaultValue(field.DefaultValue, localizer, out var error))
+            return BadRequest(new RequestResponse(
+                localizer[nameof(Resources.Program.Model_FieldDefaultValueInvalid), error]));
+
+        return null;
     }
 }

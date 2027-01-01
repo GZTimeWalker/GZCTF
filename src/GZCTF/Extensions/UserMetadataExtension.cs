@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.Extensions.Localization;
 
 namespace GZCTF.Extensions;
@@ -30,148 +31,181 @@ public static class UserMetadataExtension
     {
         public bool Validate(JsonDocument? value, IStringLocalizer<Program> localizer,
             // Only set error when validation fails, so MaybeNullWhen(true)
-            [MaybeNullWhen(true)] out string error)
+            [MaybeNullWhen(true)] out string error) =>
+            ValidateValue(field, value, localizer, enforceRequired: true, out error);
+
+        /// <summary>
+        /// Validate a candidate default value. Unlike <see cref="Validate"/>, an
+        /// empty value is always accepted regardless of the required flag, since
+        /// a field may be required without providing a default.
+        /// </summary>
+        public bool ValidateDefaultValue(JsonDocument? value, IStringLocalizer<Program> localizer,
+            [MaybeNullWhen(true)] out string error) =>
+            ValidateValue(field, value, localizer, enforceRequired: false, out error);
+    }
+
+    private static bool ValidateValue(UserMetadataField field, JsonDocument? value,
+        IStringLocalizer<Program> localizer, bool enforceRequired,
+        // Only set error when validation fails, so MaybeNullWhen(true)
+        [MaybeNullWhen(true)] out string error)
+    {
+        error = null;
+        var required = enforceRequired && field.Required;
+
+        // Handle null/undefined
+        if (value is null or { RootElement.ValueKind: JsonValueKind.Null or JsonValueKind.Undefined })
         {
-            error = null;
+            if (!required)
+                return true;
 
-            // Handle null/undefined
-            if (value is null or { RootElement.ValueKind: JsonValueKind.Null or JsonValueKind.Undefined })
-            {
-                if (!field.Required)
-                    return true;
-
-                error = localizer[nameof(Resources.Program.Model_FieldRequired)];
-                return false;
-            }
-
-            var root = value.RootElement;
-
-            // Type validation
-            switch (field.Type)
-            {
-                case UserMetadataFieldType.Text:
-                case UserMetadataFieldType.TextArea:
-                case UserMetadataFieldType.Email:
-                case UserMetadataFieldType.Url:
-                case UserMetadataFieldType.Phone:
-                    if (root.ValueKind != JsonValueKind.String)
-                    {
-                        error = localizer[nameof(Resources.Program.Model_ValueMustBeString)];
-                        return false;
-                    }
-
-                    string strVal = root.GetString() ?? "";
-
-                    if (field.Required && string.IsNullOrWhiteSpace(strVal))
-                    {
-                        error = localizer[nameof(Resources.Program.Model_FieldRequired)];
-                        return false;
-                    }
-
-                    if (field.MaxLength.HasValue && strVal.Length > field.MaxLength.Value)
-                    {
-                        error = localizer[nameof(Resources.Program.Model_ValueExceedsMaxLength), field.MaxLength.Value];
-                        return false;
-                    }
-
-                    if (field.CompiledPattern != null && !field.CompiledPattern.IsMatch(strVal))
-                    {
-                        error = localizer[nameof(Resources.Program.Model_ValuePatternMismatch)];
-                        return false;
-                    }
-
-                    break;
-
-                case UserMetadataFieldType.Number:
-                    if (root.ValueKind != JsonValueKind.Number)
-                    {
-                        error = localizer[nameof(Resources.Program.Model_ValueMustBeNumber)];
-                        return false;
-                    }
-
-                    if (root.TryGetDouble(out double intVal))
-                    {
-                        if (field.MinValue.HasValue && intVal < field.MinValue.Value)
-                        {
-                            error = localizer[nameof(Resources.Program.Model_ValueMustBeAtLeast), field.MinValue.Value];
-                            return false;
-                        }
-
-                        if (field.MaxValue.HasValue && intVal > field.MaxValue.Value)
-                        {
-                            error = localizer[nameof(Resources.Program.Model_ValueMustBeAtMost), field.MaxValue.Value];
-                            return false;
-                        }
-                    }
-
-                    break;
-
-                case UserMetadataFieldType.Boolean:
-                    if (root is not { ValueKind: JsonValueKind.True or JsonValueKind.False })
-                    {
-                        error = localizer[nameof(Resources.Program.Model_ValueMustBeBoolean)];
-                        return false;
-                    }
-
-                    break;
-
-                case UserMetadataFieldType.Select:
-                    if (root.ValueKind != JsonValueKind.String)
-                    {
-                        error = localizer[nameof(Resources.Program.Model_ValueMustBeString)];
-                        return false;
-                    }
-
-                    string selected = root.GetString() ?? "";
-                    if (field.Options != null && !field.Options.Contains(selected))
-                    {
-                        error = localizer[nameof(Resources.Program.Model_InvalidOptionSelected)];
-                        return false;
-                    }
-
-                    break;
-
-                case UserMetadataFieldType.MultiSelect:
-                    if (root.ValueKind != JsonValueKind.Array)
-                    {
-                        error = localizer[nameof(Resources.Program.Model_ValueMustBeArray)];
-                        return false;
-                    }
-
-                    foreach (var item in root.EnumerateArray())
-                    {
-                        if (item.ValueKind != JsonValueKind.String)
-                        {
-                            error = localizer[nameof(Resources.Program.Model_ArrayItemsMustBeStrings)];
-                            return false;
-                        }
-
-                        string itemStr = item.GetString() ?? "";
-                        if (field.Options == null || field.Options.Contains(itemStr))
-                            continue;
-
-                        error = localizer[nameof(Resources.Program.Model_InvalidOptionSelectedWithValue), itemStr];
-                        return false;
-                    }
-
-                    break;
-
-                case UserMetadataFieldType.DateTime:
-                case UserMetadataFieldType.Date:
-                    if (root.ValueKind != JsonValueKind.Number || !root.TryGetInt64(out long _))
-                    {
-                        error = localizer[nameof(Resources.Program.Model_ValueMustBeDateTime)];
-                        return false;
-                    }
-
-                    break;
-
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(field.Type));
-            }
-
-            return true;
+            error = localizer[nameof(Resources.Program.Model_FieldRequired)];
+            return false;
         }
+
+        var root = value.RootElement;
+
+        // Type validation
+        switch (field.Type)
+        {
+            case UserMetadataFieldType.Text:
+            case UserMetadataFieldType.TextArea:
+            case UserMetadataFieldType.Email:
+            case UserMetadataFieldType.Url:
+            case UserMetadataFieldType.Phone:
+                if (root.ValueKind != JsonValueKind.String)
+                {
+                    error = localizer[nameof(Resources.Program.Model_ValueMustBeString)];
+                    return false;
+                }
+
+                string strVal = root.GetString() ?? "";
+
+                if (required && string.IsNullOrWhiteSpace(strVal))
+                {
+                    error = localizer[nameof(Resources.Program.Model_FieldRequired)];
+                    return false;
+                }
+
+                if (field.MaxLength.HasValue && strVal.Length > field.MaxLength.Value)
+                {
+                    error = localizer[nameof(Resources.Program.Model_ValueExceedsMaxLength), field.MaxLength.Value];
+                    return false;
+                }
+
+                if (field.CompiledPattern is { } pattern)
+                {
+                    try
+                    {
+                        if (!pattern.IsMatch(strVal))
+                        {
+                            error = localizer[nameof(Resources.Program.Model_ValuePatternMismatch)];
+                            return false;
+                        }
+                    }
+                    catch (RegexMatchTimeoutException)
+                    {
+                        error = localizer[nameof(Resources.Program.Model_ValuePatternTimeout)];
+                        return false;
+                    }
+                }
+
+                break;
+
+            case UserMetadataFieldType.Number:
+                if (root.ValueKind != JsonValueKind.Number)
+                {
+                    error = localizer[nameof(Resources.Program.Model_ValueMustBeNumber)];
+                    return false;
+                }
+
+                if (root.TryGetDouble(out double intVal))
+                {
+                    if (field.MinValue.HasValue && intVal < field.MinValue.Value)
+                    {
+                        error = localizer[nameof(Resources.Program.Model_ValueMustBeAtLeast), field.MinValue.Value];
+                        return false;
+                    }
+
+                    if (field.MaxValue.HasValue && intVal > field.MaxValue.Value)
+                    {
+                        error = localizer[nameof(Resources.Program.Model_ValueMustBeAtMost), field.MaxValue.Value];
+                        return false;
+                    }
+                }
+
+                break;
+
+            case UserMetadataFieldType.Boolean:
+                if (root is not { ValueKind: JsonValueKind.True or JsonValueKind.False })
+                {
+                    error = localizer[nameof(Resources.Program.Model_ValueMustBeBoolean)];
+                    return false;
+                }
+
+                break;
+
+            case UserMetadataFieldType.Select:
+                if (root.ValueKind != JsonValueKind.String)
+                {
+                    error = localizer[nameof(Resources.Program.Model_ValueMustBeString)];
+                    return false;
+                }
+
+                string selected = root.GetString() ?? "";
+                if (field.Options != null && !field.Options.Contains(selected))
+                {
+                    error = localizer[nameof(Resources.Program.Model_InvalidOptionSelected)];
+                    return false;
+                }
+
+                break;
+
+            case UserMetadataFieldType.MultiSelect:
+                if (root.ValueKind != JsonValueKind.Array)
+                {
+                    error = localizer[nameof(Resources.Program.Model_ValueMustBeArray)];
+                    return false;
+                }
+
+                if (required && root.GetArrayLength() == 0)
+                {
+                    error = localizer[nameof(Resources.Program.Model_FieldRequired)];
+                    return false;
+                }
+
+                foreach (var item in root.EnumerateArray())
+                {
+                    if (item.ValueKind != JsonValueKind.String)
+                    {
+                        error = localizer[nameof(Resources.Program.Model_ArrayItemsMustBeStrings)];
+                        return false;
+                    }
+
+                    string itemStr = item.GetString() ?? "";
+                    if (field.Options == null || field.Options.Contains(itemStr))
+                        continue;
+
+                    error = localizer[nameof(Resources.Program.Model_InvalidOptionSelectedWithValue), itemStr];
+                    return false;
+                }
+
+                break;
+
+            case UserMetadataFieldType.DateTime:
+            case UserMetadataFieldType.Date:
+                if (root.ValueKind != JsonValueKind.Number || !root.TryGetInt64(out long _))
+                {
+                    error = localizer[nameof(Resources.Program.Model_ValueMustBeDateTime)];
+                    return false;
+                }
+
+                break;
+
+            default:
+                throw new ArgumentOutOfRangeException(nameof(field.Type));
+        }
+
+        return true;
     }
 
     extension(UserInfo user)
@@ -215,6 +249,24 @@ public static class UserMetadataExtension
                     // Preserve locked fields
                     if (fieldDefs.TryGetValue(key, out var field) && field.Locked)
                         newMetadata[key] = value;
+                }
+            }
+
+            // The user update replaces the whole metadata store, so every
+            // required field that the user is allowed to edit must be present
+            // in the final result. Locked fields keep their previous values and
+            // are validated by the privileged flows that may change them.
+            foreach ((var key, var field) in fieldDefs)
+            {
+                if (!field.Required || field.Locked)
+                    continue;
+
+                newMetadata.TryGetValue(key, out var finalValue);
+                if (!field.Validate(finalValue, localizer, out var error))
+                {
+                    errorResponse = localizer[nameof(Resources.Program.Model_FieldValidationFailed),
+                        field.DisplayName, error];
+                    return false;
                 }
             }
 

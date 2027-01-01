@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using GZCTF.Extensions;
 using GZCTF.Models.Data;
@@ -147,5 +149,183 @@ public class UserMetadataFieldValidationTests
 
         Assert.False(required.Validate(value, _localizer, out var requiredError));
         Assert.NotNull(requiredError);
+    }
+
+    [Fact]
+    public void Validate_RequiredMultiSelect_EmptyArray_ReturnsFalse()
+    {
+        var field = new UserMetadataField
+        {
+            Key = "test",
+            Type = UserMetadataFieldType.MultiSelect,
+            Required = true,
+            Options = ["A", "B"]
+        };
+        using var value = JsonDocument.Parse("[]");
+
+        var result = field.Validate(value, _localizer, out var error);
+
+        Assert.False(result);
+        Assert.Equal("Field is required", error);
+    }
+
+    [Fact]
+    public void Validate_OptionalMultiSelect_EmptyArray_ReturnsTrue()
+    {
+        var field = new UserMetadataField
+        {
+            Key = "test",
+            Type = UserMetadataFieldType.MultiSelect,
+            Options = ["A", "B"]
+        };
+        using var value = JsonDocument.Parse("[]");
+
+        Assert.True(field.Validate(value, _localizer, out var error));
+        Assert.Null(error);
+    }
+
+    [Fact]
+    public void Validate_PathologicalPattern_TimesOut_ReturnsFalse()
+    {
+        var field = new UserMetadataField
+        {
+            Key = "test",
+            Type = UserMetadataFieldType.Text,
+            Pattern = "^(a+)+$"
+        };
+        using var value = JsonSerializer.SerializeToDocument(new string('a', 40) + "!");
+
+        var result = field.Validate(value, _localizer, out var error);
+
+        Assert.False(result);
+        Assert.Equal("Value validation timed out", error);
+    }
+
+    [Fact]
+    public void ValidateDefaultValue_RequiredField_EmptyDefault_ReturnsTrue()
+    {
+        var textField = new UserMetadataField
+        {
+            Key = "test",
+            Type = UserMetadataFieldType.Text,
+            Required = true,
+            MaxLength = 5
+        };
+        var multiSelectField = new UserMetadataField
+        {
+            Key = "test",
+            Type = UserMetadataFieldType.MultiSelect,
+            Required = true,
+            Options = ["A", "B"]
+        };
+        using var emptyString = JsonDocument.Parse("\"\"");
+        using var emptyArray = JsonDocument.Parse("[]");
+
+        Assert.True(textField.ValidateDefaultValue(null, _localizer, out var nullError));
+        Assert.Null(nullError);
+        Assert.True(textField.ValidateDefaultValue(emptyString, _localizer, out var textError));
+        Assert.Null(textError);
+        Assert.True(multiSelectField.ValidateDefaultValue(emptyArray, _localizer, out var multiError));
+        Assert.Null(multiError);
+    }
+
+    [Fact]
+    public void ValidateDefaultValue_ViolatesConstraints_ReturnsFalse()
+    {
+        using var wrongType = JsonDocument.Parse("123");
+        using var longValue = JsonDocument.Parse("\"abcde\"");
+        using var patternValue = JsonDocument.Parse("\"ABC\"");
+        using var lowNumber = JsonDocument.Parse("0");
+        using var badOption = JsonDocument.Parse("\"C\"");
+
+        var textField = new UserMetadataField
+        {
+            Key = "test",
+            Type = UserMetadataFieldType.Text,
+            MaxLength = 3,
+            Pattern = "^[a-z]+$"
+        };
+        Assert.False(textField.ValidateDefaultValue(wrongType, _localizer, out var typeError));
+        Assert.Equal("Value must be a string", typeError);
+        Assert.False(textField.ValidateDefaultValue(longValue, _localizer, out var lengthError));
+        Assert.Equal("Value exceeds maximum length of 3", lengthError);
+        Assert.False(textField.ValidateDefaultValue(patternValue, _localizer, out var patternError));
+        Assert.Equal("Value does not match the required pattern", patternError);
+
+        var numberField = new UserMetadataField
+        {
+            Key = "test",
+            Type = UserMetadataFieldType.Number,
+            MinValue = 1,
+            MaxValue = 5
+        };
+        Assert.False(numberField.ValidateDefaultValue(lowNumber, _localizer, out var rangeError));
+        Assert.Equal("Value must be at least 1", rangeError);
+
+        var selectField = new UserMetadataField
+        {
+            Key = "test",
+            Type = UserMetadataFieldType.Select,
+            Options = ["A", "B"]
+        };
+        Assert.False(selectField.ValidateDefaultValue(badOption, _localizer, out var optionError));
+        Assert.Equal("Invalid option selected", optionError);
+
+        var validField = new UserMetadataField
+        {
+            Key = "test",
+            Type = UserMetadataFieldType.Text,
+            MaxLength = 3,
+            Pattern = "^[a-z]+$"
+        };
+        using var validValue = JsonDocument.Parse("\"abc\"");
+        Assert.True(validField.ValidateDefaultValue(validValue, _localizer, out var validError));
+        Assert.Null(validError);
+    }
+
+    [Theory]
+    [InlineData("realName")]
+    [InlineData("stdNumber")]
+    [InlineData("bio")]
+    [InlineData("email")]
+    [InlineData("phone")]
+    [InlineData("department-1_x")]
+    public void KeyValidation_AllowsSeededAndRouteSafeKeys(string key)
+    {
+        var field = new UserMetadataField { Key = key, DisplayName = "Field" };
+        var results = new List<ValidationResult>();
+
+        Assert.True(Validator.TryValidateObject(field, new ValidationContext(field), results,
+            validateAllProperties: true));
+        Assert.Empty(results);
+    }
+
+    [Theory]
+    [InlineData("bad key")]
+    [InlineData("bad/key")]
+    [InlineData("bad.key")]
+    [InlineData("用户字段")]
+    [InlineData("bad\nkey")]
+    [InlineData("")]
+    public void KeyValidation_RejectsNonRouteSafeKeys(string key)
+    {
+        var field = new UserMetadataField { Key = key, DisplayName = "Field" };
+        var results = new List<ValidationResult>();
+
+        Assert.False(Validator.TryValidateObject(field, new ValidationContext(field), results,
+            validateAllProperties: true));
+        Assert.NotEmpty(results);
+    }
+
+    [Fact]
+    public void KeyValidation_InvalidKey_UsesLocalizedMessage()
+    {
+        var field = new UserMetadataField { Key = "bad key", DisplayName = "Field" };
+        var results = new List<ValidationResult>();
+
+        Validator.TryValidateObject(field, new ValidationContext(field), results, validateAllProperties: true);
+
+        Assert.Contains(results, result =>
+            result.ErrorMessage == "Field key may only contain letters, digits, underscores and hyphens");
     }
 }

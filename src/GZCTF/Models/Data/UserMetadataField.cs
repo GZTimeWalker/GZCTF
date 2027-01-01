@@ -20,6 +20,9 @@ public sealed partial class UserMetadataField : IDisposable
     [Key]
     [Required]
     [MaxLength(Limits.MaxUserMetadataKeyLength)]
+    [RegularExpression(@"\A[a-zA-Z0-9_-]+\z",
+        ErrorMessageResourceName = nameof(Resources.Program.Model_FieldKeyInvalid),
+        ErrorMessageResourceType = typeof(Resources.Program))]
     public string Key { get; set; } = string.Empty;
 
     /// <summary>

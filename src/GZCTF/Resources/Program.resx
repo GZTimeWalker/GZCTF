@@ -1193,4 +1193,16 @@
     <data name="Model_ValueMustBeDateTime" xml:space="preserve">
     <value>Value must be a valid datetime</value>
   </data>
+    <data name="Model_ValuePatternTimeout" xml:space="preserve">
+    <value>Value validation timed out</value>
+  </data>
+    <data name="Model_FieldKeyInvalid" xml:space="preserve">
+    <value>Field key may only contain letters, digits, underscores and hyphens</value>
+  </data>
+    <data name="Model_FieldPatternInvalid" xml:space="preserve">
+    <value>Invalid regular expression pattern</value>
+  </data>
+    <data name="Model_FieldDefaultValueInvalid" xml:space="preserve">
+    <value>Invalid default value: {0}</value>
+  </data>
 </root>

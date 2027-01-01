@@ -97,6 +97,7 @@ public class MetadataFieldManagementTests(GZCTFApplicationFactory factory)
                 Hidden = true,
                 Locked = true,
                 Order = 51,
+                Source = UserMetadataFieldSource.Email,
                 MaxLength = 12,
                 Pattern = "^[a-z]+$",
                 DefaultValue = JsonSerializer.SerializeToDocument("x")
@@ -116,6 +117,7 @@ public class MetadataFieldManagementTests(GZCTFApplicationFactory factory)
             Assert.Equal(12, updated.MaxLength);
             Assert.Equal("^[a-z]+$", updated.Pattern);
             Assert.Equal("x", updated.DefaultValue?.RootElement.GetString());
+            Assert.Equal(UserMetadataFieldSource.Custom, updated.Source);
             Assert.Null(updated.Options);
 
             var mismatchKey = $"mm_{Guid.NewGuid():N}";
@@ -235,5 +237,198 @@ public class MetadataFieldManagementTests(GZCTFApplicationFactory factory)
 
         var postsResponse = await client.GetAsync("/api/posts", ct);
         postsResponse.EnsureSuccessStatusCode();
+    }
+
+    [Fact]
+    public async Task Metadata_RejectsInvalidKeyPatternAndDefaultValue()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var client = await CreateAdminClientAsync(ct);
+
+        var invalidKey = $"bad key {Guid.NewGuid():N}";
+        var patternKey = $"pattern_{Guid.NewGuid():N}";
+        var defaultKey = $"default_{Guid.NewGuid():N}";
+
+        try
+        {
+            var badKeyResponse = await client.PostAsJsonAsync("/api/admin/metadata",
+                new UserMetadataField { Key = invalidKey, DisplayName = "Bad Key" }, ct);
+            Assert.Equal(HttpStatusCode.BadRequest, badKeyResponse.StatusCode);
+
+            var badPatternResponse = await client.PostAsJsonAsync("/api/admin/metadata",
+                new UserMetadataField
+                {
+                    Key = patternKey,
+                    DisplayName = "Bad Pattern",
+                    Type = UserMetadataFieldType.Text,
+                    Pattern = "["
+                }, ct);
+            Assert.Equal(HttpStatusCode.BadRequest, badPatternResponse.StatusCode);
+
+            UserMetadataField[] invalidDefaults =
+            [
+                new()
+                {
+                    Key = defaultKey,
+                    DisplayName = "Too Long",
+                    Type = UserMetadataFieldType.Text,
+                    MaxLength = 3,
+                    DefaultValue = JsonSerializer.SerializeToDocument("abcd")
+                },
+                new()
+                {
+                    Key = defaultKey,
+                    DisplayName = "Wrong Type",
+                    Type = UserMetadataFieldType.Text,
+                    DefaultValue = JsonSerializer.SerializeToDocument(123)
+                },
+                new()
+                {
+                    Key = defaultKey,
+                    DisplayName = "Bad Option",
+                    Type = UserMetadataFieldType.Select,
+                    Options = ["A", "B"],
+                    DefaultValue = JsonSerializer.SerializeToDocument("C")
+                },
+                new()
+                {
+                    Key = defaultKey,
+                    DisplayName = "Bad Range",
+                    Type = UserMetadataFieldType.Number,
+                    MinValue = 1,
+                    MaxValue = 5,
+                    DefaultValue = JsonSerializer.SerializeToDocument(9)
+                },
+                new()
+                {
+                    Key = defaultKey,
+                    DisplayName = "Bad Pattern Default",
+                    Type = UserMetadataFieldType.Text,
+                    Pattern = "^[a-z]+$",
+                    DefaultValue = JsonSerializer.SerializeToDocument("ABC")
+                }
+            ];
+
+            foreach (var field in invalidDefaults)
+            {
+                using (field)
+                {
+                    var response = await client.PostAsJsonAsync("/api/admin/metadata", field, ct);
+                    Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+                }
+            }
+
+            var fields = await GetAdminFieldsAsync(client, ct);
+            Assert.DoesNotContain(fields, field => field.Key == invalidKey);
+            Assert.DoesNotContain(fields, field => field.Key == patternKey);
+            Assert.DoesNotContain(fields, field => field.Key == defaultKey);
+        }
+        finally
+        {
+            await DeleteFieldAsync(invalidKey, ct);
+            await DeleteFieldAsync(patternKey, ct);
+            await DeleteFieldAsync(defaultKey, ct);
+        }
+    }
+
+    [Fact]
+    public async Task Metadata_UpdateRejectsInvalidDefinition()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var client = await CreateAdminClientAsync(ct);
+
+        var key = $"upddef_{Guid.NewGuid():N}";
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var repository = scope.ServiceProvider.GetRequiredService<IUserMetadataFieldRepository>();
+            await repository.CreateAsync(new UserMetadataField
+            {
+                Key = key,
+                DisplayName = "Original Field",
+                Type = UserMetadataFieldType.Text,
+                Pattern = "^[a-z]+$",
+                Order = 50
+            }, ct);
+        }
+
+        try
+        {
+            var badPatternResponse = await client.PutAsJsonAsync($"/api/admin/metadata/{key}",
+                new UserMetadataField
+                {
+                    Key = key,
+                    DisplayName = "Bad Pattern",
+                    Type = UserMetadataFieldType.Text,
+                    Pattern = "["
+                }, ct);
+            Assert.Equal(HttpStatusCode.BadRequest, badPatternResponse.StatusCode);
+
+            using var longDefault = JsonSerializer.SerializeToDocument("abcd");
+            var badDefaultResponse = await client.PutAsJsonAsync($"/api/admin/metadata/{key}",
+                new UserMetadataField
+                {
+                    Key = key,
+                    DisplayName = "Bad Default",
+                    Type = UserMetadataFieldType.Text,
+                    MaxLength = 3,
+                    DefaultValue = longDefault
+                }, ct);
+            Assert.Equal(HttpStatusCode.BadRequest, badDefaultResponse.StatusCode);
+
+            var updated = Assert.Single(await GetAdminFieldsAsync(client, ct), field => field.Key == key);
+            Assert.Equal("Original Field", updated.DisplayName);
+            Assert.Equal("^[a-z]+$", updated.Pattern);
+            Assert.Null(updated.DefaultValue);
+        }
+        finally
+        {
+            await DeleteFieldAsync(key, ct);
+        }
+    }
+
+    [Fact]
+    public async Task Metadata_AcceptsBlankPatternAndEmptyRequiredDefault()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var client = await CreateAdminClientAsync(ct);
+
+        var blankPatternKey = $"blank_{Guid.NewGuid():N}";
+        var requiredDefaultKey = $"reqdef_{Guid.NewGuid():N}";
+
+        try
+        {
+            var blankPatternResponse = await client.PostAsJsonAsync("/api/admin/metadata",
+                new UserMetadataField
+                {
+                    Key = blankPatternKey,
+                    DisplayName = "Blank Pattern",
+                    Type = UserMetadataFieldType.Text,
+                    Pattern = "   "
+                }, ct);
+            blankPatternResponse.EnsureSuccessStatusCode();
+
+            using var emptyDefault = JsonSerializer.SerializeToDocument("");
+            var requiredDefaultResponse = await client.PostAsJsonAsync("/api/admin/metadata",
+                new UserMetadataField
+                {
+                    Key = requiredDefaultKey,
+                    DisplayName = "Required Empty Default",
+                    Type = UserMetadataFieldType.Text,
+                    Required = true,
+                    MaxLength = 3,
+                    DefaultValue = emptyDefault
+                }, ct);
+            requiredDefaultResponse.EnsureSuccessStatusCode();
+
+            var fields = await GetAdminFieldsAsync(client, ct);
+            Assert.Contains(fields, field => field.Key == blankPatternKey);
+            Assert.Contains(fields, field => field.Key == requiredDefaultKey);
+        }
+        finally
+        {
+            await DeleteFieldAsync(blankPatternKey, ct);
+            await DeleteFieldAsync(requiredDefaultKey, ct);
+        }
     }
 }
