@@ -1,10 +1,10 @@
 import { ActionIcon, Card, Group, Input, SimpleGrid, Stack, Text } from '@mantine/core'
-import { useClipboard } from '@mantine/hooks'
 import { showNotification } from '@mantine/notifications'
 import { mdiCheck, mdiDeleteOutline } from '@mdi/js'
 import { Icon } from '@mdi/react'
 import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
+import { copyText } from '@Utils/Clipboard'
 import { useDisplayInputStyles } from '@Utils/ThemeOverride'
 import { Attachment, FlagInfoModel } from '@Api'
 
@@ -15,7 +15,6 @@ interface FlagCardProps {
 }
 
 const FlagCard: FC<FlagCardProps> = ({ flag, onDelete, unifiedAttachment }) => {
-  const clipboard = useClipboard()
   const attachment = unifiedAttachment ?? flag.attachment
   const shortURL = attachment?.url?.split('/').slice(-2)[0].slice(0, 8)
   const { classes } = useDisplayInputStyles({ fw: 'bold', ff: 'monospace', cs: 'pointer' })
@@ -31,15 +30,27 @@ const FlagCard: FC<FlagCardProps> = ({ flag, onDelete, unifiedAttachment }) => {
             w="100%"
             size="md"
             readOnly
-            onClick={() => {
-              clipboard.copy(flag.flag)
-              showNotification({
-                message: t('admin.notification.games.challenges.flag.copied'),
-                color: 'teal',
-                icon: <Icon path={mdiCheck} size={1} />,
-              })
+            onClick={async (event) => {
+              const input = event.currentTarget
+              try {
+                await copyText(flag.flag ?? '')
+                showNotification({
+                  message: t('admin.notification.games.challenges.flag.copied'),
+                  color: 'teal',
+                  icon: <Icon path={mdiCheck} size={1} />,
+                })
+              } catch {
+                input.select()
+                showNotification({
+                  message: t('common.error.copy_failed', {
+                    defaultValue: 'Copy failed. Please copy the selected text manually.',
+                  }),
+                  color: 'red',
+                })
+              }
             }}
             classNames={classes}
+            styles={{ input: { userSelect: 'text' } }}
           />
           <Text c="dimmed" size="sm" ff="monospace">
             {attachment?.type} {shortURL}
