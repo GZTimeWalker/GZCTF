@@ -15,9 +15,6 @@ using Xunit;
 
 namespace GZCTF.Integration.Test.Tests.Api;
 
-/// <summary>
-/// Tests for metadata validation ordering and batch import metadata merging.
-/// </summary>
 [Collection(nameof(IntegrationTestCollection))]
 public class UserMetadataImportOrderingTests(GZCTFApplicationFactory factory)
 {
@@ -334,7 +331,6 @@ public class UserMetadataImportOrderingTests(GZCTFApplicationFactory factory)
                     Metadata = metadata
                 };
 
-            // Partial re-import: omitted keys must be preserved.
             var partialResponse = await adminClient.PostAsJsonAsync("/api/admin/users",
                 new[] { BuildModel(ToMetadata((keyB, Doc("newB")))) }, ct);
             partialResponse.EnsureSuccessStatusCode();
@@ -344,7 +340,6 @@ public class UserMetadataImportOrderingTests(GZCTFApplicationFactory factory)
             Assert.Equal("newB", GetString(metadata, keyB));
             Assert.Equal("oldC", GetString(metadata, keyC));
 
-            // Explicit null must clear the submitted key.
             var clearedResponse = await adminClient.PostAsJsonAsync("/api/admin/users",
                 new[] { BuildModel(ToMetadata((keyC, (JsonDocument?)null))) }, ct);
             clearedResponse.EnsureSuccessStatusCode();
@@ -355,7 +350,6 @@ public class UserMetadataImportOrderingTests(GZCTFApplicationFactory factory)
             Assert.True(metadata.TryGetValue(keyC, out var clearedValue));
             Assert.True(IsNullOrJsonNull(clearedValue));
 
-            // Explicit empty value must override the submitted key.
             var emptiedResponse = await adminClient.PostAsJsonAsync("/api/admin/users",
                 new[] { BuildModel(ToMetadata((keyB, Doc("")))) }, ct);
             emptiedResponse.EnsureSuccessStatusCode();
