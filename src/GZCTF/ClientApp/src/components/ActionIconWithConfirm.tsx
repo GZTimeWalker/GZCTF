@@ -9,6 +9,7 @@ export interface ActionIconWithConfirmProps {
   color?: MantineColor
   size?: MantineSpacing
   message: string
+  ariaLabel?: string
   disabled?: boolean
   onClick: () => Promise<void>
 }
@@ -24,6 +25,7 @@ export const ActionIconWithConfirm: FC<ActionIconWithConfirmProps> = (props) => 
       <Popover.Target>
         <ActionIcon
           color={props.color}
+          aria-label={props.ariaLabel}
           onClick={() => setOpened(true)}
           disabled={props.disabled && !loading}
           size={props.size}

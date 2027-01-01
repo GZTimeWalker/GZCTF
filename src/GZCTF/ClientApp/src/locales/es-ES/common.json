@@ -6,6 +6,7 @@
     "uploading": "Subiendo avatar"
   },
   "button": {
+    "clear": "Borrar",
     "copy": "Copiar al Portapapeles",
     "reset": "Restablecer",
     "retry": "Reintentar",
@@ -109,6 +110,7 @@
   },
   "modal": {
     "cancel": "Cancelar",
+    "close": "Cerrar",
     "confirm": "Confirmar",
     "confirm_delete": "Confirmar eliminación",
     "confirm_update": "Confirmar actualización",

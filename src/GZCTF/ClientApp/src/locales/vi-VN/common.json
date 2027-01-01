@@ -6,6 +6,7 @@
     "uploading": "Đang tải ảnh đại diện"
   },
   "button": {
+    "clear": "Xóa",
     "copy": "Sao chép vào bộ nhớ tạm",
     "reset": "Đặt lại",
     "retry": "Thử lại",
@@ -109,6 +110,7 @@
   },
   "modal": {
     "cancel": "Hủy",
+    "close": "Đóng",
     "confirm": "Xác nhận",
     "confirm_delete": "Xác nhận xóa",
     "confirm_update": "Xác nhận cập nhật",

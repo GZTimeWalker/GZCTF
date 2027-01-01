@@ -63,7 +63,12 @@
       "edit": "Chỉnh sửa Đội"
     },
     "users": {
-      "edit": "Chỉnh sửa Người dùng"
+      "deactivate": "Hủy kích hoạt",
+      "discard": "Hủy thay đổi",
+      "edit": "Chỉnh sửa Người dùng",
+      "next_page": "Trang sau",
+      "prev_page": "Trang trước",
+      "search": "Tìm kiếm"
     },
     "writeups": {
       "download_all": "Tải Toàn bộ"
@@ -433,12 +438,18 @@
     },
     "users": {
       "delete": "Bạn có chắc muốn xóa người dùng {{name}} không?",
+      "list_title": "Danh sách người dùng",
       "reset": {
         "content": "Mật khẩu của người dùng đã được đặt lại, <strong>mật khẩu này chỉ hiển thị một lần</strong>, vui lòng giữ cẩn thận.",
         "message": "Bạn có chắc muốn đặt lại mật khẩu cho {{name}} không?",
         "title": "Đặt lại mật khẩu cho {{name}}."
       },
-      "stats": "<1>{{current}}</1> trên tổng số <1>{{total}}</1> người dùng được hiển thị."
+      "search_capped": "Chỉ hiển thị {{count}} kết quả đầu tiên",
+      "search_empty": "Không có người dùng nào khớp với \"{{hint}}\"",
+      "search_title": "Kết quả cho \"{{hint}}\"",
+      "select_prompt": "Chọn người dùng ở bên trái để xem chi tiết",
+      "stats": "<1>{{current}}</1> trên tổng số <1>{{total}}</1> người dùng được hiển thị.",
+      "unsaved": "Có thay đổi chưa lưu"
     }
   },
   "label": {
@@ -460,8 +471,10 @@
       "members": "Thành viên."
     },
     "users": {
-      "active": "Kích hoạt.",
-      "last_visit": "Lần truy cập cuối.",
+      "active": "Kích hoạt",
+      "id": "ID người dùng",
+      "inactive": "Chưa kích hoạt",
+      "last_visit": "Lần truy cập cuối",
       "role": "Vai trò người dùng."
     }
   },
@@ -589,7 +602,7 @@
     },
     "users": {
       "real_name": "Trống",
-      "search": "Tìm kiếm theo ID/tên người dùng/email/mã sinh viên/tên thật",
+      "search": "Tìm kiếm theo ID/tên người dùng/email/số điện thoại/trường tùy chỉnh",
       "student_id": "00000000"
     }
   },

@@ -6,6 +6,7 @@
     "uploading": "正在上傳頭像"
   },
   "button": {
+    "clear": "清除",
     "copy": "複製到剪貼板",
     "reset": "重置",
     "retry": "重試",
@@ -109,6 +110,7 @@
   },
   "modal": {
     "cancel": "取消",
+    "close": "關閉",
     "confirm": "確認",
     "confirm_delete": "確認刪除",
     "confirm_update": "確認修改",

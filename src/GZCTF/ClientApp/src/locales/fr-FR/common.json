@@ -6,6 +6,7 @@
     "uploading": "Téléversement de l'avatar"
   },
   "button": {
+    "clear": "Effacer",
     "copy": "Copier dans le presse-papier",
     "reset": "Réinitialiser",
     "retry": "Recommencer",
@@ -109,6 +110,7 @@
   },
   "modal": {
     "cancel": "Annuler",
+    "close": "Fermer",
     "confirm": "Confirmer",
     "confirm_delete": "Confirmer la suppression",
     "confirm_update": "Confirmer la mise à jour",

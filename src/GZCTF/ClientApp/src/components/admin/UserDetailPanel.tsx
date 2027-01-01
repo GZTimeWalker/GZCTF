@@ -1,0 +1,344 @@
+import {
+  ActionIcon,
+  Avatar,
+  Badge,
+  Box,
+  Button,
+  Divider,
+  Group,
+  Radio,
+  ScrollArea,
+  SimpleGrid,
+  Stack,
+  Text,
+  TextInput,
+  Tooltip,
+} from '@mantine/core'
+import { showNotification } from '@mantine/notifications'
+import { mdiAccountCheckOutline, mdiAccountOffOutline, mdiCheck, mdiDeleteOutline, mdiLockReset } from '@mdi/js'
+import { Icon } from '@mdi/react'
+import dayjs from 'dayjs'
+import { FC, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { ActionIconWithConfirm } from '@Components/ActionIconWithConfirm'
+import { RoleColorMap } from '@Components/admin/userRole'
+import { MetadataFieldsEditor } from '@Components/metadata/MetadataFieldsEditor'
+import { MaxUserNameLength } from '@Utils/Limits'
+import { buildMetadataPayload, getCustomMetadataFields, MetadataValues } from '@Utils/Metadata'
+import { showErrorMsg } from '@Utils/Shared'
+import { useUser } from '@Hooks/useUser'
+import api, { AdminUserInfoModel, Role, UserInfoModel, UserMetadataField } from '@Api'
+import classes from '@Styles/Users.module.css'
+
+interface UserDetailPanelProps {
+  user: UserInfoModel
+  /** All metadata fields, including hidden ones */
+  metadataFields: UserMetadataField[]
+  metadataLoading?: boolean
+  disabled?: boolean
+  onToggleActive: (user: UserInfoModel) => void
+  onResetPassword: (user: UserInfoModel) => Promise<void>
+  onDelete: (user: UserInfoModel) => Promise<void>
+  onSaved: (user: UserInfoModel) => void
+}
+
+interface UserProfileDraft {
+  userName: string
+  role: Role
+  email: string
+  phone: string
+  metadata: MetadataValues
+}
+
+const toDraft = (user: UserInfoModel): UserProfileDraft => ({
+  userName: user.userName ?? '',
+  role: user.role ?? Role.User,
+  email: user.email ?? '',
+  phone: user.phone ?? '',
+  metadata: user.metadata ?? {},
+})
+
+export const UserDetailPanel: FC<UserDetailPanelProps> = ({
+  user,
+  metadataFields,
+  metadataLoading = false,
+  disabled = false,
+  onToggleActive,
+  onResetPassword,
+  onDelete,
+  onSaved,
+}) => {
+  const { t } = useTranslation()
+  const { user: self } = useUser()
+  const [draftUserId, setDraftUserId] = useState<string | null>(user.id ?? null)
+  const [profile, setProfile] = useState<UserProfileDraft>(() => toDraft(user))
+  const [saving, setSaving] = useState(false)
+  const detailViewport = useRef<HTMLDivElement>(null)
+  const activeUserIdRef = useRef<string | null>(user.id ?? null)
+
+  // Switching users keeps the panel (and its ScrollArea) mounted; reset the local draft
+  // during render instead of remounting so the scrollbar does not flicker.
+  const currentUserId = user.id ?? null
+  if (draftUserId !== currentUserId) {
+    setDraftUserId(currentUserId)
+    setProfile(toDraft(user))
+  }
+
+  useLayoutEffect(() => {
+    activeUserIdRef.current = user.id ?? null
+    if (detailViewport.current) {
+      detailViewport.current.scrollTop = 0
+    }
+  }, [user.id])
+
+  const customFields = useMemo(() => getCustomMetadataFields(metadataFields), [metadataFields])
+  const busy = disabled || saving
+  const isSelf = Boolean(user.id && self?.userId === user.id)
+  const role = user.role ?? Role.User
+  const isActive = Boolean(user.emailConfirmed)
+  const activeActionLabel = isActive ? t('admin.button.users.deactivate') : t('admin.label.users.active')
+
+  const dirty = useMemo(() => {
+    const initial = toDraft(user)
+    if (
+      initial.userName !== profile.userName ||
+      initial.role !== profile.role ||
+      initial.email !== profile.email ||
+      initial.phone !== profile.phone
+    ) {
+      return true
+    }
+    if (customFields.length === 0) return false
+
+    const initialMetadata = buildMetadataPayload(customFields, initial.metadata, 'admin')
+    const currentMetadata = buildMetadataPayload(customFields, profile.metadata, 'admin')
+    return JSON.stringify(initialMetadata) !== JSON.stringify(currentMetadata)
+  }, [user, profile, customFields])
+
+  const onChangeProfile = async () => {
+    if (!user.id) return
+    const savedUserId = user.id
+
+    setSaving(true)
+
+    try {
+      const metadata =
+        metadataLoading || customFields.length === 0
+          ? undefined
+          : buildMetadataPayload(customFields, profile.metadata, 'admin')
+      const body: AdminUserInfoModel = {
+        userName: profile.userName,
+        role: profile.role,
+        email: profile.email,
+        phone: profile.phone,
+        // Changing the email resets the confirmation state on the server, so keep the current one.
+        emailConfirmed: user.emailConfirmed ?? undefined,
+        metadata,
+      }
+
+      await api.admin.adminUpdateUserInfo(savedUserId, body)
+      showNotification({
+        color: 'teal',
+        message: t('admin.notification.users.updated'),
+        icon: <Icon path={mdiCheck} size={1} />,
+      })
+
+      const savedMetadata = metadata ?? user.metadata
+      onSaved({
+        ...user,
+        userName: profile.userName,
+        role: profile.role,
+        email: profile.email,
+        phone: profile.phone,
+        metadata: savedMetadata,
+      })
+      // If the admin switched users while the save was in flight, keep the new user's draft untouched.
+      if (activeUserIdRef.current === savedUserId) {
+        setProfile((prev) => ({ ...prev, metadata: savedMetadata ?? {} }))
+      }
+    } catch (e) {
+      showErrorMsg(e, t)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <>
+      <div className={classes.detailHeader} data-user-detail={user.id ?? undefined}>
+        <div className={classes.detailIdentity}>
+          <Avatar size={48} radius="xl" src={user.avatar} alt="">
+            {user.userName?.slice(0, 1) ?? 'U'}
+          </Avatar>
+          <div className={classes.detailIdentityText}>
+            <div className={classes.detailNameLine}>
+              <Text
+                size="lg"
+                fw={700}
+                ff="monospace"
+                truncate
+                className={classes.detailName}
+                title={user.userName ?? undefined}
+              >
+                {user.userName}
+              </Text>
+              <Badge size="sm" variant="light" color={RoleColorMap.get(role)} className={classes.roleBadge}>
+                {role}
+              </Badge>
+            </div>
+            <Text size="xs" c="dimmed" truncate title={user.email ?? undefined}>
+              {user.email || t('admin.placeholder.empty')}
+            </Text>
+            <div className={classes.detailMetaLine} data-detail-info>
+              <span className={classes.detailMetaLabel}>{t('admin.label.users.last_visit')}</span>
+              <span className={classes.detailMetaValue}>
+                {user.lastVisitedUtc ? dayjs(user.lastVisitedUtc).format('YYYY-MM-DD HH:mm:ss') : '—'}
+              </span>
+              <span className={classes.detailMetaSep} aria-hidden>
+                ·
+              </span>
+              <span className={classes.detailMetaLabel}>{t('common.label.ip')}</span>
+              <span className={classes.detailMetaValue}>{user.ip || '—'}</span>
+            </div>
+          </div>
+        </div>
+        <div className={classes.detailActions}>
+          <Tooltip label={activeActionLabel} withArrow>
+            <ActionIcon
+              variant={isActive ? 'subtle' : 'transparent'}
+              color={isActive ? 'alert' : undefined}
+              disabled={busy}
+              onClick={() => onToggleActive(user)}
+              aria-label={activeActionLabel}
+            >
+              <Icon
+                path={isActive ? mdiAccountOffOutline : mdiAccountCheckOutline}
+                size={1}
+                color={isActive ? 'var(--mantine-color-alert-5)' : 'currentColor'}
+              />
+            </ActionIcon>
+          </Tooltip>
+          <ActionIconWithConfirm
+            iconPath={mdiLockReset}
+            color="orange"
+            ariaLabel={t('admin.content.users.reset.title', { name: user.userName })}
+            message={t('admin.content.users.reset.message', { name: user.userName })}
+            disabled={busy}
+            onClick={() => onResetPassword(user)}
+          />
+          <ActionIconWithConfirm
+            iconPath={mdiDeleteOutline}
+            color="alert"
+            ariaLabel={t('admin.content.users.delete', { name: user.userName })}
+            message={t('admin.content.users.delete', { name: user.userName })}
+            disabled={busy || isSelf}
+            onClick={() => onDelete(user)}
+          />
+        </div>
+      </div>
+      <div className={classes.detailBody}>
+        <ScrollArea h="100%" type="auto" scrollbarSize={8} offsetScrollbars viewportRef={detailViewport}>
+          <div className={classes.detailBodyInner}>
+            <Stack gap="md">
+              <Box>
+                <Divider label={t('account.title.basic')} labelPosition="left" mb={10} />
+                <Stack gap="md">
+                  <TextInput
+                    label={t('account.label.username')}
+                    type="text"
+                    w="100%"
+                    maxLength={MaxUserNameLength}
+                    placeholder="ctfer"
+                    value={profile.userName}
+                    disabled={busy}
+                    onChange={(event) => {
+                      const value = event.currentTarget.value
+                      setProfile((prev) => ({ ...prev, userName: value }))
+                    }}
+                  />
+                  <Radio.Group
+                    label={t('admin.label.users.role')}
+                    value={profile.role}
+                    onChange={(value) => setProfile((prev) => ({ ...prev, role: value as Role }))}
+                  >
+                    <Group grow mt="xs">
+                      {Object.keys(Role).map((role) => (
+                        <Radio
+                          key={role}
+                          value={role}
+                          label={
+                            <Text size="sm" fw="bold">
+                              {role}
+                            </Text>
+                          }
+                          color={RoleColorMap.get(role as Role)}
+                          disabled={busy || isSelf}
+                        />
+                      ))}
+                    </Group>
+                  </Radio.Group>
+                  <SimpleGrid cols={{ base: 1, sm: 2 }}>
+                    <TextInput
+                      label={t('account.label.email')}
+                      type="email"
+                      w="100%"
+                      placeholder="ctfer@gzti.me"
+                      value={profile.email}
+                      disabled={busy}
+                      onChange={(event) => {
+                        const value = event.currentTarget.value
+                        setProfile((prev) => ({ ...prev, email: value }))
+                      }}
+                    />
+                    <TextInput
+                      label={t('account.label.phone')}
+                      type="tel"
+                      w="100%"
+                      value={profile.phone}
+                      disabled={busy}
+                      onChange={(event) => {
+                        const value = event.currentTarget.value
+                        setProfile((prev) => ({ ...prev, phone: value }))
+                      }}
+                    />
+                  </SimpleGrid>
+                </Stack>
+              </Box>
+              {customFields.length > 0 && (
+                <Box>
+                  <Divider label={t('metadata.section.title')} labelPosition="left" mb={10} />
+                  <MetadataFieldsEditor
+                    fields={customFields}
+                    metadata={profile.metadata}
+                    onChange={(metadata) => setProfile((prev) => ({ ...prev, metadata }))}
+                    mode="admin"
+                    layout="grid"
+                    disabled={busy}
+                  />
+                </Box>
+              )}
+            </Stack>
+          </div>
+        </ScrollArea>
+      </div>
+      <div className={classes.detailFooter}>
+        <Text size="xs" c="orange">
+          {dirty ? t('admin.content.users.unsaved') : ''}
+        </Text>
+        <Group gap="sm" wrap="nowrap">
+          <Button
+            variant="default"
+            disabled={busy || !dirty}
+            onClick={() => setProfile(toDraft(user))}
+            aria-label={t('admin.button.users.discard')}
+          >
+            {t('admin.button.users.discard')}
+          </Button>
+          <Button loading={saving} disabled={busy || !dirty} onClick={onChangeProfile}>
+            {t('admin.button.save')}
+          </Button>
+        </Group>
+      </div>
+    </>
+  )
+}

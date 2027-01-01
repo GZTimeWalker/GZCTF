@@ -63,7 +63,12 @@
       "edit": "팀 편집"
     },
     "users": {
-      "edit": "사용자 편집"
+      "deactivate": "비활성화",
+      "discard": "변경 취소",
+      "edit": "사용자 편집",
+      "next_page": "다음 페이지",
+      "prev_page": "이전 페이지",
+      "search": "검색"
     },
     "writeups": {
       "download_all": "모두 다운로드"
@@ -433,12 +438,18 @@
     },
     "users": {
       "delete": "정말로 사용자 {{name}} 을 삭제하시겠습니까?",
+      "list_title": "사용자 목록",
       "reset": {
         "content": "사용자의 비밀번호가 초기화되었습니다.<strong>이 비밀번호는 단 한번 볼 수 있으며</strong> 저장해주시길 바랍니다.",
         "message": "정말로 {{name}} 의 비밀번호를 초기화 하시겠습니까?",
         "title": "{{name}} 의 비밀번호 초기화"
       },
-      "stats": "<1>{{total}}</1> 명 중 <1>{{current}}</1> 명 표시됨"
+      "search_capped": "처음 {{count}}개의 결과만 표시됩니다",
+      "search_empty": "\"{{hint}}\"와 일치하는 사용자가 없습니다",
+      "search_title": "\"{{hint}}\" 검색 결과",
+      "select_prompt": "왼쪽에서 사용자를 선택하면 상세 정보를 볼 수 있습니다",
+      "stats": "<1>{{total}}</1> 명 중 <1>{{current}}</1> 명 표시됨",
+      "unsaved": "저장되지 않은 변경 사항"
     }
   },
   "label": {
@@ -461,6 +472,8 @@
     },
     "users": {
       "active": "활성화",
+      "id": "사용자 ID",
+      "inactive": "비활성",
       "last_visit": "최근 방문",
       "role": "사용자 역할"
     }
@@ -589,7 +602,7 @@
     },
     "users": {
       "real_name": "비어 있음",
-      "search": "ID/사용자 이름/이메일/학생 ID/실제 이름 으로 검색",
+      "search": "ID/사용자 이름/이메일/전화번호/사용자 지정 필드로 검색",
       "student_id": "00000000"
     }
   },

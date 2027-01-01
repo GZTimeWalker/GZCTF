@@ -6,6 +6,7 @@
     "uploading": "Avatar wird hochgeladen"
   },
   "button": {
+    "clear": "Leeren",
     "copy": "In die Zwischenablage kopieren",
     "reset": "Zurücksetzen",
     "retry": "Erneut versuchen",
@@ -109,6 +110,7 @@
   },
   "modal": {
     "cancel": "Abbrechen",
+    "close": "Schließen",
     "confirm": "Bestätigen",
     "confirm_delete": "Löschen bestätigen",
     "confirm_update": "Aktualisierung bestätigen",

@@ -508,6 +508,40 @@ export interface ArrayResponseOfUserInfoModel {
   total?: number;
 }
 
+/** A field matched by a user search */
+export interface UserSearchMatchModel {
+  /** Base field name or custom metadata field key */
+  field: string;
+  /** Matched value */
+  value: string;
+  /** Whether the matched field is a custom metadata field */
+  isMetadata?: boolean;
+}
+
+/** User search result with all matched fields */
+export interface UserSearchResultModel {
+  /** Matched user */
+  user: UserInfoModel;
+  /** All matched fields of the user */
+  matches: UserSearchMatchModel[];
+}
+
+/** List response */
+export interface ArrayResponseOfUserSearchResultModel {
+  /** Data */
+  data: UserSearchResultModel[];
+  /**
+   * Data length
+   * @format int32
+   */
+  length: number;
+  /**
+   * Total length
+   * @format int32
+   */
+  total?: number;
+}
+
 /** User information (Admin) */
 export interface UserInfoModel {
   /**
@@ -3242,7 +3276,7 @@ export class Api<
       },
       params: RequestParams = {},
     ) =>
-      this.request<ArrayResponseOfUserInfoModel, RequestResponse>({
+      this.request<ArrayResponseOfUserSearchResultModel, RequestResponse>({
         path: `/api/admin/users/search`,
         method: "POST",
         query: query,

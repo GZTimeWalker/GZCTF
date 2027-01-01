@@ -63,7 +63,12 @@
       "edit": "チームを編集"
     },
     "users": {
-      "edit": "ユーザーを編集"
+      "deactivate": "無効化",
+      "discard": "変更を破棄",
+      "edit": "ユーザーを編集",
+      "next_page": "次のページ",
+      "prev_page": "前のページ",
+      "search": "検索"
     },
     "writeups": {
       "download_all": "一括ダウンロード"
@@ -433,12 +438,18 @@
     },
     "users": {
       "delete": "ユーザー {{name}} を削除してもよろしいですか？",
+      "list_title": "ユーザー一覧",
       "reset": {
         "content": "ユーザーパスワードがリセットされました。<strong>このパスワードは一度だけ表示されます</strong>、適切に保存してください。",
         "message": "{{name}} のパスワードをリセットしてもよろしいですか？",
         "title": "{{name}} のパスワードリセット"
       },
-      "stats": "<1>{{current}}</1>/<1>{{total}}</1> ユーザー表示済み"
+      "search_capped": "最初の {{count}} 件の結果のみ表示しています",
+      "search_empty": "「{{hint}}」に一致するユーザーはいません",
+      "search_title": "「{{hint}}」の検索結果",
+      "select_prompt": "左側のユーザーを選択して詳細を表示",
+      "stats": "<1>{{current}}</1>/<1>{{total}}</1> ユーザー表示済み",
+      "unsaved": "未保存の変更があります"
     }
   },
   "label": {
@@ -460,7 +471,9 @@
       "members": "メンバー"
     },
     "users": {
-      "active": "有効",
+      "active": "有効化",
+      "id": "ユーザーID",
+      "inactive": "未有効",
       "last_visit": "最終アクセス日時",
       "role": "ユーザー役割"
     }
@@ -589,7 +602,7 @@
     },
     "users": {
       "real_name": "未入力",
-      "search": "ユーザーID/ユーザー名/メール/学生番号/職員番号を検索",
+      "search": "ユーザーID/ユーザー名/メール/電話番号/カスタムフィールドを検索",
       "student_id": "00000000"
     }
   },
