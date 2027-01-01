@@ -4,7 +4,6 @@ import {
   Box,
   Button,
   Code,
-  Collapse,
   Divider,
   Group,
   Paper,
@@ -14,19 +13,9 @@ import {
   Text,
   Title,
   Tooltip,
-  UnstyledButton,
 } from '@mantine/core'
 import { showNotification } from '@mantine/notifications'
-import {
-  mdiCheck,
-  mdiChevronDown,
-  mdiChevronUp,
-  mdiDeleteOutline,
-  mdiEyeOffOutline,
-  mdiLockOutline,
-  mdiPencilOutline,
-  mdiPlus,
-} from '@mdi/js'
+import { mdiCheck, mdiDeleteOutline, mdiEyeOffOutline, mdiLockOutline, mdiPencilOutline, mdiPlus } from '@mdi/js'
 import { Icon } from '@mdi/react'
 import { FC, ReactNode, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -57,7 +46,6 @@ const Metadata: FC = () => {
 
   const [modalOpened, setModalOpened] = useState(false)
   const [activeField, setActiveField] = useState<UserMetadataField | null>(null)
-  const [customExpanded, setCustomExpanded] = useState(true)
 
   const { t } = useTranslation()
 
@@ -323,26 +311,15 @@ const Metadata: FC = () => {
               <Divider my="md" />
             </Box>
           )}
-          <Group justify="space-between" wrap="nowrap" px="xs" mb="xs" align="center">
-            <UnstyledButton
-              onClick={() => setCustomExpanded((prev) => !prev)}
-              aria-expanded={customExpanded}
-              aria-controls="metadata-custom-fields"
-            >
-              <Group gap="xs" wrap="nowrap" align="center">
-                <Icon path={customExpanded ? mdiChevronUp : mdiChevronDown} size={1} />
-                <Title order={3} size="h5">
-                  {t('metadata.admin.custom_title')}
-                </Title>
-                <Text size="xs" c="dimmed">
-                  {t('metadata.section.count', { count: customFields.length })}
-                </Text>
-              </Group>
-            </UnstyledButton>
+          <Group gap="xs" px="xs" mb="xs" align="center" wrap="nowrap">
+            <Title order={3} size="h5">
+              {t('metadata.admin.custom_title')}
+            </Title>
+            <Text size="xs" c="dimmed">
+              {t('metadata.section.count', { count: customFields.length })}
+            </Text>
           </Group>
-          <Collapse expanded={customExpanded} id="metadata-custom-fields">
-            {renderFieldTable(customFields, true)}
-          </Collapse>
+          {renderFieldTable(customFields, true)}
         </ScrollArea.Autosize>
       </Paper>
       <MetadataFieldEditModal

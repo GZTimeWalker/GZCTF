@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -102,18 +102,18 @@ namespace GZCTF.Migrations
                 columns: ["Key", "DisplayName", "Type", "Required", "Hidden", "Locked", "Order", "DefaultValue", "MaxLength"],
                 values: ["stdNumber", stdNumberDisplay, 0, false, false, false, 1, "\"\"", 64]);
 
-            // Built-in phone field participates in the same display field list as
-            // custom metadata fields and is controlled by the Hidden flag.
+            // Built-in email and phone fields participate in the same display field
+            // list as custom metadata fields and are controlled by the Hidden flag.
             migrationBuilder.Sql("""
                 INSERT INTO "UserMetadataFields"
                     ("Key", "DisplayName", "Type", "Required", "Hidden", "Locked", "Order", "Source")
                 VALUES
-                    ('phone', 'Phone', 102, false, false, false, 100, 1);
+                    ('email', 'Email', 100, false, false, false, 100, 2);
 
                 INSERT INTO "UserMetadataFields"
                     ("Key", "DisplayName", "Type", "Required", "Hidden", "Locked", "Order", "Source")
                 VALUES
-                    ('email', 'Email', 100, false, false, false, 101, 2);
+                    ('phone', 'Phone', 102, false, false, false, 101, 1);
                 """);
 
             // Step 4: Migrate existing RealName and StdNumber into Metadata JSON column
