@@ -95,7 +95,21 @@ public partial class UserInfo : IdentityUser<Guid>
         UserName = model.UserName;
         Email = model.Email;
         PhoneNumber = model.Phone ?? PhoneNumber;
-        Metadata = model.Metadata ?? Metadata;
+
+        if (model.Metadata is null)
+            return;
+
+        // Merge submitted keys into the existing store: omitted keys are kept,
+        // while submitted values (including null) replace them.
+        var metadata = new MetadataStore();
+        if (Metadata is not null)
+            foreach (var (key, value) in Metadata)
+                metadata[key] = value;
+
+        foreach (var (key, value) in model.Metadata)
+            metadata[key] = value;
+
+        Metadata = metadata;
     }
 
     internal void UpdateUserInfo(ProfileUpdateModel model)

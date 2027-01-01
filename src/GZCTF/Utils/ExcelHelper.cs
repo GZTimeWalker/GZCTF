@@ -10,6 +10,8 @@ public class ExcelHelper(IStringLocalizer<Program> localizer)
     private const string Empty = "<empty>";
     private const string Split = " / ";
     private const string Ignore = "-";
+    private const int MaxCellTextLength = 32767;
+    private const string TruncatedMark = "…";
 
     private readonly string[] _commonScoreboardUserHeader =
     [
@@ -195,16 +197,16 @@ public class ExcelHelper(IStringLocalizer<Program> localizer)
             var members = item.Participants ?? [];
 
             row.CreateCell(colIndex++)
-                .SetCellValue(string.Join(Split, members.Select(m => TakeIfNotEmpty(m.UserName))));
+                .SetCellValue(JoinCellText(members.Select(m => TakeIfNotEmpty(m.UserName)), Split));
             row.CreateCell(colIndex++)
-                .SetCellValue(string.Join(Split, members.Select(m => TakeIfNotEmpty(m.Email))));
+                .SetCellValue(JoinCellText(members.Select(m => TakeIfNotEmpty(m.Email)), Split));
             row.CreateCell(colIndex++)
-                .SetCellValue(string.Join(Split, members.Select(m => TakeIfNotEmpty(m.PhoneNumber))));
+                .SetCellValue(JoinCellText(members.Select(m => TakeIfNotEmpty(m.PhoneNumber)), Split));
 
             // User custom metadata fields
             foreach (var field in metadataFields)
             {
-                var values = string.Join(Split, members.Select(m => field.GetFieldValue(m.Metadata)));
+                var values = JoinCellText(members.Select(m => field.GetFieldValue(m.Metadata)), Split);
                 row.CreateCell(colIndex++).SetCellValue(values);
             }
 
@@ -223,4 +225,24 @@ public class ExcelHelper(IStringLocalizer<Program> localizer)
     }
 
     private static string TakeIfNotEmpty(string? str) => string.IsNullOrWhiteSpace(str) ? Empty : str;
+
+    /// <summary>
+    /// Join cell values without exceeding the XLSX cell text limit. NPOI rejects
+    /// cells longer than 32767 characters, which joined member values can reach.
+    /// </summary>
+    internal static string JoinCellText<T>(IEnumerable<T> values, string separator) =>
+        TruncateCellText(string.Join(separator, values));
+
+    internal static string TruncateCellText(string value)
+    {
+        if (value.Length <= MaxCellTextLength)
+            return value;
+
+        var length = MaxCellTextLength - TruncatedMark.Length;
+        // Never leave a lone high surrogate at the truncation boundary.
+        if (length > 0 && char.IsHighSurrogate(value[length - 1]))
+            length--;
+
+        return string.Concat(value.AsSpan(0, length), TruncatedMark);
+    }
 }

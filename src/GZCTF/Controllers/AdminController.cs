@@ -229,6 +229,26 @@ public class AdminController(
     public async Task<IActionResult> AddUsers([FromBody] UserCreateModel[] model, CancellationToken token = default)
     {
         var currentUser = await userAccessor.GetAsync(User);
+
+        // Validate the whole batch against the custom field definitions before
+        // writing any user, so a rejected import never leaves partial accounts.
+        // Admin flows skip unknown keys and only validate submitted values.
+        var fieldDefs = (await metadataRepository.GetAllAsync(token))
+            .Where(pair => pair.Value.Source == UserMetadataFieldSource.Custom)
+            .ToDictionary(pair => pair.Key, pair => pair.Value);
+        foreach (var user in model)
+        {
+            if (user.Metadata is null)
+                continue;
+
+            var candidate = new UserInfo();
+            if (!candidate.UpdateUserMetadataByAdmin(user.Metadata, localizer, fieldDefs, out var errorResponse))
+                return BadRequest(new RequestResponse(errorResponse));
+
+            // Keep only the validated, known fields for the subsequent writes.
+            user.Metadata = candidate.Metadata;
+        }
+
         var trans = await teamRepository.BeginTransactionAsync(token);
 
         try
@@ -408,6 +428,23 @@ public class AdminController(
             return NotFound(new RequestResponse(localizer[nameof(Resources.Program.Admin_UserNotFound)],
                 StatusCodes.Status404NotFound));
 
+        // Validate metadata before any Identity write so a rejected update
+        // cannot leave a changed username, email or confirmation state persisted.
+        MetadataStore? validatedMetadata = null;
+        if (model.Metadata is { Count: > 0 })
+        {
+            var fieldDefs = (await metadataRepository.GetAllAsync(token))
+                .Where(pair => pair.Value.Source == UserMetadataFieldSource.Custom)
+                .ToDictionary(pair => pair.Key, pair => pair.Value);
+            if (fieldDefs.Count > 0)
+            {
+                var candidate = new UserInfo { Metadata = user.Metadata };
+                if (!candidate.UpdateUserMetadataByAdmin(model.Metadata, localizer, fieldDefs, out var errorResponse))
+                    return BadRequest(new RequestResponse(errorResponse));
+                validatedMetadata = candidate.Metadata;
+            }
+        }
+
         if (model.UserName is not null && model.UserName != user.UserName)
         {
             var result = await userManager.SetUserNameAsync(user, model.UserName);
@@ -424,15 +461,8 @@ public class AdminController(
                 return HandleIdentityError(result.Errors);
         }
 
-        if (model.Metadata is { Count: > 0 })
-        {
-            var fieldDefs = (await metadataRepository.GetAllAsync(token))
-                .Where(pair => pair.Value.Source == UserMetadataFieldSource.Custom)
-                .ToDictionary(pair => pair.Key, pair => pair.Value);
-            if (fieldDefs.Count > 0)
-                if (!user.UpdateUserMetadataByAdmin(model.Metadata, localizer, fieldDefs, out var errorResponse))
-                    return BadRequest(new RequestResponse(errorResponse));
-        }
+        if (validatedMetadata is not null)
+            user.Metadata = validatedMetadata;
 
         user.UpdateUserInfo(model);
         await userManager.UpdateAsync(user);

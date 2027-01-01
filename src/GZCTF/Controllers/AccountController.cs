@@ -361,6 +361,23 @@ public class AccountController(
     {
         var user = await userAccessor.GetAsync(User);
 
+        // Validate metadata before any Identity write so a rejected update
+        // cannot leave a changed username persisted.
+        MetadataStore? validatedMetadata = null;
+        if (model.Metadata is { Count: > 0 })
+        {
+            var fieldDefs = (await metadataRepository.GetAllAsync(token))
+                .Where(pair => pair.Value.Source == UserMetadataFieldSource.Custom)
+                .ToDictionary(pair => pair.Key, pair => pair.Value);
+            if (fieldDefs.Count > 0)
+            {
+                var candidate = new UserInfo { Metadata = user!.Metadata };
+                if (!candidate.UpdateUserMetadataByUser(model.Metadata, localizer, fieldDefs, out var errorResponse))
+                    return BadRequest(new RequestResponse(errorResponse));
+                validatedMetadata = candidate.Metadata;
+            }
+        }
+
         if (model.UserName is not null && model.UserName != user!.UserName)
         {
             var oldName = user.UserName;
@@ -374,15 +391,8 @@ public class AccountController(
                 user, TaskStatus.Success);
         }
 
-        if (model.Metadata is { Count: > 0 })
-        {
-            var fieldDefs = (await metadataRepository.GetAllAsync(token))
-                .Where(pair => pair.Value.Source == UserMetadataFieldSource.Custom)
-                .ToDictionary(pair => pair.Key, pair => pair.Value);
-            if (fieldDefs.Count > 0)
-                if (!user!.UpdateUserMetadataByUser(model.Metadata, localizer, fieldDefs, out var errorResponse))
-                    return BadRequest(new RequestResponse(errorResponse));
-        }
+        if (validatedMetadata is not null)
+            user!.Metadata = validatedMetadata;
 
         user!.UpdateUserInfo(model);
         var result = await userManager.UpdateAsync(user);

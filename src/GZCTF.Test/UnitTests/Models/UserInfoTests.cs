@@ -73,6 +73,92 @@ public class UserInfoTests
     }
 
     [Fact]
+    public void UpdateUserInfo_UserCreateModel_MergesMetadataWithExisting()
+    {
+        var user = new UserInfo
+        {
+            Metadata = new SortedDictionary<string, JsonDocument?>
+            {
+                ["key1"] = JsonSerializer.SerializeToDocument("keep"),
+                ["key2"] = JsonSerializer.SerializeToDocument("old")
+            }
+        };
+        var model = new UserCreateModel
+        {
+            UserName = "test",
+            Password = "password",
+            Email = "test@example.com",
+            Metadata = new SortedDictionary<string, JsonDocument?>
+            {
+                ["key2"] = JsonSerializer.SerializeToDocument("new"),
+                ["key3"] = JsonSerializer.SerializeToDocument("added")
+            }
+        };
+
+        user.UpdateUserInfo(model);
+
+        Assert.NotNull(user.Metadata);
+        Assert.Equal(3, user.Metadata.Count);
+        Assert.Equal("keep", user.Metadata["key1"]?.RootElement.GetString());
+        Assert.Equal("new", user.Metadata["key2"]?.RootElement.GetString());
+        Assert.Equal("added", user.Metadata["key3"]?.RootElement.GetString());
+    }
+
+    [Fact]
+    public void UpdateUserInfo_UserCreateModel_ExplicitNullMetadataValueClearsSubmittedKey()
+    {
+        var user = new UserInfo
+        {
+            Metadata = new SortedDictionary<string, JsonDocument?>
+            {
+                ["key1"] = JsonSerializer.SerializeToDocument("keep"),
+                ["key2"] = JsonSerializer.SerializeToDocument("old")
+            }
+        };
+        var model = new UserCreateModel
+        {
+            UserName = "test",
+            Password = "password",
+            Email = "test@example.com",
+            Metadata = new SortedDictionary<string, JsonDocument?>
+            {
+                ["key2"] = null
+            }
+        };
+
+        user.UpdateUserInfo(model);
+
+        Assert.NotNull(user.Metadata);
+        Assert.True(user.Metadata.TryGetValue("key2", out var cleared));
+        Assert.Null(cleared);
+        Assert.Equal("keep", user.Metadata["key1"]?.RootElement.GetString());
+    }
+
+    [Fact]
+    public void UpdateUserInfo_UserCreateModel_EmptyMetadataKeepsExistingKeys()
+    {
+        var user = new UserInfo
+        {
+            Metadata = new SortedDictionary<string, JsonDocument?>
+            {
+                ["key1"] = JsonSerializer.SerializeToDocument("keep")
+            }
+        };
+        var model = new UserCreateModel
+        {
+            UserName = "test",
+            Password = "password",
+            Email = "test@example.com",
+            Metadata = new SortedDictionary<string, JsonDocument?>()
+        };
+
+        user.UpdateUserInfo(model);
+
+        Assert.NotNull(user.Metadata);
+        Assert.Equal("keep", user.Metadata["key1"]?.RootElement.GetString());
+    }
+
+    [Fact]
     public void UpdateUserInfo_ProfileUpdateModel_NullMetadata_DoesNotUpdate()
     {
         var initialMetadata = new SortedDictionary<string, JsonDocument?>
