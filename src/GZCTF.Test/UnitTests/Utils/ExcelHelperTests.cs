@@ -52,7 +52,6 @@ public class ExcelHelperTests
         Assert.Equal(MaxCellTextLength, within.Length);
         Assert.EndsWith("b", within);
 
-        // One more character over the limit must be truncated.
         var over = ExcelHelper.JoinCellText([new string('a', 16382), new string('b', 16383)], Split);
         Assert.Equal(MaxCellTextLength, over.Length);
         Assert.EndsWith("…", over);
@@ -71,7 +70,6 @@ public class ExcelHelperTests
     [Fact]
     public void TruncateCellText_DoesNotSplitSurrogatePair()
     {
-        // Truncation would land between the high and low surrogate of the emoji.
         var value = new string('a', MaxCellTextLength - 2) + "😀x";
 
         var result = ExcelHelper.TruncateCellText(value);

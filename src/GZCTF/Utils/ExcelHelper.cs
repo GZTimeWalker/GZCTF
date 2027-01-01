@@ -1,4 +1,4 @@
-﻿using GZCTF.Models.Request.Game;
+using GZCTF.Models.Request.Game;
 using Microsoft.Extensions.Localization;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
@@ -226,10 +226,7 @@ public class ExcelHelper(IStringLocalizer<Program> localizer)
 
     private static string TakeIfNotEmpty(string? str) => string.IsNullOrWhiteSpace(str) ? Empty : str;
 
-    /// <summary>
-    /// Join cell values without exceeding the XLSX cell text limit. NPOI rejects
-    /// cells longer than 32767 characters, which joined member values can reach.
-    /// </summary>
+    /// <summary>Join cell values without exceeding the XLSX 32767-character limit.</summary>
     internal static string JoinCellText<T>(IEnumerable<T> values, string separator) =>
         TruncateCellText(string.Join(separator, values));
 
@@ -239,7 +236,6 @@ public class ExcelHelper(IStringLocalizer<Program> localizer)
             return value;
 
         var length = MaxCellTextLength - TruncatedMark.Length;
-        // Never leave a lone high surrogate at the truncation boundary.
         if (length > 0 && char.IsHighSurrogate(value[length - 1]))
             length--;
 

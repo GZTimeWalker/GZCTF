@@ -6,10 +6,7 @@ internal static class RegexHelper
 {
     private const int CacheCapacity = 128;
 
-    /// <summary>
-    /// Maximum time a single match may run before it is aborted. This keeps
-    /// pathological patterns (e.g. nested quantifiers) from hanging requests.
-    /// </summary>
+    /// <summary>Maximum time a single regex match may run.</summary>
     internal static readonly TimeSpan MatchTimeout = TimeSpan.FromMilliseconds(200);
 
     private static readonly Lock CacheLock = new();
@@ -25,8 +22,7 @@ internal static class RegexHelper
 
     internal static Regex? GetCompiledRegex(string pattern)
     {
-        // The LRU list and the lookup table must be read and updated together,
-        // otherwise concurrent requests can corrupt the node links.
+        // Cache and LRU list must be updated atomically.
         lock (CacheLock)
         {
             if (Cache.TryGetValue(pattern, out var node))

@@ -7,9 +7,6 @@ using Xunit;
 
 namespace GZCTF.Integration.Test.Tests.Api;
 
-/// <summary>
-/// Integration tests for writing and reading game notices stored in jsonb
-/// </summary>
 [Collection(nameof(IntegrationTestCollection))]
 public class GameNoticeTests(GZCTFApplicationFactory factory)
 {
@@ -35,8 +32,6 @@ public class GameNoticeTests(GZCTFApplicationFactory factory)
             new GameNoticeModel { Content = content }, ct);
         createResponse.EnsureSuccessStatusCode();
 
-        // Game notices are public once the game has started; reading them
-        // exercises the jsonb Values column end to end.
         using var publicClient = factory.CreateClient();
         var noticesResponse = await publicClient.GetAsync($"/api/Game/{game.Id}/Notices", ct);
         noticesResponse.EnsureSuccessStatusCode();

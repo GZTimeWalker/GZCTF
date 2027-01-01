@@ -361,8 +361,7 @@ public class AccountController(
     {
         var user = await userAccessor.GetAsync(User);
 
-        // Validate metadata before any Identity write so a rejected update
-        // cannot leave a changed username persisted.
+        // Validate metadata before any Identity write.
         MetadataStore? validatedMetadata = null;
         if (model.Metadata is { Count: > 0 })
         {

@@ -14,9 +14,6 @@ using Xunit;
 
 namespace GZCTF.Integration.Test.Tests.Api;
 
-/// <summary>
-/// Integration tests for admin user search over account fields and custom metadata
-/// </summary>
 [Collection(nameof(IntegrationTestCollection))]
 public class UserSearchTests(GZCTFApplicationFactory factory)
 {
@@ -167,8 +164,6 @@ public class UserSearchTests(GZCTFApplicationFactory factory)
                 [flagKey] = Doc(true)
             }, phone, ct);
 
-            // Metadata values, hidden fields, locked fields and account fields all
-            // match in one search, with deterministic match ordering.
             var byTag = await SearchAsync(adminClient, tag, ct);
             Assert.Equal(1, byTag.Length);
             Assert.Equal(1, byTag.Total);
@@ -189,7 +184,6 @@ public class UserSearchTests(GZCTFApplicationFactory factory)
             Assert.True(item.Matches[4].IsMetadata);
             Assert.Equal($"alpha-{tag}, beta-{tag}", item.Matches[4].Value);
 
-            // Numeric, boolean, phone and ID fields are searchable too.
             var byNumber = await SearchAsync(adminClient, numberText, ct);
             var numberItem = Assert.Single(byNumber.Data, result => result.User.Id == user.Id);
             Assert.Contains(numberItem.Matches,
@@ -211,8 +205,6 @@ public class UserSearchTests(GZCTFApplicationFactory factory)
             Assert.Contains(idItem.Matches,
                 match => match.Field == "id" && !match.IsMetadata && match.Value == idText);
 
-            // Empty hints return an empty result, and non-matching hints take the
-            // early-return path of the repository.
             foreach (var hint in new string?[] { null, "", "   " })
             {
                 var empty = await SearchAsync(adminClient, hint, ct);

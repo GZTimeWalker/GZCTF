@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
 using System.Net.Mime;
 using GZCTF.Extensions;
@@ -230,9 +230,7 @@ public class AdminController(
     {
         var currentUser = await userAccessor.GetAsync(User);
 
-        // Validate the whole batch against the custom field definitions before
-        // writing any user, so a rejected import never leaves partial accounts.
-        // Admin flows skip unknown keys and only validate submitted values.
+        // Validate the whole batch before writing users so a rejected import leaves no accounts.
         var fieldDefs = (await metadataRepository.GetAllAsync(token))
             .Where(pair => pair.Value.Source == UserMetadataFieldSource.Custom)
             .ToDictionary(pair => pair.Key, pair => pair.Value);
@@ -245,7 +243,6 @@ public class AdminController(
             if (!candidate.UpdateUserMetadataByAdmin(user.Metadata, localizer, fieldDefs, out var errorResponse))
                 return BadRequest(new RequestResponse(errorResponse));
 
-            // Keep only the validated, known fields for the subsequent writes.
             user.Metadata = candidate.Metadata;
         }
 
@@ -428,8 +425,7 @@ public class AdminController(
             return NotFound(new RequestResponse(localizer[nameof(Resources.Program.Admin_UserNotFound)],
                 StatusCodes.Status404NotFound));
 
-        // Validate metadata before any Identity write so a rejected update
-        // cannot leave a changed username, email or confirmation state persisted.
+        // Validate metadata before any Identity write.
         MetadataStore? validatedMetadata = null;
         if (model.Metadata is { Count: > 0 })
         {

@@ -62,7 +62,6 @@ public class ContainerInstanceModel
             ContainerId = container.ContainerId,
             StartedAt = container.StartedAt,
             ExpectStopAt = container.ExpectStopAt,
-            // fall back to the container IP when no public entry is configured
             Host = string.IsNullOrEmpty(container.PublicHost) ? container.IP : container.PublicHost,
             Port = container.PublicPort ?? container.Port
         };

@@ -10,9 +10,6 @@ using Xunit;
 
 namespace GZCTF.Integration.Test.Tests.Repository;
 
-/// <summary>
-/// Integration tests for metadata field persistence and EF value comparison
-/// </summary>
 [Collection(nameof(IntegrationTestCollection))]
 public class UserMetadataRepositoryTests(GZCTFApplicationFactory factory)
 {
@@ -27,8 +24,7 @@ public class UserMetadataRepositoryTests(GZCTFApplicationFactory factory)
 
         try
         {
-            // Updating a missing field is checked by the API layer and is a no-op
-            // at the repository level.
+            // The API rejects missing fields before calling the repository.
             using (var scope = factory.Services.CreateScope())
             {
                 var repository = scope.ServiceProvider.GetRequiredService<IUserMetadataFieldRepository>();
@@ -54,7 +50,6 @@ public class UserMetadataRepositoryTests(GZCTFApplicationFactory factory)
                     Order = 60
                 }, ct);
 
-                // Update on an existing key replaces its values.
                 await repository.UpdateAsync(new UserMetadataField
                 {
                     Key = key,
@@ -72,7 +67,6 @@ public class UserMetadataRepositoryTests(GZCTFApplicationFactory factory)
                 await repository.DeleteAsync(key, ct);
                 Assert.Null(await repository.GetByKeyAsync(key, ct));
 
-                // Deleting an already removed field is a no-op.
                 await repository.DeleteAsync(key, ct);
             }
         }
@@ -102,7 +96,6 @@ public class UserMetadataRepositoryTests(GZCTFApplicationFactory factory)
         };
         await db.SaveChangesAsync(ct);
 
-        // Entry count differs.
         user.Metadata = new SortedDictionary<string, JsonDocument?>
         {
             ["a"] = Doc("1"),
@@ -111,7 +104,6 @@ public class UserMetadataRepositoryTests(GZCTFApplicationFactory factory)
         };
         await db.SaveChangesAsync(ct);
 
-        // Same entry count, but one key is missing from the new metadata.
         user.Metadata = new SortedDictionary<string, JsonDocument?>
         {
             ["a"] = Doc("1"),
@@ -120,7 +112,6 @@ public class UserMetadataRepositoryTests(GZCTFApplicationFactory factory)
         };
         await db.SaveChangesAsync(ct);
 
-        // Same keys, but a scalar value differs.
         user.Metadata = new SortedDictionary<string, JsonDocument?>
         {
             ["a"] = Doc("1"),
@@ -129,7 +120,6 @@ public class UserMetadataRepositoryTests(GZCTFApplicationFactory factory)
         };
         await db.SaveChangesAsync(ct);
 
-        // One side of a stored value is null.
         user.Metadata = new SortedDictionary<string, JsonDocument?>
         {
             ["a"] = null,
@@ -138,7 +128,6 @@ public class UserMetadataRepositoryTests(GZCTFApplicationFactory factory)
         };
         await db.SaveChangesAsync(ct);
 
-        // The other side of a stored value is null.
         user.Metadata = new SortedDictionary<string, JsonDocument?>
         {
             ["a"] = Doc("1"),
@@ -147,7 +136,6 @@ public class UserMetadataRepositoryTests(GZCTFApplicationFactory factory)
         };
         await db.SaveChangesAsync(ct);
 
-        // Same keys and equal values, represented by new JsonDocument instances.
         user.Metadata = new SortedDictionary<string, JsonDocument?>
         {
             ["a"] = Doc("1"),

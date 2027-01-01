@@ -99,8 +99,7 @@ public partial class UserInfo : IdentityUser<Guid>
         if (model.Metadata is null)
             return;
 
-        // Merge submitted keys into the existing store: omitted keys are kept,
-        // while submitted values (including null) replace them.
+        // Merge submitted keys; omitted keys are preserved.
         var metadata = new MetadataStore();
         if (Metadata is not null)
             foreach (var (key, value) in Metadata)
