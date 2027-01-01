@@ -14,8 +14,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace GZCTF.Migrations;
 
 [DbContext(typeof(AppDbContext))]
-[Migration("20251209174925_AddUserMetadataField")]
-partial class AddUserMetadataField
+[Migration("20270101132108_AddUserMetadataField")]
+partial class _20270101132108_AddUserMetadataField
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
