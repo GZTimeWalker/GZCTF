@@ -1,9 +1,17 @@
 .member {
-  align-items: flex-start;
-  gap: var(--mantine-spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
 }
 
-.memberMain {
+.memberTop {
+  align-items: flex-start;
+  gap: var(--mantine-spacing-md);
+  min-width: 0;
+}
+
+.memberIdentity {
   flex: 1 1 auto;
   min-width: 0;
 }
@@ -19,15 +27,20 @@
 
 .metadata {
   margin-top: 0.125rem;
+  margin-left: calc(40px + var(--mantine-spacing-sm));
 }
 
 @media (max-width: 48em) {
-  .member {
+  .memberTop {
     flex-wrap: wrap;
   }
 
   .memberFlags {
     width: 100%;
     justify-content: flex-start;
+  }
+
+  .metadata {
+    margin-left: 0;
   }
 }

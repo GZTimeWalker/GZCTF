@@ -60,12 +60,12 @@ const MemberItem: FC<MemberItemProps> = (props) => {
   const { t } = useTranslation()
 
   return (
-    <Group wrap="nowrap" className={reviewClasses.member}>
-      <Group wrap="nowrap" gap="sm" align="flex-start" className={reviewClasses.memberMain}>
-        <Avatar alt="avatar" radius="xl" size={40} src={user.avatar}>
-          {user.userName?.slice(0, 1) ?? 'U'}
-        </Avatar>
-        <Stack gap={6} miw={0} style={{ flex: 1 }}>
+    <Box className={reviewClasses.member}>
+      <Group wrap="nowrap" justify="space-between" align="flex-start" gap="md" className={reviewClasses.memberTop}>
+        <Group wrap="nowrap" gap="sm" align="flex-start" className={reviewClasses.memberIdentity}>
+          <Avatar alt="avatar" radius="xl" size={40} src={user.avatar}>
+            {user.userName?.slice(0, 1) ?? 'U'}
+          </Avatar>
           <Group gap={8} wrap="wrap" align="center" className={reviewClasses.identity}>
             <Text size="md" fw="bold" truncate title={user.userName || undefined}>
               {user.userName}
@@ -79,35 +79,35 @@ const MemberItem: FC<MemberItemProps> = (props) => {
               </Group>
             )}
           </Group>
-          {metadataFields.length > 0 && (
-            <MetadataFieldsDisplay
-              fields={metadataFields}
-              metadata={user.metadata}
-              builtinValues={{ phone: user.phone, email: user.email }}
-              mode="admin"
-              layout="grid"
-              size="sm"
-              className={reviewClasses.metadata}
-            />
+        </Group>
+        <Group wrap="nowrap" justify="right" gap="lg" className={reviewClasses.memberFlags}>
+          {isCaptain && (
+            <Group gap={0}>
+              <Icon path={mdiStar} color={theme.colors.yellow[4]} size={0.9} />
+              <Text size="sm" fw={500} c="yellow">
+                {t('team.content.role.captain')}
+              </Text>
+            </Group>
           )}
-        </Stack>
+          <Text size="sm" fw="bold" c={isRegistered ? 'teal' : 'orange'}>
+            {isRegistered
+              ? t('admin.content.games.review.participation.joined')
+              : t('admin.content.games.review.participation.not_joined')}
+          </Text>
+        </Group>
       </Group>
-      <Group wrap="nowrap" justify="right" gap="lg" className={reviewClasses.memberFlags}>
-        {isCaptain && (
-          <Group gap={0}>
-            <Icon path={mdiStar} color={theme.colors.yellow[4]} size={0.9} />
-            <Text size="sm" fw={500} c="yellow">
-              {t('team.content.role.captain')}
-            </Text>
-          </Group>
-        )}
-        <Text size="sm" fw="bold" c={isRegistered ? 'teal' : 'orange'}>
-          {isRegistered
-            ? t('admin.content.games.review.participation.joined')
-            : t('admin.content.games.review.participation.not_joined')}
-        </Text>
-      </Group>
-    </Group>
+      {metadataFields.length > 0 && (
+        <MetadataFieldsDisplay
+          fields={metadataFields}
+          metadata={user.metadata}
+          builtinValues={{ phone: user.phone, email: user.email }}
+          mode="admin"
+          layout="grid"
+          size="sm"
+          className={reviewClasses.metadata}
+        />
+      )}
+    </Box>
   )
 }
 
