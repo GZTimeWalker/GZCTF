@@ -1205,4 +1205,13 @@
   <data name="Model_FieldDefaultValueInvalid" xml:space="preserve">
     <value>Giá trị mặc định không hợp lệ: {0}</value>
   </data>
+  <data name="Model_ValueMustBeDate" xml:space="preserve">
+    <value>Giá trị phải là ngày tại nửa đêm UTC</value>
+  </data>
+  <data name="Model_FieldRangeInvalid" xml:space="preserve">
+    <value>Giá trị tối thiểu không được lớn hơn giá trị tối đa</value>
+  </data>
+  <data name="Model_FieldOptionsRequired" xml:space="preserve">
+    <value>Cần ít nhất một tùy chọn</value>
+  </data>
 </root>

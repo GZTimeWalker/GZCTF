@@ -1205,4 +1205,13 @@
   <data name="Model_FieldDefaultValueInvalid" xml:space="preserve">
     <value>Недопустимое значение по умолчанию: {0}</value>
   </data>
+  <data name="Model_ValueMustBeDate" xml:space="preserve">
+    <value>Значение должно быть датой, соответствующей полуночи UTC</value>
+  </data>
+  <data name="Model_FieldRangeInvalid" xml:space="preserve">
+    <value>Минимальное значение не может быть больше максимального</value>
+  </data>
+  <data name="Model_FieldOptionsRequired" xml:space="preserve">
+    <value>Требуется хотя бы один вариант</value>
+  </data>
 </root>

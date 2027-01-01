@@ -1205,4 +1205,13 @@
   <data name="Model_FieldDefaultValueInvalid" xml:space="preserve">
     <value>デフォルト値が無効です：{0}</value>
   </data>
+  <data name="Model_ValueMustBeDate" xml:space="preserve">
+    <value>値は UTC の午前 0 時の日付である必要があります</value>
+  </data>
+  <data name="Model_FieldRangeInvalid" xml:space="preserve">
+    <value>最小値は最大値より大きくできません</value>
+  </data>
+  <data name="Model_FieldOptionsRequired" xml:space="preserve">
+    <value>少なくとも 1 つの選択肢が必要です</value>
+  </data>
 </root>

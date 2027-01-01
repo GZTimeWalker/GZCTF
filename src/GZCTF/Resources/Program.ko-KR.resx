@@ -1205,4 +1205,13 @@
   <data name="Model_FieldDefaultValueInvalid" xml:space="preserve">
     <value>기본값이 잘못되었습니다: {0}</value>
   </data>
+  <data name="Model_ValueMustBeDate" xml:space="preserve">
+    <value>값은 UTC 자정의 날짜여야 합니다</value>
+  </data>
+  <data name="Model_FieldRangeInvalid" xml:space="preserve">
+    <value>최솟값은 최댓값보다 클 수 없습니다</value>
+  </data>
+  <data name="Model_FieldOptionsRequired" xml:space="preserve">
+    <value>옵션이 하나 이상 필요합니다</value>
+  </data>
 </root>

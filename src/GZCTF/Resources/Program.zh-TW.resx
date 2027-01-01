@@ -1205,4 +1205,13 @@
   <data name="Model_FieldDefaultValueInvalid" xml:space="preserve">
     <value>預設值無效：{0}</value>
   </data>
+  <data name="Model_ValueMustBeDate" xml:space="preserve">
+    <value>值必須是 UTC 午夜的日期</value>
+  </data>
+  <data name="Model_FieldRangeInvalid" xml:space="preserve">
+    <value>最小值不能大於最大值</value>
+  </data>
+  <data name="Model_FieldOptionsRequired" xml:space="preserve">
+    <value>至少需要一個選項</value>
+  </data>
 </root>

@@ -1225,4 +1225,13 @@
   <data name="Model_FieldDefaultValueInvalid" xml:space="preserve">
     <value>Ungültiger Standardwert: {0}</value>
   </data>
+  <data name="Model_ValueMustBeDate" xml:space="preserve">
+    <value>Der Wert muss ein Datum zu UTC-Mitternacht sein</value>
+  </data>
+  <data name="Model_FieldRangeInvalid" xml:space="preserve">
+    <value>Der Minimalwert darf nicht größer als der Maximalwert sein</value>
+  </data>
+  <data name="Model_FieldOptionsRequired" xml:space="preserve">
+    <value>Mindestens eine Option ist erforderlich</value>
+  </data>
 </root>

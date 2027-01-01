@@ -1221,4 +1221,13 @@
   <data name="Model_FieldDefaultValueInvalid" xml:space="preserve">
     <value>Valor predeterminado no válido: {0}</value>
   </data>
+  <data name="Model_ValueMustBeDate" xml:space="preserve">
+    <value>El valor debe ser una fecha a medianoche UTC</value>
+  </data>
+  <data name="Model_FieldRangeInvalid" xml:space="preserve">
+    <value>El valor mínimo no puede ser mayor que el valor máximo</value>
+  </data>
+  <data name="Model_FieldOptionsRequired" xml:space="preserve">
+    <value>Se requiere al menos una opción</value>
+  </data>
 </root>
