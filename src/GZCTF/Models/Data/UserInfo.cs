@@ -53,6 +53,7 @@ public partial class UserInfo : IdentityUser<Guid>
     /// User metadata stored as JSON (flexible user fields)
     /// </summary>
     [ProtectedPersonalData]
+    [MemoryPackIgnore]
     public MetadataStore? Metadata { get; set; }
 
     [NotMapped]

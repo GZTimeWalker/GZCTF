@@ -3,6 +3,7 @@ using System.Text.Json;
 using GZCTF.Models.Data;
 using GZCTF.Models.Request.Account;
 using GZCTF.Models.Request.Admin;
+using MemoryPack;
 using Xunit;
 
 namespace GZCTF.Test.UnitTests.Models;
@@ -63,4 +64,34 @@ public class UserInfoTests
 
         Assert.NotNull(user.Metadata);
         Assert.Equal("initial", user.Metadata["key1"]?.RootElement.GetString());
-    }}
+    }
+
+    [Fact]
+    public void Post_MemoryPackRoundTrip_IgnoresAuthorMetadata()
+    {
+        var post = new Post
+        {
+            Id = "test0001",
+            Title = "Test Title",
+            Summary = "Test Summary",
+            Content = "Test Content",
+            Author = new UserInfo
+            {
+                UserName = "author",
+                Metadata = new SortedDictionary<string, JsonDocument?>
+                {
+                    ["key1"] = JsonSerializer.Deserialize<JsonDocument>("\"value1\"")
+                }
+            }
+        };
+
+        var bytes = MemoryPackSerializer.Serialize(post);
+        var restored = MemoryPackSerializer.Deserialize<Post>(bytes);
+
+        Assert.NotNull(restored);
+        Assert.Equal(post.Title, restored.Title);
+        Assert.NotNull(restored.Author);
+        Assert.Equal("author", restored.Author.UserName);
+        Assert.Null(restored.Author.Metadata);
+    }
+}
