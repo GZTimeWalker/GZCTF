@@ -123,4 +123,29 @@ public class UserMetadataFieldValidationTests
         Assert.True(result);
         Assert.Null(error);
     }
+
+    [Fact]
+    public void Validate_OptionalLiteralNull_ReturnsTrue()
+    {
+        var field = new UserMetadataField { Key = "test", Type = UserMetadataFieldType.Text };
+
+        var result = field.Validate(null, _localizer, out var error);
+
+        Assert.True(result);
+        Assert.Null(error);
+    }
+
+    [Fact]
+    public void Validate_JsonNullDocument_RespectsRequiredFlag()
+    {
+        using var value = JsonDocument.Parse("null");
+        var optional = new UserMetadataField { Key = "test", Type = UserMetadataFieldType.Text };
+        var required = new UserMetadataField { Key = "test", Type = UserMetadataFieldType.Text, Required = true };
+
+        Assert.True(optional.Validate(value, _localizer, out var optionalError));
+        Assert.Null(optionalError);
+
+        Assert.False(required.Validate(value, _localizer, out var requiredError));
+        Assert.NotNull(requiredError);
+    }
 }

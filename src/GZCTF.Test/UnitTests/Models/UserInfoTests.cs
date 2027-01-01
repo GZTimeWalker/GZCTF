@@ -51,6 +51,28 @@ public class UserInfoTests
     }
 
     [Fact]
+    public void UpdateUserInfo_UserCreateModel_NullMetadata_KeepsExistingMetadata()
+    {
+        var metadata = new SortedDictionary<string, JsonDocument?>
+        {
+            ["key1"] = JsonSerializer.Deserialize<JsonDocument>("\"keep\"")
+        };
+        var user = new UserInfo { Metadata = metadata };
+        var model = new UserCreateModel
+        {
+            UserName = "test",
+            Password = "password",
+            Email = "test@example.com",
+            Metadata = null
+        };
+
+        user.UpdateUserInfo(model);
+
+        Assert.Same(metadata, user.Metadata);
+        Assert.Equal("keep", user.Metadata!["key1"]?.RootElement.GetString());
+    }
+
+    [Fact]
     public void UpdateUserInfo_ProfileUpdateModel_NullMetadata_DoesNotUpdate()
     {
         var initialMetadata = new SortedDictionary<string, JsonDocument?>
