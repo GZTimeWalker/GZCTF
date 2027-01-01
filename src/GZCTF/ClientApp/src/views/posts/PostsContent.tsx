@@ -1,8 +1,8 @@
 import { Stack } from '@mantine/core'
 import { ComponentType, FC } from 'react'
 import { PostCardProps } from '@Components/PostCard'
-import { PostsCreateButton } from './components/PostsCreateButton'
-import { PostsPagination } from './components/PostsPagination'
+import { PostsCreateButton } from '@Components/PostsCreateButton'
+import { PostsPagination } from '@Components/PostsPagination'
 import { PostsViewProps } from './types'
 
 interface PostsContentProps extends PostsViewProps {
