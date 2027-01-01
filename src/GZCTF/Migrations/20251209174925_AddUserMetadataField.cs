@@ -163,11 +163,67 @@ namespace GZCTF.Migrations
                 WHERE "Source" = 0;
                 """);
 
+            // Trigram index expression for the admin user search. The function
+            // concatenates the built-in account fields and every metadata value
+            // (without metadata keys) so the index can pre-filter candidates.
+            migrationBuilder.Sql("""
+                CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
+                CREATE OR REPLACE FUNCTION gzctf_user_search_text(
+                    uid uuid,
+                    uname text,
+                    email text,
+                    phone text,
+                    metadata jsonb
+                ) RETURNS text
+                LANGUAGE sql
+                IMMUTABLE
+                PARALLEL SAFE
+                AS $$
+                    SELECT lower(
+                        concat_ws(' ',
+                            uid::text,
+                            coalesce(uname, ''),
+                            coalesce(email, ''),
+                            coalesce(phone, ''),
+                            coalesce(
+                                (
+                                    SELECT string_agg(
+                                        CASE jsonb_typeof(entry.value)
+                                            WHEN 'array' THEN (
+                                                SELECT string_agg(elem, ' ')
+                                                FROM jsonb_array_elements_text(entry.value) AS elem
+                                            )
+                                            ELSE entry.value #>> '{}'
+                                        END,
+                                        ' '
+                                    )
+                                    FROM jsonb_each(
+                                        CASE jsonb_typeof(metadata)
+                                            WHEN 'object' THEN metadata
+                                            ELSE '{}'::jsonb
+                                        END
+                                    ) AS entry
+                                ),
+                                ''
+                            )
+                        )
+                    );
+                $$;
+
+                CREATE INDEX "IX_AspNetUsers_SearchTrgm"
+                ON "AspNetUsers"
+                USING gin (gzctf_user_search_text("Id", "UserName", "Email", "PhoneNumber", "Metadata") gin_trgm_ops);
+                """);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.Sql("""
+                DROP INDEX IF EXISTS "IX_AspNetUsers_SearchTrgm";
+                DROP FUNCTION IF EXISTS gzctf_user_search_text(uuid, text, text, text, jsonb);
+                """);
 
             migrationBuilder.DropTable(
                 name: "UserMetadataFields");

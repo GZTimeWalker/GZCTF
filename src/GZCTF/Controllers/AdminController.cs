@@ -43,6 +43,7 @@ public class AdminController(
     IServiceProvider serviceProvider,
     IContainerRepository containerRepository,
     IUserMetadataFieldRepository metadataRepository,
+    IUserSearchRepository searchRepository,
     IParticipationRepository participationRepository,
     IStringLocalizer<Program> localizer) : ControllerBase
 {
@@ -307,18 +308,23 @@ public class AdminController(
     /// <response code="401">Unauthorized user</response>
     /// <response code="403">Forbidden</response>
     [HttpPost("Users/Search")]
-    [ProducesResponseType(typeof(ArrayResponse<UserInfoModel>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> SearchUsers([FromQuery] string hint, CancellationToken token = default)
+    [ProducesResponseType(typeof(ArrayResponse<UserSearchResultModel>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> SearchUsers([FromQuery] string? hint = null, CancellationToken token = default)
     {
-        var loweredHint = hint.ToLower();
-        var data = await userManager.Users.Where(item =>
-            item.UserName!.ToLower().Contains(loweredHint) ||
-            item.Email!.ToLower().Contains(loweredHint) ||
-            item.PhoneNumber!.ToLower().Contains(loweredHint) ||
-            item.Id.ToString().ToLower().Contains(loweredHint)
-        ).OrderBy(e => e.Id).Take(30).ToArrayAsync(token);
+        var results = await searchRepository.SearchAsync(hint, token);
 
-        return Ok(data.Select(UserInfoModel.FromUserInfo).ToResponse());
+        var data = results.Select(result => new UserSearchResultModel
+        {
+            User = UserInfoModel.FromUserInfo(result.User),
+            Matches = result.Matches.Select(match => new UserSearchMatchModel
+            {
+                Field = match.Field,
+                Value = match.Value,
+                IsMetadata = match.IsMetadata
+            }).ToArray()
+        }).ToArray();
+
+        return Ok(data.ToResponse());
     }
 
     /// <summary>

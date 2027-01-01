@@ -80,6 +80,7 @@ internal static class ServicesExtension
             builder.Services.AddScoped<IGameChallengeRepository, GameChallengeRepository>();
             builder.Services.AddScoped<IParticipationRepository, ParticipationRepository>();
             builder.Services.AddScoped<IUserMetadataFieldRepository, UserMetadataFieldRepository>();
+            builder.Services.AddScoped<IUserSearchRepository, UserSearchRepository>();
 
             builder.Services.AddScoped<ExcelHelper>();
             builder.Services.AddScoped<CurrentUserAccessor>();
