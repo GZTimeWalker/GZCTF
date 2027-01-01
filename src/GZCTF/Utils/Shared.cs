@@ -1,4 +1,4 @@
-﻿using System.Buffers;
+using System.Buffers;
 using System.ComponentModel.DataAnnotations;
 using System.Net;
 using System.Text.Json;
@@ -207,7 +207,7 @@ public class JsonDocumentFormatter : MemoryPackCustomFormatterAttribute<JsonDocu
     {
         if (value is null or { RootElement.ValueKind: JsonValueKind.Null or JsonValueKind.Undefined })
         {
-            writer.WriteNullObjectHeader();
+            writer.WriteString(null);
             return;
         }
 
