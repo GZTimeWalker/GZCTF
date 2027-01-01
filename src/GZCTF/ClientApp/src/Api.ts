@@ -83,6 +83,13 @@ export enum UserMetadataFieldType {
   Phone = "Phone",
 }
 
+/** Source of a user metadata field value */
+export enum UserMetadataFieldSource {
+  Custom = "Custom",
+  Phone = "Phone",
+  Email = "Email",
+}
+
 export enum CaptchaProvider {
   None = "None",
   HashPow = "HashPow",

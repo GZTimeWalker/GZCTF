@@ -1,0 +1,92 @@
+{
+  "admin": {
+    "delete": "Supprimer le champ",
+    "delete_confirm": "Supprimer le champ \"{{name}}\" ? Les valeurs existantes de ce champ ne seront plus affichées ni modifiables.",
+    "description": "Définissez des champs utilisateur personnalisés affichés dans les profils et choisissez ceux qui apparaissent dans la gestion des utilisateurs et la validation d'équipe.",
+    "edit": "Modifier le champ",
+    "empty": "Aucun champ utilisateur configuré pour le moment",
+    "key_immutable": "La clé du champ ne peut pas être modifiée après sa création",
+    "new": "Nouveau champ",
+    "title": "Champs du profil",
+    "builtin_title": "Champs de profil intégrés",
+    "builtin_desc": "Champs intégrés liés aux données du compte. Ils partagent l'ordre et le réglage « Masqué dans les vues » avec les champs personnalisés.",
+    "builtin_immutable": "La clé, le type et les contraintes des champs intégrés sont fixes. Vous pouvez modifier le nom affiché, l'ordre et la visibilité.",
+    "custom_title": "Champs personnalisés"
+  },
+  "desc": {
+    "default_value": "Utilisé comme valeur initiale lorsque le champ n'a aucune valeur définie",
+    "hidden": "Masquer dans les listes et la validation d'équipe.",
+    "locked": "Seuls les administrateurs peuvent modifier ce champ ; les utilisateurs standards le voient en lecture seule.",
+    "max_length": "Laissez vide pour ne pas limiter",
+    "max_value": "Laissez vide pour ne pas définir de limite supérieure",
+    "min_value": "Laissez vide pour ne pas définir de limite inférieure",
+    "options": "Saisissez une option et appuyez sur Entrée pour l'ajouter",
+    "order": "Les valeurs les plus petites apparaissent en premier",
+    "pattern": "Expression régulière utilisée pour valider les valeurs textuelles",
+    "required": "Les utilisateurs doivent fournir une valeur pour ce champ"
+  },
+  "field": {
+    "constraints": "Contraintes",
+    "default_value": "Valeur par défaut",
+    "display_name": "Nom d'affichage",
+    "flags": "Indicateurs",
+    "hidden": "Masqué dans les vues",
+    "key": "Clé du champ",
+    "locked": "Verrouillé",
+    "max_length": "Longueur maximale",
+    "max_value": "Valeur maximale",
+    "min_value": "Valeur minimale",
+    "options": "Options",
+    "order": "Ordre d'affichage",
+    "pattern": "Motif de validation",
+    "range": "Plage",
+    "required": "Obligatoire",
+    "type": "Type de champ"
+  },
+  "notification": {
+    "created": "Champ créé",
+    "deleted": "Champ supprimé",
+    "updated": "Champ mis à jour"
+  },
+  "placeholder": {
+    "default_value": "Aucune valeur par défaut",
+    "options": "Ajouter une option",
+    "pattern": "^[0-9]+$"
+  },
+  "section": {
+    "title": "Informations supplémentaires",
+    "count": "{{count}} champs",
+    "footer_hint": "Les champs sont configurés par un administrateur. Les champs verrouillés ne sont pas envoyés lors de l'enregistrement."
+  },
+  "tooltip": {
+    "hidden": "Masqué dans les listes et la validation d'équipe",
+    "locked": "Seuls les administrateurs peuvent modifier ce champ"
+  },
+  "type": {
+    "boolean": "Booléen",
+    "date": "Date",
+    "datetime": "Date et heure",
+    "email": "Email",
+    "multiselect": "Sélection multiple",
+    "number": "Nombre",
+    "phone": "Téléphone",
+    "select": "Sélection unique",
+    "text": "Texte",
+    "textarea": "Texte multiligne",
+    "url": "URL"
+  },
+  "validation": {
+    "display_name_required": "Le nom d'affichage est requis",
+    "key_required": "La clé du champ est requise",
+    "max_length_invalid": "La longueur maximale doit être supérieure à 0",
+    "min_max_invalid": "La valeur minimale ne peut pas être supérieure à la valeur maximale",
+    "number_invalid": "Saisissez un nombre entier",
+    "options_required": "Ajoutez au moins une option",
+    "order_invalid": "L'ordre d'affichage doit être un nombre entier",
+    "required": "Veuillez remplir le champ obligatoire {{name}}"
+  },
+  "value": {
+    "no": "Non",
+    "yes": "Oui"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "admin": {
+    "delete": "Eliminar campo",
+    "delete_confirm": "¿Eliminar el campo \"{{name}}\"? Los valores existentes de este campo dejarán de mostrarse y no se podrán editar.",
+    "description": "Define campos de usuario personalizados que se muestran en los perfiles y elige cuáles aparecen en la gestión de usuarios y la revisión de equipos.",
+    "edit": "Editar campo",
+    "empty": "Aún no hay campos de usuario configurados",
+    "key_immutable": "La clave del campo no se puede cambiar después de crearlo",
+    "new": "Nuevo campo",
+    "title": "Campos",
+    "builtin_title": "Campos integrados del perfil",
+    "builtin_desc": "Campos integrados vinculados a los datos de la cuenta. Comparten el orden y la opción \"Ocultar en vistas\" con los campos personalizados.",
+    "builtin_immutable": "La clave, el tipo y las restricciones de los campos integrados son fijos. Puedes cambiar el nombre visible, el orden y la visibilidad.",
+    "custom_title": "Campos personalizados"
+  },
+  "desc": {
+    "default_value": "Se usa como valor inicial cuando el campo no tiene un valor establecido",
+    "hidden": "Ocultar en listas y revisión de equipos.",
+    "locked": "Solo los administradores pueden editar este campo; los usuarios normales lo ven como de solo lectura.",
+    "max_length": "Déjelo vacío para no establecer límite",
+    "max_value": "Déjelo vacío para no establecer un límite superior",
+    "min_value": "Déjelo vacío para no establecer un límite inferior",
+    "options": "Escribe una opción y pulsa Enter para añadirla",
+    "order": "Los valores menores aparecen primero",
+    "pattern": "Expresión regular utilizada para validar los valores de texto",
+    "required": "Los usuarios deben proporcionar un valor para este campo"
+  },
+  "field": {
+    "constraints": "Restricciones",
+    "default_value": "Valor predeterminado",
+    "display_name": "Nombre para mostrar",
+    "flags": "Indicadores",
+    "hidden": "Oculto en vistas",
+    "key": "Clave del campo",
+    "locked": "Bloqueado",
+    "max_length": "Longitud máxima",
+    "max_value": "Valor máximo",
+    "min_value": "Valor mínimo",
+    "options": "Opciones",
+    "order": "Orden de visualización",
+    "pattern": "Patrón de validación",
+    "range": "Rango",
+    "required": "Obligatorio",
+    "type": "Tipo de campo"
+  },
+  "notification": {
+    "created": "Campo creado",
+    "deleted": "Campo eliminado",
+    "updated": "Campo actualizado"
+  },
+  "placeholder": {
+    "default_value": "Sin valor predeterminado",
+    "options": "Añadir una opción",
+    "pattern": "^[0-9]+$"
+  },
+  "section": {
+    "title": "Información adicional",
+    "count": "{{count}} campos",
+    "footer_hint": "Los campos los configura un administrador. Los campos bloqueados no se envían al guardar."
+  },
+  "tooltip": {
+    "hidden": "Oculto en listas y revisión de equipos",
+    "locked": "Solo los administradores pueden editar este campo"
+  },
+  "type": {
+    "boolean": "Booleano",
+    "date": "Fecha",
+    "datetime": "Fecha y hora",
+    "email": "Correo electrónico",
+    "multiselect": "Selección múltiple",
+    "number": "Número",
+    "phone": "Teléfono",
+    "select": "Selección única",
+    "text": "Texto",
+    "textarea": "Texto multilínea",
+    "url": "URL"
+  },
+  "validation": {
+    "display_name_required": "El nombre para mostrar es obligatorio",
+    "key_required": "La clave del campo es obligatoria",
+    "max_length_invalid": "La longitud máxima debe ser mayor que 0",
+    "min_max_invalid": "El valor mínimo no puede ser mayor que el valor máximo",
+    "number_invalid": "Introduce un número entero",
+    "options_required": "Añade al menos una opción",
+    "order_invalid": "El orden de visualización debe ser un número entero",
+    "required": "Completa el campo obligatorio {{name}}"
+  },
+  "value": {
+    "no": "No",
+    "yes": "Sí"
+  }
+}
