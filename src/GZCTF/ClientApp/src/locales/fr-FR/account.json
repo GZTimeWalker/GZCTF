@@ -12,7 +12,8 @@
     "reset": "Réinitialiser le mot de passe",
     "save_profile": "Enregistrer le profil",
     "update_email": "Changer l'email",
-    "verify_account": "Vérifier le compte"
+    "verify_account": "Vérifier le compte",
+    "update_avatar": "Modifier l'avatar"
   },
   "content": {
     "confirm": {
@@ -21,7 +22,8 @@
     "link_check": "Veuillez vérifier votre lien d'activation et réessayer",
     "link_invalid": "Aïe ! Il y a un problème avec votre lien d'activation",
     "profile": {
-      "update_email_note": "Après avoir changé votre email, vous ne pourrez plus vous connecter avec votre email original.<br/>Un email sera envoyé à votre nouvelle adresse, cliquez sur le lien qu'il contient pour compléter la vérification."
+      "update_email_note": "Après avoir changé votre email, vous ne pourrez plus vous connecter avec votre email original.<br/>Un email sera envoyé à votre nouvelle adresse, cliquez sur le lien qu'il contient pour compléter la vérification.",
+      "unsaved": "Modifications non enregistrées"
     },
     "verify": {
       "message": "Veuillez cliquer sur le bouton ci-dessous pour vérifier le compte."
@@ -37,7 +39,6 @@
     "welcome": "Bonjour, {{decodeEmail}}👋"
   },
   "label": {
-    "bio": "Description",
     "captcha": "Captcha",
     "email": "Email",
     "email_new": "Nouvel Email",
@@ -103,7 +104,6 @@
     "not_match": "Le mot de passe répété est incorrect"
   },
   "placeholder": {
-    "bio": "Cette personne est paresseuse, rien n'est écrit",
     "computing": "Calcul, veuillez patienter..."
   },
   "title": {
@@ -114,7 +114,9 @@
     "register": "Inscription",
     "reset": "Réinitialiser le mot de passe",
     "verify": "Vérification de compte",
-    "verify_email": "Vérification d'email en attente"
+    "verify_email": "Vérification d'email en attente",
+    "basic": "Informations de base",
+    "account": "Compte"
   },
   "passkey": {
     "failed": "La demande de clé d’accès n’a pas pu être effectuée.",
