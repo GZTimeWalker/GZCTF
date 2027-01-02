@@ -63,7 +63,12 @@
       "edit": "编辑队伍"
     },
     "users": {
-      "edit": "编辑用户"
+      "deactivate": "取消激活",
+      "discard": "撤销更改",
+      "edit": "编辑用户",
+      "next_page": "下一页",
+      "prev_page": "上一页",
+      "search": "搜索"
     },
     "writeups": {
       "download_all": "下载全部 Writeup"
@@ -433,12 +438,18 @@
     },
     "users": {
       "delete": "你确定要删除用户 {{name}} 吗？",
+      "list_title": "用户列表",
       "reset": {
         "content": "用户密码已重置，<strong>此密码只会显示一次</strong>，请妥善保存。",
         "message": "你确定重置用户 {{name}} 的密码吗？",
         "title": "为 {{name}} 重置密码"
       },
-      "stats": "已显示 <1>{{current}}</1>/<1>{{total}}</1> 用户"
+      "search_capped": "仅显示前 {{count}} 条结果",
+      "search_empty": "没有与 “{{hint}}” 匹配的用户",
+      "search_title": "“{{hint}}” 的搜索结果",
+      "select_prompt": "从左侧选择一位用户查看详情",
+      "stats": "已显示 <1>{{current}}</1>/<1>{{total}}</1> 用户",
+      "unsaved": "有未保存的更改"
     }
   },
   "label": {
@@ -461,6 +472,8 @@
     },
     "users": {
       "active": "激活",
+      "id": "用户 ID",
+      "inactive": "未激活",
       "last_visit": "最后访问时间",
       "role": "用户角色"
     }
@@ -589,7 +602,7 @@
     },
     "users": {
       "real_name": "用户未填写",
-      "search": "搜索用户ID/用户名/邮箱/学号/姓名",
+      "search": "搜索用户 ID/用户名/邮箱/手机号/自定义字段",
       "student_id": "00000000"
     }
   },
