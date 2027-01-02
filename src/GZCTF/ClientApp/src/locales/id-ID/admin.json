@@ -63,7 +63,12 @@
       "edit": "Edit Tim"
     },
     "users": {
-      "edit": "Edit Pengguna"
+      "deactivate": "Nonaktifkan",
+      "discard": "Batalkan Perubahan",
+      "edit": "Edit Pengguna",
+      "next_page": "Halaman berikutnya",
+      "prev_page": "Halaman sebelumnya",
+      "search": "Cari"
     },
     "writeups": {
       "download_all": "Unduh Semua"
@@ -361,7 +366,7 @@
           "description": "Daftar domain email yang diizinkan untuk mendaftar. Pisahkan beberapa domain dengan koma, kosongkan untuk menonaktifkan.",
           "label": "Whitelist Domain Email"
         },
-        "title": "Kebijakan Akun",
+        "title": "Akun",
         "use_captcha": {
           "description": "Verifikasi saat login, pendaftaran, dan pemulihan",
           "label": "Aktifkan CAPTCHA"
@@ -384,7 +389,7 @@
           "description": "Jendela waktu sebelum kontainer kedaluwarsa untuk memperpanjang",
           "label": "Jendela Perpanjangan (menit)"
         },
-        "title": "Kebijakan container"
+        "title": "Container"
       },
       "platform": {
         "api_encryption": {
@@ -420,7 +425,7 @@
           "description": "Akan ditampilkan di bagian atas halaman",
           "label": "Slogan platform"
         },
-        "title": "Pengaturan platform"
+        "title": "Platform"
       }
     },
     "show_all": "Tampilan semua",
@@ -433,12 +438,18 @@
     },
     "users": {
       "delete": "Apakah kamu yakin ingin menghapus pengguna {{name}} ?",
+      "list_title": "Pengguna",
       "reset": {
         "content": "Password pengguna telah direset, <strong>password ini hanya akan muncul sekali</strong>, harap simpan dengan baik.",
         "message": "Apakah Anda yakin ingin mereset password untuk {{name}}?",
         "title": "Reset password untuk {{name}}"
       },
-      "stats": "<1>{{current}}</1> dari <1>{{total}}</1> pengguna yang ditampilkan"
+      "search_capped": "Hanya menampilkan {{count}} hasil pertama",
+      "search_empty": "Tidak ada pengguna yang cocok dengan \"{{hint}}\"",
+      "search_title": "Hasil untuk \"{{hint}}\"",
+      "select_prompt": "Pilih pengguna di sebelah kiri untuk melihat detail",
+      "stats": "<1>{{current}}</1> dari <1>{{total}}</1> pengguna yang ditampilkan",
+      "unsaved": "Perubahan belum disimpan"
     }
   },
   "label": {
@@ -460,7 +471,9 @@
       "members": "Anggota"
     },
     "users": {
-      "active": "Aktif",
+      "active": "Aktifkan",
+      "id": "ID Pengguna",
+      "inactive": "Tidak aktif",
       "last_visit": "Kunjungan terakhir",
       "role": "Role pengguna"
     }
@@ -589,7 +602,7 @@
     },
     "users": {
       "real_name": "Kosong",
-      "search": "Cari berdasarkan ID/username/email/student ID/nama",
+      "search": "Cari berdasarkan ID/username/email/nomor telepon/kolom khusus",
       "student_id": "00000000"
     }
   },
