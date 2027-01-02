@@ -1,0 +1,92 @@
+{
+  "admin": {
+    "delete": "필드 삭제",
+    "delete_confirm": "필드 \"{{name}}\" 을 삭제하시겠습니까? 이 필드의 기존 값은 더 이상 표시되거나 편집되지 않습니다.",
+    "description": "프로필에 표시할 사용자 지정 필드를 정의하고 사용자 관리 및 팀 심사에 표시할 필드를 선택합니다.",
+    "edit": "필드 편집",
+    "empty": "아직 구성된 사용자 필드가 없습니다",
+    "key_immutable": "필드 키는 생성 후 변경할 수 없습니다",
+    "new": "새 필드",
+    "title": "사용자 필드",
+    "builtin_title": "내장 프로필 필드",
+    "builtin_desc": "계정 정보에 연결된 내장 필드입니다. 순서와 \"보기에서 숨김\" 설정은 사용자 지정 필드와 동일합니다.",
+    "builtin_immutable": "내장 필드의 키, 유형, 제약 조건은 고정되어 있습니다. 표시 이름, 순서, 표시 여부는 변경할 수 있습니다.",
+    "custom_title": "사용자 지정 필드"
+  },
+  "desc": {
+    "default_value": "필드에 값이 설정되지 않았을 때 초기 값으로 사용됩니다",
+    "hidden": "사용자 목록과 팀 심사에서 숨깁니다.",
+    "locked": "관리자만 이 필드를 편집할 수 있으며 일반 사용자는 읽기 전용으로 봅니다.",
+    "max_length": "제한 없음은 비워 두세요",
+    "max_value": "상한 없음은 비워 두세요",
+    "min_value": "하한 없음은 비워 두세요",
+    "options": "옵션을 입력하고 Enter를 눌러 추가하세요",
+    "order": "값이 작을수록 먼저 표시됩니다",
+    "pattern": "텍스트 값을 검증하는 정규식",
+    "required": "사용자는 이 필드에 값을 입력해야 합니다"
+  },
+  "field": {
+    "constraints": "제약 조건",
+    "default_value": "기본값",
+    "display_name": "표시 이름",
+    "flags": "플래그",
+    "hidden": "표시에서 숨김",
+    "key": "필드 키",
+    "locked": "잠금",
+    "max_length": "최대 길이",
+    "max_value": "최댓값",
+    "min_value": "최솟값",
+    "options": "옵션",
+    "order": "표시 순서",
+    "pattern": "검증 패턴",
+    "range": "범위",
+    "required": "필수",
+    "type": "필드 유형"
+  },
+  "notification": {
+    "created": "필드가 생성되었습니다",
+    "deleted": "필드가 삭제되었습니다",
+    "updated": "필드가 업데이트되었습니다"
+  },
+  "placeholder": {
+    "default_value": "기본값 없음",
+    "options": "옵션 추가",
+    "pattern": "^[0-9]+$"
+  },
+  "section": {
+    "title": "추가 정보",
+    "count": "{{count}}개 필드",
+    "footer_hint": "필드는 관리자가 구성합니다. 잠긴 필드는 저장 시 제출되지 않습니다."
+  },
+  "tooltip": {
+    "hidden": "사용자 목록과 팀 심사에서 숨김",
+    "locked": "관리자만 이 필드를 편집할 수 있습니다"
+  },
+  "type": {
+    "boolean": "불리언",
+    "date": "날짜",
+    "datetime": "날짜 및 시간",
+    "email": "이메일",
+    "multiselect": "다중 선택",
+    "number": "숫자",
+    "phone": "전화번호",
+    "select": "단일 선택",
+    "text": "텍스트",
+    "textarea": "여러 줄 텍스트",
+    "url": "URL"
+  },
+  "validation": {
+    "display_name_required": "표시 이름은 필수입니다",
+    "key_required": "필드 키는 필수입니다",
+    "max_length_invalid": "최대 길이는 0보다 커야 합니다",
+    "min_max_invalid": "최솟값은 최댓값보다 클 수 없습니다",
+    "number_invalid": "정수를 입력하세요",
+    "options_required": "옵션을 하나 이상 추가하세요",
+    "order_invalid": "표시 순서는 정수여야 합니다",
+    "required": "필수 항목 {{name}}을(를) 입력하세요"
+  },
+  "value": {
+    "no": "아니요",
+    "yes": "예"
+  }
+}
