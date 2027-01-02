@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -1148,5 +1148,83 @@
   </data>
   <data name="Model_PasskeyNameTooLong" xml:space="preserve">
     <value>Le nom de la clé d’accès ne doit pas dépasser {1} caractères</value>
+  </data>
+  <data name="Model_FieldRequired" xml:space="preserve">
+    <value>Le champ est obligatoire</value>
+  </data>
+  <data name="Model_ValueMustBeString" xml:space="preserve">
+    <value>La valeur doit être une chaîne de caractères</value>
+  </data>
+  <data name="Model_ValueExceedsMaxLength" xml:space="preserve">
+    <value>La valeur dépasse la longueur maximale de {0}</value>
+  </data>
+  <data name="Model_ValuePatternMismatch" xml:space="preserve">
+    <value>La valeur ne correspond pas au motif requis</value>
+  </data>
+  <data name="Model_ValueMustBeNumber" xml:space="preserve">
+    <value>La valeur doit être un nombre</value>
+  </data>
+  <data name="Model_ValueMustBeAtLeast" xml:space="preserve">
+    <value>La valeur doit être au moins {0}</value>
+  </data>
+  <data name="Model_ValueMustBeAtMost" xml:space="preserve">
+    <value>La valeur doit être au plus {0}</value>
+  </data>
+  <data name="Model_ValueMustBeBoolean" xml:space="preserve">
+    <value>La valeur doit être un booléen</value>
+  </data>
+  <data name="Model_InvalidOptionSelected" xml:space="preserve">
+    <value>Option sélectionnée invalide</value>
+  </data>
+  <data name="Model_ValueMustBeArray" xml:space="preserve">
+    <value>La valeur doit être un tableau</value>
+  </data>
+  <data name="Model_ArrayItemsMustBeStrings" xml:space="preserve">
+    <value>Les éléments du tableau doivent être des chaînes de caractères</value>
+  </data>
+  <data name="Model_InvalidOptionSelectedWithValue" xml:space="preserve">
+    <value>Option sélectionnée invalide : {0}</value>
+  </data>
+  <data name="Model_FieldIsLocked" xml:space="preserve">
+    <value>Le champ « {0} » est verrouillé et ne peut pas être modifié</value>
+  </data>
+  <data name="Model_UnknownMetadataField" xml:space="preserve">
+    <value>Champ de métadonnées inconnu : {0}</value>
+  </data>
+  <data name="Model_FieldKeyAlreadyExists" xml:space="preserve">
+    <value>La clé du champ existe déjà</value>
+  </data>
+  <data name="Model_BuiltinFieldNotDeletable" xml:space="preserve">
+    <value>Les champs intégrés ne peuvent pas être supprimés ; utilisez « Masqué dans les vues » pour contrôler où ils apparaissent</value>
+  </data>
+  <data name="Model_KeyMismatch" xml:space="preserve">
+    <value>La clé ne correspond pas</value>
+  </data>
+  <data name="Model_FieldValidationFailed" xml:space="preserve">
+    <value>Échec de la validation du champ « {0} » : {1}</value>
+  </data>
+  <data name="Model_ValueMustBeDateTime" xml:space="preserve">
+    <value>La valeur doit être une date et une heure valides</value>
+  </data>
+  <data name="Model_ValuePatternTimeout" xml:space="preserve">
+    <value>La validation de la valeur a expiré</value>
+  </data>
+  <data name="Model_FieldKeyInvalid" xml:space="preserve">
+    <value>La clé du champ ne peut contenir que des lettres, des chiffres, des traits de soulignement et des tirets</value>
+  </data>
+  <data name="Model_FieldPatternInvalid" xml:space="preserve">
+    <value>Motif d'expression régulière non valide</value>
+  </data>
+  <data name="Model_FieldDefaultValueInvalid" xml:space="preserve">
+    <value>Valeur par défaut non valide : {0}</value>
+  </data>
+  <data name="Model_ValueMustBeDate" xml:space="preserve">
+    <value>La valeur doit être une date à minuit UTC</value>
+  </data>
+  <data name="Model_FieldRangeInvalid" xml:space="preserve">
+    <value>La valeur minimale ne peut pas être supérieure à la valeur maximale</value>
+  </data>
+  <data name="Model_FieldOptionsRequired" xml:space="preserve">
+    <value>Au moins une option est requise</value>
   </data>
 </root>
