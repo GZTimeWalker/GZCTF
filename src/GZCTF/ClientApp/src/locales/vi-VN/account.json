@@ -12,7 +12,8 @@
     "reset": "Đặt lại Mật khẩu",
     "save_profile": "Lưu Hồ sơ",
     "update_email": "Thay đổi Email",
-    "verify_account": "Xác minh Tài khoản"
+    "verify_account": "Xác minh Tài khoản",
+    "update_avatar": "Đổi ảnh đại diện"
   },
   "content": {
     "confirm": {
@@ -21,7 +22,8 @@
     "link_check": "Vui lòng kiểm tra link kích hoạt và thử lại",
     "link_invalid": "Ouch! Link kích hoạt của bạn có vấn đề",
     "profile": {
-      "update_email_note": "Sau khi thay đổi email, bạn sẽ không thể sử dụng địa chỉ email cũ để đăng nhập nữa. <br/>Một email đã được gửi tới địa chỉ email mới của bạn, hãy nhấp vào đường link trong đó để hoàn tất quá trình xác minh."
+      "update_email_note": "Sau khi thay đổi email, bạn sẽ không thể sử dụng địa chỉ email cũ để đăng nhập nữa. <br/>Một email đã được gửi tới địa chỉ email mới của bạn, hãy nhấp vào đường link trong đó để hoàn tất quá trình xác minh.",
+      "unsaved": "Có thay đổi chưa lưu"
     },
     "verify": {
       "message": "Vui lòng nhấp vào nút phía dưới để xác minh tài khoản."
@@ -37,7 +39,6 @@
     "welcome": "Xin chào, {{decodeEmail}} 👋"
   },
   "label": {
-    "bio": "Mô tả",
     "captcha": "Captcha",
     "email": "Email",
     "email_new": "Email mới",
@@ -103,7 +104,6 @@
     "not_match": "Mật khẩu không trùng khớp"
   },
   "placeholder": {
-    "bio": "Người dùng này khá lười biếng, không có gì được viết ở đây cả",
     "computing": "Vui lòng chờ trong giây lát..."
   },
   "title": {
@@ -114,7 +114,9 @@
     "register": "Đăng ký",
     "reset": "Đặt lại mật khẩu",
     "verify": "Xác Minh Tài Khoản",
-    "verify_email": "Đang Chờ Xác Minh Email"
+    "verify_email": "Đang Chờ Xác Minh Email",
+    "basic": "Thông tin cơ bản",
+    "account": "Tài khoản"
   },
   "passkey": {
     "failed": "Không thể hoàn tất yêu cầu passkey.",
