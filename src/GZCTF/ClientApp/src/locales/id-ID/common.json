@@ -6,6 +6,7 @@
     "uploading": "Mengunggah avatar"
   },
   "button": {
+    "clear": "Hapus",
     "copy": "Salin ke Clipboard",
     "reset": "Reset",
     "retry": "Coba lagi",
@@ -109,6 +110,7 @@
   },
   "modal": {
     "cancel": "Batal",
+    "close": "Tutup",
     "confirm": "Konfirmasi",
     "confirm_delete": "Konfirmasi hapus",
     "confirm_update": "Konfirmasi pembaruan",
