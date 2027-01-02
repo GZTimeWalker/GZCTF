@@ -1,0 +1,92 @@
+{
+  "admin": {
+    "delete": "Xóa trường",
+    "delete_confirm": "Xóa trường \"{{name}}\"? Các giá trị hiện có của trường này sẽ không còn được hiển thị hoặc chỉnh sửa.",
+    "description": "Định nghĩa các trường người dùng tùy chỉnh hiển thị trong hồ sơ và chọn trường nào xuất hiện trong quản lý người dùng và duyệt đội.",
+    "edit": "Chỉnh sửa trường",
+    "empty": "Chưa cấu hình trường người dùng nào",
+    "key_immutable": "Khóa trường không thể thay đổi sau khi tạo",
+    "new": "Trường mới",
+    "title": "Trường hồ sơ",
+    "builtin_title": "Trường hồ sơ tích hợp",
+    "builtin_desc": "Các trường tích hợp gắn với dữ liệu tài khoản. Thứ tự và tùy chọn \"Ẩn trong chế độ xem\" dùng chung với trường tùy chỉnh.",
+    "builtin_immutable": "Khóa, kiểu và ràng buộc của trường tích hợp được cố định. Bạn vẫn có thể đổi tên hiển thị, thứ tự và hiển thị.",
+    "custom_title": "Trường tùy chỉnh"
+  },
+  "desc": {
+    "default_value": "Được dùng làm giá trị ban đầu khi trường chưa có giá trị",
+    "hidden": "Ẩn trong danh sách người dùng và duyệt đội.",
+    "locked": "Chỉ quản trị viên mới có thể chỉnh sửa trường này; người dùng thường chỉ thấy ở chế độ chỉ đọc.",
+    "max_length": "Để trống để không giới hạn",
+    "max_value": "Để trống để không giới hạn trên",
+    "min_value": "Để trống để không giới hạn dưới",
+    "options": "Nhập một tùy chọn và nhấn Enter để thêm",
+    "order": "Giá trị nhỏ hơn hiển thị trước",
+    "pattern": "Biểu thức chính quy dùng để xác thực giá trị văn bản",
+    "required": "Người dùng phải nhập giá trị cho trường này"
+  },
+  "field": {
+    "constraints": "Ràng buộc",
+    "default_value": "Giá trị mặc định",
+    "display_name": "Tên hiển thị",
+    "flags": "Cờ",
+    "hidden": "Ẩn trong chế độ xem",
+    "key": "Khóa trường",
+    "locked": "Đã khóa",
+    "max_length": "Độ dài tối đa",
+    "max_value": "Giá trị tối đa",
+    "min_value": "Giá trị tối thiểu",
+    "options": "Tùy chọn",
+    "order": "Thứ tự hiển thị",
+    "pattern": "Mẫu xác thực",
+    "range": "Phạm vi",
+    "required": "Bắt buộc",
+    "type": "Loại trường"
+  },
+  "notification": {
+    "created": "Đã tạo trường",
+    "deleted": "Đã xóa trường",
+    "updated": "Đã cập nhật trường"
+  },
+  "placeholder": {
+    "default_value": "Không có giá trị mặc định",
+    "options": "Thêm tùy chọn",
+    "pattern": "^[0-9]+$"
+  },
+  "section": {
+    "title": "Thông tin bổ sung",
+    "count": "{{count}} mục",
+    "footer_hint": "Các trường do quản trị viên cấu hình. Trường bị khóa sẽ không được gửi khi lưu."
+  },
+  "tooltip": {
+    "hidden": "Ẩn trong danh sách người dùng và duyệt đội",
+    "locked": "Chỉ quản trị viên mới có thể chỉnh sửa trường này"
+  },
+  "type": {
+    "boolean": "Boolean",
+    "date": "Ngày",
+    "datetime": "Ngày và giờ",
+    "email": "Email",
+    "multiselect": "Chọn nhiều",
+    "number": "Số",
+    "phone": "Điện thoại",
+    "select": "Chọn một",
+    "text": "Văn bản",
+    "textarea": "Văn bản nhiều dòng",
+    "url": "URL"
+  },
+  "validation": {
+    "display_name_required": "Tên hiển thị là bắt buộc",
+    "key_required": "Khóa trường là bắt buộc",
+    "max_length_invalid": "Độ dài tối đa phải lớn hơn 0",
+    "min_max_invalid": "Giá trị tối thiểu không được lớn hơn giá trị tối đa",
+    "number_invalid": "Nhập một số nguyên",
+    "options_required": "Thêm ít nhất một tùy chọn",
+    "order_invalid": "Thứ tự hiển thị phải là số nguyên",
+    "required": "Vui lòng điền trường bắt buộc {{name}}"
+  },
+  "value": {
+    "no": "Không",
+    "yes": "Có"
+  }
+}
