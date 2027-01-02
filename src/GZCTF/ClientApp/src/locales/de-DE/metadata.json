@@ -1,0 +1,92 @@
+{
+  "admin": {
+    "delete": "Feld löschen",
+    "delete_confirm": "Feld \"{{name}}\" löschen? Vorhandene Werte für dieses Feld werden nicht mehr angezeigt und sind nicht mehr bearbeitbar.",
+    "description": "Definieren Sie benutzerdefinierte Felder für Profile und wählen Sie aus, welche in der Benutzerverwaltung und Teamprüfung erscheinen.",
+    "edit": "Feld bearbeiten",
+    "empty": "Noch keine Benutzerfelder konfiguriert",
+    "key_immutable": "Der Feldschlüssel kann nach dem Erstellen nicht mehr geändert werden",
+    "new": "Neues Feld",
+    "title": "Benutzerfelder",
+    "builtin_title": "Integrierte Profilfelder",
+    "builtin_desc": "Integrierte Felder, die an Kontodaten gebunden sind. Reihenfolge und „In Ansichten ausblenden“ gelten wie bei benutzerdefinierten Feldern.",
+    "builtin_immutable": "Schlüssel, Typ und Einschränkungen integrierter Felder sind fest. Anzeigename, Reihenfolge und Sichtbarkeit können geändert werden.",
+    "custom_title": "Benutzerdefinierte Felder"
+  },
+  "desc": {
+    "default_value": "Wird als Anfangswert verwendet, wenn für das Feld kein Wert festgelegt ist",
+    "hidden": "In Benutzerliste und Teamprüfung ausblenden.",
+    "locked": "Nur Administratoren können dieses Feld bearbeiten; normale Benutzer sehen es schreibgeschützt.",
+    "max_length": "Leer lassen für kein Limit",
+    "max_value": "Leer lassen für keine Obergrenze",
+    "min_value": "Leer lassen für keine Untergrenze",
+    "options": "Option eingeben und Enter drücken, um sie hinzuzufügen",
+    "order": "Kleinere Werte werden zuerst angezeigt",
+    "pattern": "Regulärer Ausdruck zur Validierung von Textwerten",
+    "required": "Benutzer müssen einen Wert für dieses Feld angeben"
+  },
+  "field": {
+    "constraints": "Einschränkungen",
+    "default_value": "Standardwert",
+    "display_name": "Anzeigename",
+    "flags": "Flags",
+    "hidden": "In Ansichten ausgeblendet",
+    "key": "Feldschlüssel",
+    "locked": "Gesperrt",
+    "max_length": "Maximale Länge",
+    "max_value": "Maximalwert",
+    "min_value": "Minimalwert",
+    "options": "Optionen",
+    "order": "Anzeigereihenfolge",
+    "pattern": "Validierungsmuster",
+    "range": "Bereich",
+    "required": "Erforderlich",
+    "type": "Feldtyp"
+  },
+  "notification": {
+    "created": "Feld erstellt",
+    "deleted": "Feld gelöscht",
+    "updated": "Feld aktualisiert"
+  },
+  "placeholder": {
+    "default_value": "Kein Standardwert",
+    "options": "Option hinzufügen",
+    "pattern": "^[0-9]+$"
+  },
+  "section": {
+    "title": "Zusätzliche Informationen",
+    "count": "{{count}} Felder",
+    "footer_hint": "Felder werden vom Administrator konfiguriert. Gesperrte Felder werden beim Speichern nicht gesendet."
+  },
+  "tooltip": {
+    "hidden": "In Benutzerliste und Teamprüfung ausgeblendet",
+    "locked": "Nur Administratoren können dieses Feld bearbeiten"
+  },
+  "type": {
+    "boolean": "Boolesch",
+    "date": "Datum",
+    "datetime": "Datum und Uhrzeit",
+    "email": "E-Mail",
+    "multiselect": "Mehrfachauswahl",
+    "number": "Zahl",
+    "phone": "Telefon",
+    "select": "Einfachauswahl",
+    "text": "Text",
+    "textarea": "Mehrzeiliger Text",
+    "url": "URL"
+  },
+  "validation": {
+    "display_name_required": "Anzeigename ist erforderlich",
+    "key_required": "Feldschlüssel ist erforderlich",
+    "max_length_invalid": "Die maximale Länge muss größer als 0 sein",
+    "min_max_invalid": "Der Minimalwert darf nicht größer als der Maximalwert sein",
+    "number_invalid": "Geben Sie eine ganze Zahl ein",
+    "options_required": "Fügen Sie mindestens eine Option hinzu",
+    "order_invalid": "Die Anzeigereihenfolge muss eine ganze Zahl sein",
+    "required": "Bitte füllen Sie das Pflichtfeld {{name}} aus"
+  },
+  "value": {
+    "no": "Nein",
+    "yes": "Ja"
+  }
+}
