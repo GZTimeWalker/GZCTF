@@ -1,0 +1,92 @@
+{
+  "admin": {
+    "delete": "刪除欄位",
+    "delete_confirm": "確定刪除欄位 \"{{name}}\" 嗎？此欄位既有的值將不再顯示或可編輯。",
+    "description": "定義顯示在個人資料中的自訂用戶欄位，並選擇在用戶管理和隊伍審核中展示哪些欄位。",
+    "edit": "編輯欄位",
+    "empty": "尚未設定用戶欄位",
+    "key_immutable": "欄位 Key 新建後不可編輯",
+    "new": "新增欄位",
+    "title": "用戶欄位",
+    "builtin_title": "內建資料欄位",
+    "builtin_desc": "綁定到帳戶資料的內建欄位，與自訂欄位共用順序與「展示中隱藏」控制。",
+    "builtin_immutable": "內建欄位的 Key、類型與限制不可編輯；可調整顯示名稱、順序與展示中隱藏。",
+    "custom_title": "自訂欄位"
+  },
+  "desc": {
+    "default_value": "欄位未設定值時作為初始值使用",
+    "hidden": "在用戶列表、隊伍審核中隱藏。",
+    "locked": "僅管理員可編輯此欄位，一般用戶僅可檢視。",
+    "max_length": "留空表示不限制",
+    "max_value": "留空表示不設上限",
+    "min_value": "留空表示不設下限",
+    "options": "輸入選項後按 Enter 新增",
+    "order": "數值越小越靠前",
+    "pattern": "用於驗證文字值的正規表達式",
+    "required": "用戶必須填寫此欄位"
+  },
+  "field": {
+    "constraints": "限制",
+    "default_value": "預設值",
+    "display_name": "顯示名稱",
+    "flags": "標記",
+    "hidden": "展示中隱藏",
+    "key": "欄位 Key",
+    "locked": "鎖定",
+    "max_length": "最大長度",
+    "max_value": "最大值",
+    "min_value": "最小值",
+    "options": "選項",
+    "order": "顯示順序",
+    "pattern": "驗證規則",
+    "range": "範圍",
+    "required": "必填",
+    "type": "欄位類型"
+  },
+  "notification": {
+    "created": "欄位已新增",
+    "deleted": "欄位已刪除",
+    "updated": "欄位已更新"
+  },
+  "placeholder": {
+    "default_value": "無預設值",
+    "options": "新增選項",
+    "pattern": "^[0-9]+$"
+  },
+  "section": {
+    "title": "附加資訊",
+    "count": "{{count}} 欄位",
+    "footer_hint": "欄位由管理員設定，儲存時會略過鎖定欄位。"
+  },
+  "tooltip": {
+    "hidden": "在用戶列表、隊伍審核中隱藏",
+    "locked": "僅管理員可編輯此欄位"
+  },
+  "type": {
+    "boolean": "布林值",
+    "date": "日期",
+    "datetime": "日期時間",
+    "email": "郵箱",
+    "multiselect": "多選",
+    "number": "數字",
+    "phone": "手機號",
+    "select": "單選",
+    "text": "文字",
+    "textarea": "多行文字",
+    "url": "URL"
+  },
+  "validation": {
+    "display_name_required": "顯示名稱不能為空",
+    "key_required": "欄位 Key 不能為空",
+    "max_length_invalid": "最大長度必須大於 0",
+    "min_max_invalid": "最小值不能大於最大值",
+    "number_invalid": "請輸入整數",
+    "options_required": "請至少新增一個選項",
+    "order_invalid": "顯示順序必須為整數",
+    "required": "請填寫必填欄位 {{name}}"
+  },
+  "value": {
+    "no": "否",
+    "yes": "是"
+  }
+}
