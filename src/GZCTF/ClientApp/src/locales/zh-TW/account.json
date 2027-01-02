@@ -10,9 +10,10 @@
     "recovery": "發送重置郵件",
     "register": "註冊",
     "reset": "重置密碼",
-    "save_profile": "保存個人信息",
+    "save_profile": "保存個人資料",
     "update_email": "更改郵箱",
-    "verify_account": "驗證帳戶"
+    "verify_account": "驗證帳戶",
+    "update_avatar": "更換頭像"
   },
   "content": {
     "confirm": {
@@ -21,7 +22,8 @@
     "link_check": "請檢查連結是否正確後再次訪問",
     "link_invalid": "Ouch! 你的連結好像有問題",
     "profile": {
-      "update_email_note": "更改郵箱後，您將不能通過原郵箱登錄。<br/>一封郵件將發送至新郵箱，點擊其中連結完成驗證。"
+      "update_email_note": "更改郵箱後，您將不能通過原郵箱登錄。<br/>一封郵件將發送至新郵箱，點擊其中連結完成驗證。",
+      "unsaved": "有未儲存的修改"
     },
     "verify": {
       "message": "請點擊下方按鈕驗證帳戶。"
@@ -37,7 +39,6 @@
     "welcome": "{{decodeEmail}}, 你好👋"
   },
   "label": {
-    "bio": "描述",
     "captcha": "驗證碼",
     "email": "郵箱",
     "email_new": "新郵箱",
@@ -73,7 +74,7 @@
     "logout": "登出成功",
     "profile": {
       "password_updated": "密碼已修改，請重新登錄",
-      "profile_updated": "個人信息已更新"
+      "profile_updated": "個人資料已更新"
     },
     "register": {
       "logged_in": "註冊成功",
@@ -103,7 +104,6 @@
     "not_match": "重複密碼有誤"
   },
   "placeholder": {
-    "bio": "這個人很懶，什麼都沒有寫",
     "computing": "計算中，請稍等..."
   },
   "title": {
@@ -114,7 +114,9 @@
     "register": "註冊",
     "reset": "重置密碼",
     "verify": "帳戶驗證",
-    "verify_email": "等待郵箱驗證"
+    "verify_email": "等待郵箱驗證",
+    "basic": "基本資訊",
+    "account": "帳戶"
   },
   "passkey": {
     "failed": "無法完成通行密鑰請求。",
