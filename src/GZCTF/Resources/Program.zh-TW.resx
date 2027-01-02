@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -1135,5 +1135,83 @@
   </data>
   <data name="Model_PasskeyNameTooLong" xml:space="preserve">
     <value>通行密鑰名稱不能超過 {1} 個字元</value>
+  </data>
+  <data name="Model_FieldRequired" xml:space="preserve">
+    <value>此欄位為必填</value>
+  </data>
+  <data name="Model_ValueMustBeString" xml:space="preserve">
+    <value>值必須是字串</value>
+  </data>
+  <data name="Model_ValueExceedsMaxLength" xml:space="preserve">
+    <value>值超過最大長度 {0}</value>
+  </data>
+  <data name="Model_ValuePatternMismatch" xml:space="preserve">
+    <value>值不符合要求的格式</value>
+  </data>
+  <data name="Model_ValueMustBeNumber" xml:space="preserve">
+    <value>值必須是數字</value>
+  </data>
+  <data name="Model_ValueMustBeAtLeast" xml:space="preserve">
+    <value>值必須至少為 {0}</value>
+  </data>
+  <data name="Model_ValueMustBeAtMost" xml:space="preserve">
+    <value>值必須至多為 {0}</value>
+  </data>
+  <data name="Model_ValueMustBeBoolean" xml:space="preserve">
+    <value>值必須是布林值</value>
+  </data>
+  <data name="Model_InvalidOptionSelected" xml:space="preserve">
+    <value>選擇了無效的選項</value>
+  </data>
+  <data name="Model_ValueMustBeArray" xml:space="preserve">
+    <value>值必須是陣列</value>
+  </data>
+  <data name="Model_ArrayItemsMustBeStrings" xml:space="preserve">
+    <value>陣列項必須是字串</value>
+  </data>
+  <data name="Model_InvalidOptionSelectedWithValue" xml:space="preserve">
+    <value>選擇了無效的選項：{0}</value>
+  </data>
+  <data name="Model_FieldIsLocked" xml:space="preserve">
+    <value>欄位「{0}」已鎖定，無法修改</value>
+  </data>
+  <data name="Model_UnknownMetadataField" xml:space="preserve">
+    <value>未知的中繼資料欄位：{0}</value>
+  </data>
+  <data name="Model_FieldKeyAlreadyExists" xml:space="preserve">
+    <value>欄位 Key 已存在</value>
+  </data>
+  <data name="Model_BuiltinFieldNotDeletable" xml:space="preserve">
+    <value>內建欄位不可刪除，請使用「展示中隱藏」控制其顯示位置</value>
+  </data>
+  <data name="Model_KeyMismatch" xml:space="preserve">
+    <value>Key 不匹配</value>
+  </data>
+  <data name="Model_FieldValidationFailed" xml:space="preserve">
+    <value>欄位「{0}」驗證失敗：{1}</value>
+  </data>
+  <data name="Model_ValueMustBeDateTime" xml:space="preserve">
+    <value>值必須是有效的日期時間</value>
+  </data>
+  <data name="Model_ValuePatternTimeout" xml:space="preserve">
+    <value>值驗證逾時</value>
+  </data>
+  <data name="Model_FieldKeyInvalid" xml:space="preserve">
+    <value>欄位 Key 只能包含字母、數字、底線和連字號</value>
+  </data>
+  <data name="Model_FieldPatternInvalid" xml:space="preserve">
+    <value>正規表達式格式無效</value>
+  </data>
+  <data name="Model_FieldDefaultValueInvalid" xml:space="preserve">
+    <value>預設值無效：{0}</value>
+  </data>
+  <data name="Model_ValueMustBeDate" xml:space="preserve">
+    <value>值必須是 UTC 午夜的日期</value>
+  </data>
+  <data name="Model_FieldRangeInvalid" xml:space="preserve">
+    <value>最小值不能大於最大值</value>
+  </data>
+  <data name="Model_FieldOptionsRequired" xml:space="preserve">
+    <value>至少需要一個選項</value>
   </data>
 </root>
