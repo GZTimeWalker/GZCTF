@@ -1,0 +1,92 @@
+{
+  "admin": {
+    "delete": "Hapus Bidang",
+    "delete_confirm": "Hapus bidang \"{{name}}\"? Nilai yang ada untuk bidang ini tidak akan ditampilkan atau dapat diubah lagi.",
+    "description": "Tentukan bidang pengguna khusus yang ditampilkan di profil dan pilih bidang mana yang muncul di manajemen pengguna dan tinjauan tim.",
+    "edit": "Edit Bidang",
+    "empty": "Belum ada bidang pengguna yang dikonfigurasi",
+    "key_immutable": "Kunci bidang tidak dapat diubah setelah dibuat",
+    "new": "Bidang Baru",
+    "title": "Bidang Pengguna",
+    "builtin_title": "Kolom Profil Bawaan",
+    "builtin_desc": "Kolom bawaan yang terikat pada data akun. Urutan dan kontrol \"Sembunyikan di tampilan\" sama seperti kolom kustom.",
+    "builtin_immutable": "Kunci, tipe, dan batasan kolom bawaan bersifat tetap. Nama tampilan, urutan, dan visibilitas masih dapat diubah.",
+    "custom_title": "Bidang Khusus"
+  },
+  "desc": {
+    "default_value": "Digunakan sebagai nilai awal saat bidang belum memiliki nilai",
+    "hidden": "Sembunyikan di daftar pengguna dan tinjauan tim.",
+    "locked": "Hanya administrator yang dapat mengedit bidang ini; pengguna biasa melihatnya hanya-baca.",
+    "max_length": "Kosongkan agar tanpa batas",
+    "max_value": "Kosongkan agar tanpa batas atas",
+    "min_value": "Kosongkan agar tanpa batas bawah",
+    "options": "Ketik opsi lalu tekan Enter untuk menambahkannya",
+    "order": "Nilai yang lebih kecil muncul lebih dulu",
+    "pattern": "Ekspresi reguler untuk memvalidasi nilai teks",
+    "required": "Pengguna wajib mengisi nilai untuk bidang ini"
+  },
+  "field": {
+    "constraints": "Batasan",
+    "default_value": "Nilai Default",
+    "display_name": "Nama Tampilan",
+    "flags": "Flag",
+    "hidden": "Disembunyikan di tampilan",
+    "key": "Kunci Bidang",
+    "locked": "Terkunci",
+    "max_length": "Panjang Maksimum",
+    "max_value": "Nilai Maksimum",
+    "min_value": "Nilai Minimum",
+    "options": "Opsi",
+    "order": "Urutan Tampilan",
+    "pattern": "Pola Validasi",
+    "range": "Rentang",
+    "required": "Wajib",
+    "type": "Tipe Bidang"
+  },
+  "notification": {
+    "created": "Bidang dibuat",
+    "deleted": "Bidang dihapus",
+    "updated": "Bidang diperbarui"
+  },
+  "placeholder": {
+    "default_value": "Tanpa nilai default",
+    "options": "Tambahkan opsi",
+    "pattern": "^[0-9]+$"
+  },
+  "section": {
+    "title": "Informasi Tambahan",
+    "count": "{{count}} bidang",
+    "footer_hint": "Bidang dikonfigurasi oleh administrator. Bidang terkunci tidak dikirim saat menyimpan."
+  },
+  "tooltip": {
+    "hidden": "Disembunyikan di daftar pengguna dan tinjauan tim",
+    "locked": "Hanya administrator yang dapat mengedit bidang ini"
+  },
+  "type": {
+    "boolean": "Boolean",
+    "date": "Tanggal",
+    "datetime": "Tanggal dan Waktu",
+    "email": "Email",
+    "multiselect": "Pilihan Ganda",
+    "number": "Angka",
+    "phone": "Telepon",
+    "select": "Pilihan Tunggal",
+    "text": "Teks",
+    "textarea": "Teks Multibaris",
+    "url": "URL"
+  },
+  "validation": {
+    "display_name_required": "Nama tampilan wajib diisi",
+    "key_required": "Kunci bidang wajib diisi",
+    "max_length_invalid": "Panjang maksimum harus lebih besar dari 0",
+    "min_max_invalid": "Nilai minimum tidak boleh lebih besar dari nilai maksimum",
+    "number_invalid": "Masukkan bilangan bulat",
+    "options_required": "Tambahkan setidaknya satu opsi",
+    "order_invalid": "Urutan tampilan harus berupa bilangan bulat",
+    "required": "Silakan isi kolom wajib {{name}}"
+  },
+  "value": {
+    "no": "Tidak",
+    "yes": "Ya"
+  }
+}
