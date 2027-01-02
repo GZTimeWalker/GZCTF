@@ -1,0 +1,92 @@
+{
+  "admin": {
+    "delete": "項目を削除",
+    "delete_confirm": "項目「{{name}}」を削除しますか？この項目の既存の値は表示・編集できなくなります。",
+    "description": "プロフィールに表示するカスタムユーザー項目を定義し、ユーザー管理やチーム審査に表示する項目を選択します。",
+    "edit": "項目を編集",
+    "empty": "ユーザー項目はまだ設定されていません",
+    "key_immutable": "項目キーは作成後に変更できません",
+    "new": "新しい項目",
+    "title": "ユーザー項目",
+    "builtin_title": "組み込みプロフィール項目",
+    "builtin_desc": "アカウント情報に紐づく組み込み項目です。並び順と「表示から隠す」はカスタム項目と共通です。",
+    "builtin_immutable": "組み込み項目のキー・種類・制約は変更できません。表示名・並び順・表示可否は変更できます。",
+    "custom_title": "カスタム項目"
+  },
+  "desc": {
+    "default_value": "項目に値が設定されていない場合の初期値として使用されます",
+    "hidden": "ユーザー一覧とチーム審査では非表示にします。",
+    "locked": "この項目は管理者のみ編集できます。一般ユーザーには読み取り専用として表示されます。",
+    "max_length": "空欄で制限なし",
+    "max_value": "空欄で上限なし",
+    "min_value": "空欄で下限なし",
+    "options": "選択肢を入力して Enter キーで追加",
+    "order": "値が小さいほど先に表示されます",
+    "pattern": "テキスト値を検証する正規表現",
+    "required": "ユーザーはこの項目の入力が必須です"
+  },
+  "field": {
+    "constraints": "制約",
+    "default_value": "デフォルト値",
+    "display_name": "表示名",
+    "flags": "フラグ",
+    "hidden": "表示で非表示",
+    "key": "項目キー",
+    "locked": "ロック",
+    "max_length": "最大文字数",
+    "max_value": "最大値",
+    "min_value": "最小値",
+    "options": "選択肢",
+    "order": "表示順",
+    "pattern": "検証パターン",
+    "range": "範囲",
+    "required": "必須",
+    "type": "項目タイプ"
+  },
+  "notification": {
+    "created": "項目を作成しました",
+    "deleted": "項目を削除しました",
+    "updated": "項目を更新しました"
+  },
+  "placeholder": {
+    "default_value": "デフォルト値なし",
+    "options": "選択肢を追加",
+    "pattern": "^[0-9]+$"
+  },
+  "section": {
+    "title": "追加情報",
+    "count": "{{count}} 項目",
+    "footer_hint": "フィールドは管理者が設定します。ロックされたフィールドは保存時に送信されません。"
+  },
+  "tooltip": {
+    "hidden": "ユーザー一覧とチーム審査では非表示",
+    "locked": "この項目は管理者のみ編集できます"
+  },
+  "type": {
+    "boolean": "真偽値",
+    "date": "日付",
+    "datetime": "日時",
+    "email": "メール",
+    "multiselect": "複数選択",
+    "number": "数値",
+    "phone": "電話番号",
+    "select": "単一選択",
+    "text": "テキスト",
+    "textarea": "複数行テキスト",
+    "url": "URL"
+  },
+  "validation": {
+    "display_name_required": "表示名は必須です",
+    "key_required": "項目キーは必須です",
+    "max_length_invalid": "最大文字数は 0 より大きい必要があります",
+    "min_max_invalid": "最小値は最大値より大きくできません",
+    "number_invalid": "整数を入力してください",
+    "options_required": "選択肢を1つ以上追加してください",
+    "order_invalid": "表示順は整数で入力してください",
+    "required": "必須項目 {{name}} を入力してください"
+  },
+  "value": {
+    "no": "いいえ",
+    "yes": "はい"
+  }
+}
