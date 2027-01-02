@@ -63,7 +63,12 @@
       "edit": "編輯隊伍"
     },
     "users": {
-      "edit": "編輯用戶"
+      "deactivate": "取消啟用",
+      "discard": "放棄變更",
+      "edit": "編輯用戶",
+      "next_page": "下一頁",
+      "prev_page": "上一頁",
+      "search": "搜尋"
     },
     "writeups": {
       "download_all": "下載全部 Writeup"
@@ -433,12 +438,18 @@
     },
     "users": {
       "delete": "你確定要刪除用戶 {{name}} 嗎？",
+      "list_title": "使用者列表",
       "reset": {
         "content": "用戶密碼已重置，<strong>此密碼只會顯示一次</strong>，請妥善保存。",
         "message": "你確定重置用戶 {{name}} 的密碼嗎？",
         "title": "為 {{name}} 重置密碼"
       },
-      "stats": "已顯示 <1>{{current}}</1>/<1>{{total}}</1> 用戶"
+      "search_capped": "僅顯示前 {{count}} 筆結果",
+      "search_empty": "沒有與「{{hint}}」相符的使用者",
+      "search_title": "「{{hint}}」的搜尋結果",
+      "select_prompt": "從左側選擇一位使用者查看詳情",
+      "stats": "已顯示 <1>{{current}}</1>/<1>{{total}}</1> 用戶",
+      "unsaved": "有未儲存的變更"
     }
   },
   "label": {
@@ -460,7 +471,9 @@
       "members": "隊員"
     },
     "users": {
-      "active": "激活",
+      "active": "啟用",
+      "id": "使用者 ID",
+      "inactive": "未啟用",
       "last_visit": "最後訪問時間",
       "role": "用戶角色"
     }
@@ -589,7 +602,7 @@
     },
     "users": {
       "real_name": "用戶未填寫",
-      "search": "搜索用戶ID/用戶名/郵箱/學號/姓名",
+      "search": "搜尋使用者 ID/使用者名稱/信箱/手機號碼/自訂欄位",
       "student_id": "00000000"
     }
   },
